@@ -10,16 +10,18 @@ import type {
 import { lookupRateFromChart } from './dairyMath';
 
 export interface ResolvedRateResult {
-  /** Calculated ₹ per Litre rate (0 if Fat-based and Fat is not entered yet) */
+  /** Calculated ₹ per Litre rate (0 if Fat/CLR is required and not entered yet) */
   ratePerLitre: number;
   /** Whether Priority 1 (Custom Rate) or Priority 2 (Common Rate) was applied */
   source: 'custom' | 'common';
   /** Underlying calculation mode */
   rateType: RateCalculationType | 'chart';
-  /** Configured rate parameter (e.g. ₹9.30/fat or ₹56.00/L) */
+  /** Configured rate parameter (e.g. ₹9.30/fat, ₹1.20/CLR, or ₹56.00/L) */
   configuredRate: number;
   /** Whether Fat input is required to compute final per-litre rate */
   awaitingFat: boolean;
+  /** Whether CLR (L.R.) input is required to compute final per-litre rate */
+  awaitingClr?: boolean;
   /** Concise human-readable badge text */
   badgeLabel: string;
   /** Detailed description for tooltip / subtext */
@@ -27,13 +29,29 @@ export interface ResolvedRateResult {
 }
 
 export function getEffectiveCommonRate(settings: DairySettings): CommonRateConfig {
+  const defaultWithClr = DEFAULT_COMMON_RATE as Partial<CommonRateConfig>;
+  const rawSpFixed =
+    settings.commonRate?.spFixedRate ??
+    settings.spDefaultRate ??
+    DEFAULT_COMMON_RATE.spFixedRate;
+
+  const resolvedSpClrRate =
+    settings.commonRate?.spClrRate && settings.commonRate.spClrRate > 0
+      ? settings.commonRate.spClrRate
+      : settings.spClrDefaultRate && settings.spClrDefaultRate > 0
+        ? settings.spClrDefaultRate
+        : defaultWithClr.spClrRate && defaultWithClr.spClrRate > 0
+          ? defaultWithClr.spClrRate
+          : rawSpFixed > 0 && rawSpFixed < 15
+            ? rawSpFixed
+            : 1.2;
+
   return {
     ...DEFAULT_COMMON_RATE,
     ...(settings.commonRate ?? {}),
-    spFixedRate:
-      settings.commonRate?.spFixedRate ??
-      settings.spDefaultRate ??
-      DEFAULT_COMMON_RATE.spFixedRate,
+    spRateType: settings.commonRate?.spRateType ?? defaultWithClr.spRateType ?? 'clr',
+    spClrRate: resolvedSpClrRate,
+    spFixedRate: rawSpFixed,
   };
 }
 
@@ -54,6 +72,27 @@ export function calculateFatBasedPerLitreRate(
   return Number(perLitre.toFixed(2));
 }
 
+/**
+ * Special (SP) Milk CLR pricing:
+ * Per-Litre Rate = CLR (L.R.) × CLR Rate
+ * Example: 30 CLR × ₹1.20 = ₹36.00/L
+ */
+export function calculateClrBasedPerLitreRate(
+  lr: number,
+  clrRateValue: number
+): number {
+  if (
+    !Number.isFinite(lr) ||
+    lr <= 0 ||
+    !Number.isFinite(clrRateValue) ||
+    clrRateValue <= 0
+  ) {
+    return 0;
+  }
+  const perLitre = lr * clrRateValue;
+  return Number(perLitre.toFixed(2));
+}
+
 export function formatFatRateUnit(fatRateValue: number): string {
   if (fatRateValue >= 100) {
     return `₹${fatRateValue.toFixed(0)}/Kg Fat`;
@@ -64,17 +103,18 @@ export function formatFatRateUnit(fatRateValue: number): string {
 /**
  * Automatic Rate Priority Engine:
  * Priority 1: Customer/Trader Custom Individual Rate (if rateMode === 'custom' && customRateValue > 0)
- * Priority 2: Common / Global Rate Setup (Cow / Buffalo Fat or Fixed, SP Fixed, or Fat×SNF Chart)
+ * Priority 2: Common / Global Rate Setup (Cow / Buffalo Fat or Fixed, SP CLR × CLR Rate, or Fat×SNF Chart)
  */
 export function resolvePartyMilkRate(params: {
   party?: Party | null;
   trader?: Trader | null;
   milkType: MilkType;
   fat: number;
+  lr?: number;
   snf: number;
   settings: DairySettings;
 }): ResolvedRateResult {
-  const { party, trader, milkType, fat, snf, settings } = params;
+  const { party, trader, milkType, fat, lr = 0, snf, settings } = params;
   const target = party ?? trader ?? null;
 
   // PRIORITY 1: Customer-Wise / Trader-Wise Individual Custom Rate
@@ -94,8 +134,26 @@ export function resolvePartyMilkRate(params: {
         rateType: 'fixed',
         configuredRate: cVal,
         awaitingFat: false,
+        awaitingClr: false,
         badgeLabel: 'Custom Rate',
         detailText: `Fixed ₹${cVal.toFixed(2)}/L`,
+      };
+    }
+
+    if (cType === 'clr') {
+      const computed = calculateClrBasedPerLitreRate(lr, cVal);
+      return {
+        ratePerLitre: computed,
+        source: 'custom',
+        rateType: 'clr',
+        configuredRate: cVal,
+        awaitingFat: false,
+        awaitingClr: computed <= 0,
+        badgeLabel: 'Custom Rate',
+        detailText:
+          computed > 0
+            ? `₹${cVal.toFixed(2)}/CLR → ₹${computed.toFixed(2)}/L`
+            : `₹${cVal.toFixed(2)}/CLR (enter L.R.)`,
       };
     }
 
@@ -106,6 +164,7 @@ export function resolvePartyMilkRate(params: {
       rateType: 'fat',
       configuredRate: cVal,
       awaitingFat: computed <= 0,
+      awaitingClr: false,
       badgeLabel: 'Custom Rate',
       detailText:
         computed > 0
@@ -118,15 +177,36 @@ export function resolvePartyMilkRate(params: {
   const common = getEffectiveCommonRate(settings);
 
   if (milkType === 'SP') {
-    const spRate = common.spFixedRate || settings.spDefaultRate || 72;
+    const spMode: RateCalculationType = common.spRateType ?? 'clr';
+
+    if (spMode === 'fixed') {
+      const spRate = common.spFixedRate || settings.spDefaultRate || 72;
+      return {
+        ratePerLitre: Number(spRate.toFixed(2)),
+        source: 'common',
+        rateType: 'fixed',
+        configuredRate: spRate,
+        awaitingFat: false,
+        awaitingClr: false,
+        badgeLabel: 'Common Rate',
+        detailText: `SP Fixed ₹${spRate.toFixed(2)}/L`,
+      };
+    }
+
+    const clrRate = common.spClrRate ?? 1.2;
+    const computed = calculateClrBasedPerLitreRate(lr, clrRate);
     return {
-      ratePerLitre: Number(spRate.toFixed(2)),
+      ratePerLitre: computed,
       source: 'common',
-      rateType: 'fixed',
-      configuredRate: spRate,
+      rateType: 'clr',
+      configuredRate: clrRate,
       awaitingFat: false,
+      awaitingClr: computed <= 0,
       badgeLabel: 'Common Rate',
-      detailText: `SP Fixed ₹${spRate.toFixed(2)}/L`,
+      detailText:
+        computed > 0
+          ? `SP ₹${clrRate.toFixed(2)}/CLR → ₹${computed.toFixed(2)}/L`
+          : `SP ₹${clrRate.toFixed(2)}/CLR (enter L.R.)`,
     };
   }
 
@@ -141,6 +221,7 @@ export function resolvePartyMilkRate(params: {
         rateType: 'chart',
         configuredRate: chartRate,
         awaitingFat: false,
+        awaitingClr: false,
         badgeLabel: 'Common Rate',
         detailText: `Chart ₹${chartRate.toFixed(2)}/L`,
       };
@@ -158,6 +239,7 @@ export function resolvePartyMilkRate(params: {
       rateType: 'fixed',
       configuredRate: fixedVal,
       awaitingFat: false,
+      awaitingClr: false,
       badgeLabel: 'Common Rate',
       detailText: `${isBuffalo ? 'Buffalo' : 'Cow'} Fixed ₹${fixedVal.toFixed(2)}/L`,
     };
@@ -171,6 +253,7 @@ export function resolvePartyMilkRate(params: {
     rateType: 'fat',
     configuredRate: fatVal,
     awaitingFat: computed <= 0,
+    awaitingClr: false,
     badgeLabel: 'Common Rate',
     detailText:
       computed > 0
