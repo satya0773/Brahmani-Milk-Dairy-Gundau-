@@ -30,7 +30,7 @@ jobs:
           Expand-Archive -LiteralPath $zip.FullName -DestinationPath . -Force
 
       - name: Install dependencies
-        run: npm install
+        run: run: npm install --legacy-peer-deps
 
       - name: Build application
         run: npm run build
