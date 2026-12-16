@@ -237,22 +237,33 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
 
   const resolvedRate = useMemo(() => {
     const fatNum = parseFloat(form.fat);
+    const lrNum = parseFloat(form.lr);
     const snfNum = parseFloat(form.snf);
     return resolvePartyMilkRate({
       party: matchedParty,
       trader: matchedTrader,
       milkType: form.milkType,
       fat: Number.isFinite(fatNum) ? fatNum : 0,
+      lr: Number.isFinite(lrNum) ? lrNum : 0,
       snf: Number.isFinite(snfNum) ? snfNum : 0,
       settings,
     });
-  }, [matchedParty, matchedTrader, form.milkType, form.fat, form.snf, settings]);
+  }, [
+    matchedParty,
+    matchedTrader,
+    form.milkType,
+    form.fat,
+    form.lr,
+    form.snf,
+    settings,
+  ]);
 
   const hasRateContext = Boolean(
     matchedParty ||
       matchedTrader ||
       form.partyName.trim() ||
       parseFloat(form.fat) > 0 ||
+      parseFloat(form.lr) > 0 ||
       parseFloat(form.litre) > 0 ||
       parseFloat(form.rate) > 0
   );
@@ -287,7 +298,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
           litreRate: nextLitreRate,
         };
       });
-    } else if (resolvedRate.awaitingFat) {
+    } else {
       setForm((prev) => (prev.rate === '' ? prev : { ...prev, rate: '' }));
     }
   }, [resolvedRate, rateManuallyEdited, hasRateContext]);
@@ -295,12 +306,14 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
   const applyOptionToForm = (opt: PartyLookupOption) => {
     const nextMilkType = opt.defaultMilkType;
     const fatNum = parseFloat(form.fat);
+    const lrNum = parseFloat(form.lr);
     const snfNum = parseFloat(form.snf);
     const preview = resolvePartyMilkRate({
       party: opt.party ?? null,
       trader: opt.trader ?? null,
       milkType: nextMilkType,
       fat: Number.isFinite(fatNum) ? fatNum : 0,
+      lr: Number.isFinite(lrNum) ? lrNum : 0,
       snf: Number.isFinite(snfNum) ? snfNum : 0,
       settings,
     });
@@ -973,7 +986,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
                 <div className="border-r border-[#d4d4d8]">
                   <input
                     ref={lrRef}
-                    aria-label="L.R."
+                    aria-label="L.R. / CLR"
                     type="number"
                     step="0.5"
                     min="0"
