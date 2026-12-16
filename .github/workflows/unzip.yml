@@ -18,7 +18,7 @@ jobs:
             echo "No zip file found"
             exit 1
           fi
-          unzip -o "${zips[0]}"
+          unzip -o "${zips[0]}" -x ".github/*"
           rm -f "${zips[0]}"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
