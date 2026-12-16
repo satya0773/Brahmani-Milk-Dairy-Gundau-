@@ -1,0 +1,19 @@
+appId: com.brahmanimilkdairy.gundau
+productName: Brahmani Milk Dairy Gundau
+directories:
+  output: release
+files:
+  - dist/**/*
+  - electron/**/*
+  - package.json
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Brahmani Milk Dairy Gundau

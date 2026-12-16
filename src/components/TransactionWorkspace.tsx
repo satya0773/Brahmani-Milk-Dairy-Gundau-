@@ -1,0 +1,1363 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ChevronDown,
+  LogOut,
+  Printer,
+  RotateCcw,
+  Save,
+  Trash2,
+} from 'lucide-react';
+import type {
+  DairySettings,
+  MilkEntry,
+  MilkType,
+  Party,
+  Shift,
+  Trader,
+  TransactionKind,
+} from '../types/dairy';
+import {
+  calculateAmount,
+  calculateKFat,
+  calculateSNF,
+  computeTunkDetail,
+  formatDisplayDate,
+  formatShortDate,
+  formatTunkValue,
+  parseDisplayDate,
+} from '../utils/dairyMath';
+import { resolvePartyMilkRate } from '../utils/rateResolver';
+import { CalendarInputIcon } from './DairyGraphics';
+
+interface TransactionWorkspaceProps {
+  kind: TransactionKind;
+  activeDate: string;
+  onChangeDate: (date: string) => void;
+  activeShift: Shift;
+  onChangeShift: (shift: Shift) => void;
+  entries: MilkEntry[];
+  parties: Party[];
+  traders: Trader[];
+  settings: DairySettings;
+  onSaveEntry: (entry: MilkEntry, isUpdate: boolean) => void;
+  onDeleteEntry: (id: string) => void;
+  onPrintSlip: (entry: MilkEntry) => void;
+  onOpenExitMenu: () => void;
+  onNotify: (msg: string, tone?: 'success' | 'error' | 'info') => void;
+}
+
+interface PartyLookupOption {
+  id: string;
+  code: string;
+  name: string;
+  city: string;
+  commission: number;
+  fixedRate: number;
+  defaultMilkType: MilkType;
+  isTrader: boolean;
+  hasCustomRate: boolean;
+  party?: Party;
+  trader?: Trader;
+}
+
+interface FormState {
+  code: string;
+  partyName: string;
+  city: string;
+  commission: string;
+  litreRate: string;
+  milkType: MilkType;
+  litre: string;
+  fat: string;
+  lr: string;
+  snf: string;
+  rate: string;
+}
+
+const EMPTY_FORM: FormState = {
+  code: '',
+  partyName: '',
+  city: '',
+  commission: '',
+  litreRate: '',
+  milkType: 'B',
+  litre: '',
+  fat: '',
+  lr: '',
+  snf: '',
+  rate: '',
+};
+
+export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
+  kind,
+  activeDate,
+  onChangeDate,
+  activeShift,
+  onChangeShift,
+  entries,
+  parties,
+  traders,
+  settings,
+  onSaveEntry,
+  onDeleteEntry,
+  onPrintSlip,
+  onOpenExitMenu,
+  onNotify,
+}) => {
+  const [dateInputText, setDateInputText] = useState(
+    formatDisplayDate(activeDate)
+  );
+  const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [snfManuallyEdited, setSnfManuallyEdited] = useState(false);
+  const [rateManuallyEdited, setRateManuallyEdited] = useState(false);
+  const [nameDropdownOpen, setNameDropdownOpen] = useState(false);
+  const [highlightedPartyIdx, setHighlightedPartyIdx] = useState(0);
+
+  const hiddenDateRef = useRef<HTMLInputElement>(null);
+  const codeRef = useRef<HTMLInputElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const typeRef = useRef<HTMLSelectElement>(null);
+  const litreRef = useRef<HTMLInputElement>(null);
+  const fatRef = useRef<HTMLInputElement>(null);
+  const lrRef = useRef<HTMLInputElement>(null);
+  const snfRef = useRef<HTMLInputElement>(null);
+  const rateRef = useRef<HTMLInputElement>(null);
+  const comboContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setDateInputText(formatDisplayDate(activeDate));
+  }, [activeDate]);
+
+  useEffect(() => {
+    setSelectedId(null);
+    setForm(EMPTY_FORM);
+    setSnfManuallyEdited(false);
+    setRateManuallyEdited(false);
+  }, [kind, activeDate, activeShift]);
+
+  useEffect(() => {
+    const onOutside = (e: MouseEvent) => {
+      if (
+        comboContainerRef.current &&
+        !comboContainerRef.current.contains(e.target as Node)
+      ) {
+        setNameDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onOutside);
+    return () => document.removeEventListener('mousedown', onOutside);
+  }, []);
+
+  const shiftEntries = useMemo(() => {
+    return entries
+      .filter(
+        (e) =>
+          e.kind === kind && e.date === activeDate && e.shift === activeShift
+      )
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  }, [entries, kind, activeDate, activeShift]);
+
+  const recentSlips = useMemo(() => {
+    return entries
+      .filter((e) => e.kind === kind)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .slice(0, 4);
+  }, [entries, kind]);
+
+  const tunk = useMemo(() => computeTunkDetail(shiftEntries), [shiftEntries]);
+
+  const allPartyOptions = useMemo<PartyLookupOption[]>(() => {
+    const roleFiltered = parties.filter((p) => {
+      if (kind === 'sale') return p.role === 'Customer' || p.role === 'Both';
+      return p.role === 'Farmer' || p.role === 'Both';
+    });
+    const partySource = roleFiltered.length > 0 ? roleFiltered : parties;
+    const mappedParties: PartyLookupOption[] = partySource.map((p) => ({
+      id: `party-${p.id}`,
+      code: p.code,
+      name: p.name,
+      city: p.city,
+      commission: p.commission,
+      fixedRate: p.fixedRate,
+      defaultMilkType: p.defaultMilkType,
+      isTrader: false,
+      hasCustomRate:
+        p.rateMode === 'custom' &&
+        typeof p.customRateValue === 'number' &&
+        p.customRateValue > 0,
+      party: p,
+    }));
+    const mappedTraders: PartyLookupOption[] = traders.map((t) => ({
+      id: `trader-${t.id}`,
+      code: t.code,
+      name: t.name,
+      city: t.area || 'Gundau',
+      commission: 0,
+      fixedRate:
+        t.rateMode === 'custom' &&
+        t.customRateType === 'fixed' &&
+        t.customRateValue
+          ? t.customRateValue
+          : 0,
+      defaultMilkType: 'B',
+      isTrader: true,
+      hasCustomRate:
+        t.rateMode === 'custom' &&
+        typeof t.customRateValue === 'number' &&
+        t.customRateValue > 0,
+      trader: t,
+    }));
+    return [...mappedParties, ...mappedTraders];
+  }, [parties, traders, kind]);
+
+  const filteredParties = useMemo(() => {
+    const query = form.partyName.trim().toLowerCase();
+    if (!query) return allPartyOptions;
+    return allPartyOptions.filter(
+      (p) =>
+        p.name.toLowerCase().includes(query) ||
+        p.code.toLowerCase().includes(query) ||
+        p.city.toLowerCase().includes(query)
+    );
+  }, [allPartyOptions, form.partyName]);
+
+  const matchedParty = useMemo(() => {
+    const trimmed = form.code.trim().toLowerCase();
+    if (!trimmed) return null;
+    return parties.find((p) => p.code.trim().toLowerCase() === trimmed) ?? null;
+  }, [parties, form.code]);
+
+  const matchedTrader = useMemo(() => {
+    if (matchedParty) return null;
+    const trimmed = form.code.trim().toLowerCase();
+    if (!trimmed) return null;
+    return traders.find((t) => t.code.trim().toLowerCase() === trimmed) ?? null;
+  }, [matchedParty, traders, form.code]);
+
+  const resolvedRate = useMemo(() => {
+    const fatNum = parseFloat(form.fat);
+    const snfNum = parseFloat(form.snf);
+    return resolvePartyMilkRate({
+      party: matchedParty,
+      trader: matchedTrader,
+      milkType: form.milkType,
+      fat: Number.isFinite(fatNum) ? fatNum : 0,
+      snf: Number.isFinite(snfNum) ? snfNum : 0,
+      settings,
+    });
+  }, [matchedParty, matchedTrader, form.milkType, form.fat, form.snf, settings]);
+
+  const hasRateContext = Boolean(
+    matchedParty ||
+      matchedTrader ||
+      form.partyName.trim() ||
+      parseFloat(form.fat) > 0 ||
+      parseFloat(form.litre) > 0 ||
+      parseFloat(form.rate) > 0
+  );
+
+  const computedAmount = useMemo(() => {
+    const l = parseFloat(form.litre);
+    const r = parseFloat(form.rate);
+    const lrFallback = parseFloat(form.litreRate);
+    return calculateAmount(
+      Number.isFinite(l) ? l : 0,
+      Number.isFinite(r) ? r : 0,
+      Number.isFinite(lrFallback) ? lrFallback : 0
+    );
+  }, [form.litre, form.rate, form.litreRate]);
+
+  // Automatic Rate Priority Engine (Priority 1: Custom Rate -> Priority 2: Common Rate)
+  useEffect(() => {
+    if (rateManuallyEdited) return;
+    if (!hasRateContext) return;
+
+    if (resolvedRate.ratePerLitre > 0) {
+      const nextRateStr = resolvedRate.ratePerLitre.toFixed(2);
+      setForm((prev) => {
+        const nextLitreRate =
+          resolvedRate.rateType === 'fixed' ? nextRateStr : prev.litreRate;
+        if (prev.rate === nextRateStr && prev.litreRate === nextLitreRate) {
+          return prev;
+        }
+        return {
+          ...prev,
+          rate: nextRateStr,
+          litreRate: nextLitreRate,
+        };
+      });
+    } else if (resolvedRate.awaitingFat) {
+      setForm((prev) => (prev.rate === '' ? prev : { ...prev, rate: '' }));
+    }
+  }, [resolvedRate, rateManuallyEdited, hasRateContext]);
+
+  const applyOptionToForm = (opt: PartyLookupOption) => {
+    const nextMilkType = opt.defaultMilkType;
+    const fatNum = parseFloat(form.fat);
+    const snfNum = parseFloat(form.snf);
+    const preview = resolvePartyMilkRate({
+      party: opt.party ?? null,
+      trader: opt.trader ?? null,
+      milkType: nextMilkType,
+      fat: Number.isFinite(fatNum) ? fatNum : 0,
+      snf: Number.isFinite(snfNum) ? snfNum : 0,
+      settings,
+    });
+
+    setForm((prev) => ({
+      ...prev,
+      code: opt.code,
+      partyName: opt.name,
+      city: opt.city,
+      commission: opt.commission ? String(opt.commission) : '',
+      litreRate:
+        preview.rateType === 'fixed' && preview.ratePerLitre > 0
+          ? preview.ratePerLitre.toFixed(2)
+          : opt.fixedRate > 0
+            ? opt.fixedRate.toFixed(2)
+            : '',
+      milkType: nextMilkType,
+      rate: preview.ratePerLitre > 0 ? preview.ratePerLitre.toFixed(2) : '',
+    }));
+    setRateManuallyEdited(false);
+    setNameDropdownOpen(false);
+  };
+
+  const handleCodeLookupAndNext = () => {
+    const trimmed = form.code.trim().toLowerCase();
+    if (trimmed) {
+      const partyMatch = parties.find(
+        (p) => p.code.trim().toLowerCase() === trimmed
+      );
+      if (partyMatch) {
+        applyOptionToForm({
+          id: `party-${partyMatch.id}`,
+          code: partyMatch.code,
+          name: partyMatch.name,
+          city: partyMatch.city,
+          commission: partyMatch.commission,
+          fixedRate: partyMatch.fixedRate,
+          defaultMilkType: partyMatch.defaultMilkType,
+          isTrader: false,
+          hasCustomRate:
+            partyMatch.rateMode === 'custom' &&
+            typeof partyMatch.customRateValue === 'number' &&
+            partyMatch.customRateValue > 0,
+          party: partyMatch,
+        });
+      } else {
+        const traderMatch = traders.find(
+          (t) => t.code.trim().toLowerCase() === trimmed
+        );
+        if (traderMatch) {
+          applyOptionToForm({
+            id: `trader-${traderMatch.id}`,
+            code: traderMatch.code,
+            name: traderMatch.name,
+            city: traderMatch.area || 'Gundau',
+            commission: 0,
+            fixedRate:
+              traderMatch.rateMode === 'custom' &&
+              traderMatch.customRateType === 'fixed' &&
+              traderMatch.customRateValue
+                ? traderMatch.customRateValue
+                : 0,
+            defaultMilkType: 'B',
+            isTrader: true,
+            hasCustomRate:
+              traderMatch.rateMode === 'custom' &&
+              typeof traderMatch.customRateValue === 'number' &&
+              traderMatch.customRateValue > 0,
+            trader: traderMatch,
+          });
+        }
+      }
+    }
+    nameRef.current?.focus();
+    nameRef.current?.select();
+  };
+
+  const handleFatOrLrChange = (field: 'fat' | 'lr', value: string) => {
+    setForm((prev) => {
+      const next = { ...prev, [field]: value };
+      if (!snfManuallyEdited) {
+        const fatVal = parseFloat(next.fat);
+        const lrVal = parseFloat(next.lr);
+        if (Number.isFinite(lrVal) && lrVal > 0) {
+          const calc = calculateSNF(
+            lrVal,
+            Number.isFinite(fatVal) ? fatVal : 0
+          );
+          next.snf = calc.toFixed(1);
+        }
+      }
+      return next;
+    });
+  };
+
+  const clearEntryForm = (focusCode = true) => {
+    setSelectedId(null);
+    setForm(EMPTY_FORM);
+    setSnfManuallyEdited(false);
+    setRateManuallyEdited(false);
+    if (focusCode) {
+      requestAnimationFrame(() => {
+        codeRef.current?.focus();
+      });
+    }
+  };
+
+  const handleSave = () => {
+    const trimmedName = form.partyName.trim();
+    const litreNum = parseFloat(form.litre);
+    const fatNum = parseFloat(form.fat) || 0;
+    const lrNum = parseFloat(form.lr) || 0;
+    const snfNum =
+      parseFloat(form.snf) || (lrNum > 0 ? calculateSNF(lrNum, fatNum) : 0);
+    const litreRateNum = parseFloat(form.litreRate) || 0;
+    const rowRateNum = parseFloat(form.rate) || 0;
+    const effectiveRate = rowRateNum > 0 ? rowRateNum : litreRateNum;
+
+    if (!trimmedName) {
+      onNotify('Please enter or select a Customer / Party Name.', 'error');
+      nameRef.current?.focus();
+      return;
+    }
+
+    if (!Number.isFinite(litreNum) || litreNum <= 0) {
+      onNotify('Please enter a valid Litre quantity greater than 0.', 'error');
+      litreRef.current?.focus();
+      return;
+    }
+
+    if (effectiveRate <= 0) {
+      onNotify('Please enter a Rate (or Litre Rate) greater than 0.', 'error');
+      rateRef.current?.focus();
+      return;
+    }
+
+    const kFatNum = calculateKFat(litreNum, fatNum);
+    const amountNum = calculateAmount(litreNum, effectiveRate);
+
+    const existing = selectedId
+      ? entries.find((e) => e.id === selectedId)
+      : undefined;
+
+    const entry: MilkEntry = {
+      id: existing ? existing.id : `${kind}-${Date.now()}`,
+      kind,
+      date: activeDate,
+      shift: activeShift,
+      code: form.code.trim() || '-',
+      partyName: trimmedName,
+      city: form.city.trim(),
+      commission: parseFloat(form.commission) || 0,
+      litreRate: litreRateNum || effectiveRate,
+      milkType: form.milkType,
+      litre: Number(litreNum.toFixed(1)),
+      fat: Number(fatNum.toFixed(2)),
+      kFat: kFatNum,
+      lr: Number(lrNum.toFixed(1)),
+      snf: Number(snfNum.toFixed(1)),
+      rate: Number(effectiveRate.toFixed(2)),
+      amount: amountNum,
+      createdAt: existing ? existing.createdAt : new Date().toISOString(),
+    };
+
+    onSaveEntry(entry, Boolean(existing));
+    clearEntryForm(true);
+  };
+
+  const handleDelete = () => {
+    if (!selectedId) {
+      onNotify('Click a row in the table below first to delete it.', 'info');
+      return;
+    }
+    onDeleteEntry(selectedId);
+    clearEntryForm(true);
+  };
+
+  const handleDuplicateSlip = () => {
+    const target = selectedId
+      ? entries.find((e) => e.id === selectedId)
+      : shiftEntries[shiftEntries.length - 1] ?? recentSlips[0];
+
+    if (!target) {
+      onNotify('No saved slip available to print yet.', 'info');
+      return;
+    }
+    onPrintSlip(target);
+  };
+
+  const handleSelectRow = (entry: MilkEntry) => {
+    if (selectedId === entry.id) {
+      clearEntryForm(false);
+      return;
+    }
+    setSelectedId(entry.id);
+    setSnfManuallyEdited(true);
+    setRateManuallyEdited(true);
+    setForm({
+      code: entry.code === '-' ? '' : entry.code,
+      partyName: entry.partyName,
+      city: entry.city,
+      commission: entry.commission ? String(entry.commission) : '',
+      litreRate: entry.litreRate ? String(entry.litreRate) : '',
+      milkType: entry.milkType,
+      litre: String(entry.litre),
+      fat: String(entry.fat),
+      lr: entry.lr ? String(entry.lr) : '',
+      snf: entry.snf ? String(entry.snf) : '',
+      rate: entry.rate.toFixed(2),
+    });
+  };
+
+  const handleDateTextBlur = () => {
+    const parsed = parseDisplayDate(dateInputText);
+    if (parsed) {
+      onChangeDate(parsed);
+    } else {
+      setDateInputText(formatDisplayDate(activeDate));
+    }
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && selectedId) {
+        clearEntryForm(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedId]);
+
+  const fillerRowCount = Math.max(0, 6 - shiftEntries.length);
+
+  return (
+    <div className="relative z-10 flex-1 min-h-0 flex flex-col gap-2.5 p-2.5 sm:p-3 overflow-y-auto lg:overflow-hidden">
+      {/* UPPER SECTION: 2-Column Grid on Desktop, Stacked on Mobile */}
+      <div className="grid grid-cols-1 lg:grid-cols-[49.5%_1fr] gap-2.5 shrink-0">
+        {/* LEFT CARD — Mint Entry Form */}
+        <section
+          aria-label={
+            kind === 'sale' ? 'Milk Sale Entry Form' : 'Milk Purchase Entry Form'
+          }
+          className="dairy-entry-card rounded-[7px] p-3 flex flex-col justify-between gap-2"
+        >
+          {/* Row 1: Date + Morning / Evening Checkboxes */}
+          <div className="flex flex-wrap items-center gap-2">
+            <label
+              htmlFor="dairy-date-input"
+              className="w-[62px] text-left sm:text-right text-[#0033aa] font-bold text-[14px] shrink-0"
+            >
+              Date:
+            </label>
+
+            <div className="relative flex items-center w-[150px] h-[32px]">
+              <input
+                id="dairy-date-input"
+                type="text"
+                value={dateInputText}
+                onChange={(e) => setDateInputText(e.target.value)}
+                onBlur={handleDateTextBlur}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleDateTextBlur();
+                    codeRef.current?.focus();
+                  }
+                }}
+                placeholder="DD/MM/YYYY"
+                className="dairy-input w-full h-full pl-2.5 pr-8 text-[14px] font-semibold tabular-num"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (hiddenDateRef.current?.showPicker) {
+                    hiddenDateRef.current.showPicker();
+                  } else {
+                    hiddenDateRef.current?.click();
+                  }
+                }}
+                title="Pick date"
+                aria-label="Open calendar date picker"
+                className="absolute right-0.5 top-0.5 bottom-0.5 w-7 flex items-center justify-center rounded-[3px] hover:bg-[#e6f4ff] cursor-pointer"
+              >
+                <CalendarInputIcon className="w-[18px] h-[18px]" />
+              </button>
+              <input
+                ref={hiddenDateRef}
+                type="date"
+                value={activeDate}
+                onChange={(e) => {
+                  if (e.target.value) onChangeDate(e.target.value);
+                }}
+                className="sr-only"
+                tabIndex={-1}
+                aria-hidden="true"
+              />
+            </div>
+
+            <div className="flex items-center gap-4 ml-1 sm:ml-2">
+              <label className="flex items-center gap-1.5 cursor-pointer text-[14px] font-semibold text-slate-900 whitespace-nowrap">
+                <input
+                  type="checkbox"
+                  checked={activeShift === 'Morning'}
+                  onChange={() => onChangeShift('Morning')}
+                  className="w-4 h-4 accent-[#1565c0] rounded-[3px] cursor-pointer"
+                />
+                <span>Morning</span>
+              </label>
+
+              <label className="flex items-center gap-1.5 cursor-pointer text-[14px] font-semibold text-slate-900 whitespace-nowrap">
+                <input
+                  type="checkbox"
+                  checked={activeShift === 'Evening'}
+                  onChange={() => onChangeShift('Evening')}
+                  className="w-4 h-4 accent-[#1565c0] rounded-[3px] cursor-pointer"
+                />
+                <span>Evening</span>
+              </label>
+            </div>
+          </div>
+
+          {/* Row 2: Code + Automatic Rate Source Badge */}
+          <div className="flex flex-wrap items-center gap-2">
+            <label
+              htmlFor="dairy-code-input"
+              className="w-[62px] text-left sm:text-right text-[#0033aa] font-bold text-[14px] shrink-0"
+            >
+              Code:
+            </label>
+            <input
+              ref={codeRef}
+              id="dairy-code-input"
+              type="text"
+              value={form.code}
+              onChange={(e) => {
+                setForm((prev) => ({ ...prev, code: e.target.value }));
+                setRateManuallyEdited(false);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleCodeLookupAndNext();
+                }
+              }}
+              autoComplete="off"
+              className="dairy-input w-[150px] h-[32px] px-2.5 text-[14px] font-semibold tabular-num"
+            />
+            {selectedId ? (
+              <span className="text-[12px] font-semibold text-[#92400e] bg-[#fef3c7] px-2 py-0.5 rounded-[4px] border border-[#f59e0b] whitespace-nowrap">
+                Editing Row — Save or Esc
+              </span>
+            ) : hasRateContext ? (
+              rateManuallyEdited ? (
+                <div className="inline-flex items-center gap-1.5 bg-[#fef3c7] text-[#92400e] border border-[#f59e0b] px-2 py-0.5 rounded-[4px] text-[11.5px] font-semibold whitespace-nowrap">
+                  <span>Manual Override</span>
+                  <button
+                    type="button"
+                    onClick={() => setRateManuallyEdited(false)}
+                    title="Restore automatic Custom/Common rate"
+                    className="inline-flex items-center gap-0.5 px-1.5 py-0.2 bg-white hover:bg-[#fffbeb] text-[#92400e] border border-[#d97706] rounded-[3px] text-[11px] font-bold cursor-pointer"
+                  >
+                    <RotateCcw className="w-2.5 h-2.5" />
+                    <span>Auto</span>
+                  </button>
+                </div>
+              ) : resolvedRate.source === 'custom' ? (
+                <div
+                  title={`Priority 1 Individual Rate: ${resolvedRate.detailText}`}
+                  className="inline-flex items-center gap-1.5 bg-[#f3e8ff] text-[#6b21a8] border border-[#c084fc] px-2 py-0.5 rounded-[4px] text-[11.5px] font-bold whitespace-nowrap max-w-full"
+                >
+                  <span>Custom Rate</span>
+                  <span className="font-semibold text-[#7e22ce] text-[11px] truncate">
+                    · {resolvedRate.detailText}
+                  </span>
+                </div>
+              ) : (
+                <div
+                  title={`Priority 2 Global Common Rate: ${resolvedRate.detailText}`}
+                  className="inline-flex items-center gap-1.5 bg-[#ecfdf5] text-[#065f46] border border-[#6ee7b7] px-2 py-0.5 rounded-[4px] text-[11.5px] font-bold whitespace-nowrap max-w-full"
+                >
+                  <span>Common Rate</span>
+                  <span className="font-semibold text-[#047857] text-[11px] truncate">
+                    · {resolvedRate.detailText}
+                  </span>
+                </div>
+              )
+            ) : null}
+          </div>
+
+          {/* Row 3: Name */}
+          <div className="flex items-center gap-2">
+            <label
+              htmlFor="dairy-name-input"
+              className="w-[62px] text-left sm:text-right text-[#0033aa] font-bold text-[14px] shrink-0"
+            >
+              Name:
+            </label>
+            <div ref={comboContainerRef} className="relative flex-1 min-w-0">
+              <div className="flex items-stretch h-[32px] rounded-[4px] border border-[#5ba3e0] bg-white overflow-hidden focus-within:ring-2 focus-within:ring-[#1565c0]/25">
+                <input
+                  ref={nameRef}
+                  id="dairy-name-input"
+                  type="text"
+                  value={form.partyName}
+                  onFocus={() => setNameDropdownOpen(true)}
+                  onChange={(e) => {
+                    setForm((prev) => ({ ...prev, partyName: e.target.value }));
+                    setNameDropdownOpen(true);
+                    setHighlightedPartyIdx(0);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowDown') {
+                      e.preventDefault();
+                      setNameDropdownOpen(true);
+                      setHighlightedPartyIdx((idx) =>
+                        Math.min(idx + 1, Math.max(0, filteredParties.length - 1))
+                      );
+                    } else if (e.key === 'ArrowUp') {
+                      e.preventDefault();
+                      setHighlightedPartyIdx((idx) => Math.max(0, idx - 1));
+                    } else if (e.key === 'Enter') {
+                      e.preventDefault();
+                      if (
+                        nameDropdownOpen &&
+                        filteredParties[highlightedPartyIdx] &&
+                        (!form.code ||
+                          filteredParties[highlightedPartyIdx].name.toLowerCase() !==
+                            form.partyName.trim().toLowerCase())
+                      ) {
+                        applyOptionToForm(filteredParties[highlightedPartyIdx]);
+                      } else {
+                        setNameDropdownOpen(false);
+                      }
+                      typeRef.current?.focus();
+                    } else if (e.key === 'Escape') {
+                      setNameDropdownOpen(false);
+                    }
+                  }}
+                  autoComplete="off"
+                  className="flex-1 px-2.5 text-[14px] font-medium text-slate-900 outline-none bg-transparent min-w-0"
+                />
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  onClick={() => {
+                    setNameDropdownOpen((prev) => !prev);
+                    nameRef.current?.focus();
+                  }}
+                  aria-label="Show party list"
+                  className="combo-arrow-btn w-[28px] flex items-center justify-center text-[#0e4e85] cursor-pointer shrink-0"
+                >
+                  <ChevronDown className="w-4 h-4 stroke-[2.2]" />
+                </button>
+              </div>
+
+              {nameDropdownOpen && filteredParties.length > 0 && (
+                <ul
+                  role="listbox"
+                  className="dairy-scroll absolute left-0 right-0 top-[34px] max-h-48 overflow-y-auto bg-white border border-[#5ba3e0] rounded-[4px] shadow-lg z-40 text-[13px]"
+                >
+                  {filteredParties.map((party, idx) => (
+                    <li key={party.id}>
+                      <button
+                        type="button"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          applyOptionToForm(party);
+                          typeRef.current?.focus();
+                        }}
+                        className={`w-full px-2.5 py-1.5 text-left flex items-center justify-between gap-2 cursor-pointer ${
+                          idx === highlightedPartyIdx
+                            ? 'bg-[#dcfce7] text-[#064e3b] font-semibold'
+                            : 'hover:bg-[#f0fdf4] text-slate-900'
+                        }`}
+                      >
+                        <span className="truncate">
+                          <span className="font-mono font-bold text-[#0033aa] mr-2">
+                            {party.code}
+                          </span>
+                          {party.name}
+                          {party.isTrader && (
+                            <span className="ml-1.5 text-[10.5px] font-bold text-[#1d4ed8] bg-[#eff6ff] border border-[#bfdbfe] px-1 rounded-[3px]">
+                              Trader
+                            </span>
+                          )}
+                        </span>
+                        <span className="flex items-center gap-1.5 text-[11px] shrink-0">
+                          <span
+                            className={`px-1.5 py-0.2 rounded-[3px] font-bold ${
+                              party.hasCustomRate
+                                ? 'bg-[#f3e8ff] text-[#6b21a8]'
+                                : 'bg-[#ecfdf5] text-[#0f5c4c]'
+                            }`}
+                          >
+                            {party.hasCustomRate ? 'Custom' : 'Common'}
+                          </span>
+                          <span className="text-slate-500">
+                            {party.city} · {party.defaultMilkType}
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+
+          {/* Row 4: City + Commission + Litre Rate */}
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+            <label
+              htmlFor="dairy-city-input"
+              className="w-[62px] text-left sm:text-right text-[#0033aa] font-bold text-[14px] shrink-0"
+            >
+              City:
+            </label>
+            <input
+              id="dairy-city-input"
+              type="text"
+              value={form.city}
+              onChange={(e) => setForm((prev) => ({ ...prev, city: e.target.value }))}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  typeRef.current?.focus();
+                }
+              }}
+              className="dairy-input flex-1 min-w-[100px] h-[32px] px-2.5 text-[13.5px]"
+            />
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <label
+                htmlFor="dairy-commission-input"
+                className="text-[13px] font-semibold text-slate-800 whitespace-nowrap"
+              >
+                Comm.
+              </label>
+              <input
+                id="dairy-commission-input"
+                type="number"
+                step="0.05"
+                value={form.commission}
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, commission: e.target.value }))
+                }
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    typeRef.current?.focus();
+                  }
+                }}
+                className="dairy-input w-[64px] h-[32px] px-2 text-right text-[13.5px] tabular-num"
+              />
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <label
+                htmlFor="dairy-litre-rate-input"
+                className="text-[13px] font-semibold text-slate-800 whitespace-nowrap"
+              >
+                Litre Rate
+              </label>
+              <input
+                id="dairy-litre-rate-input"
+                type="number"
+                step="0.01"
+                value={form.litreRate}
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, litreRate: e.target.value }))
+                }
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    typeRef.current?.focus();
+                  }
+                }}
+                className="dairy-input w-[72px] h-[32px] px-2 text-right text-[13.5px] tabular-num"
+              />
+            </div>
+          </div>
+
+          {/* Row 5: Pink-Header 7-Column Horizontal Input Strip (1px crisp borders) */}
+          <div className="overflow-x-auto dairy-scroll">
+            <div className="min-w-[440px] border border-[#b49cb2] bg-white rounded-[4px] overflow-hidden">
+              <div className="grid grid-cols-[1.05fr_1fr_0.9fr_0.9fr_0.95fr_1fr_1.2fr] bg-[#f4c6de] border-b border-[#c5a9c1] text-center text-[13px] font-bold text-slate-900">
+                <div className="py-1.5 border-r border-[#d1b6cd]">Type</div>
+                <div className="py-1.5 border-r border-[#d1b6cd]">Litre</div>
+                <div className="py-1.5 border-r border-[#d1b6cd]">Fat</div>
+                <div className="py-1.5 border-r border-[#d1b6cd]">L.R.</div>
+                <div className="py-1.5 border-r border-[#d1b6cd]">S.N.F.</div>
+                <div className="py-1.5 border-r border-[#d1b6cd]">Rate</div>
+                <div className="py-1.5">Amount</div>
+              </div>
+
+              <div className="grid grid-cols-[1.05fr_1fr_0.9fr_0.9fr_0.95fr_1fr_1.2fr] h-[36px] bg-white">
+                <div className="border-r border-[#d4d4d8] p-0.5 flex items-center">
+                  <div className="relative w-full h-full flex items-center border border-[#8ebce3] rounded-[3px] bg-[#f8fbff]">
+                    <select
+                      ref={typeRef}
+                      aria-label="Milk Type"
+                      value={form.milkType}
+                      onChange={(e) => {
+                        setForm((prev) => ({
+                          ...prev,
+                          milkType: e.target.value as MilkType,
+                        }));
+                        setRateManuallyEdited(false);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          litreRef.current?.focus();
+                          litreRef.current?.select();
+                        }
+                      }}
+                      className="w-full h-full pl-2 pr-5 text-[13.5px] font-bold text-slate-900 bg-transparent appearance-none outline-none cursor-pointer"
+                    >
+                      <option value="B">B</option>
+                      <option value="C">C</option>
+                      <option value="SP">SP</option>
+                    </select>
+                    <span className="combo-arrow-btn pointer-events-none absolute right-0 top-0 bottom-0 w-5 flex items-center justify-center text-[#0e4e85]">
+                      <ChevronDown className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                </div>
+
+                <div className="border-r border-[#d4d4d8]">
+                  <input
+                    ref={litreRef}
+                    aria-label="Litre"
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    value={form.litre}
+                    onChange={(e) =>
+                      setForm((prev) => ({ ...prev, litre: e.target.value }))
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        fatRef.current?.focus();
+                        fatRef.current?.select();
+                      }
+                    }}
+                    className="w-full h-full px-2 text-right text-[13.5px] font-medium tabular-num outline-none focus:bg-[#eef6ff]"
+                  />
+                </div>
+
+                <div className="border-r border-[#d4d4d8]">
+                  <input
+                    ref={fatRef}
+                    aria-label="Fat"
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    value={form.fat}
+                    onChange={(e) => handleFatOrLrChange('fat', e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        lrRef.current?.focus();
+                        lrRef.current?.select();
+                      }
+                    }}
+                    className="w-full h-full px-2 text-right text-[13.5px] font-medium tabular-num outline-none focus:bg-[#eef6ff]"
+                  />
+                </div>
+
+                <div className="border-r border-[#d4d4d8]">
+                  <input
+                    ref={lrRef}
+                    aria-label="L.R."
+                    type="number"
+                    step="0.5"
+                    min="0"
+                    value={form.lr}
+                    onChange={(e) => handleFatOrLrChange('lr', e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        snfRef.current?.focus();
+                        snfRef.current?.select();
+                      }
+                    }}
+                    className="w-full h-full px-2 text-right text-[13.5px] font-medium tabular-num outline-none focus:bg-[#eef6ff]"
+                  />
+                </div>
+
+                <div className="border-r border-[#d4d4d8]">
+                  <input
+                    ref={snfRef}
+                    aria-label="S.N.F."
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    value={form.snf}
+                    onChange={(e) => {
+                      setSnfManuallyEdited(true);
+                      setForm((prev) => ({ ...prev, snf: e.target.value }));
+                      if (!settings.manualRate) setRateManuallyEdited(false);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        rateRef.current?.focus();
+                        rateRef.current?.select();
+                      }
+                    }}
+                    className="w-full h-full px-2 text-right text-[13.5px] font-medium tabular-num outline-none focus:bg-[#eef6ff]"
+                  />
+                </div>
+
+                <div className="border-r border-[#d4d4d8]">
+                  <input
+                    ref={rateRef}
+                    aria-label="Rate"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={form.rate}
+                    onChange={(e) => {
+                      setRateManuallyEdited(true);
+                      setForm((prev) => ({ ...prev, rate: e.target.value }));
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleSave();
+                      }
+                    }}
+                    className="w-full h-full px-2 text-right text-[13.5px] font-medium tabular-num outline-none focus:bg-[#eef6ff]"
+                  />
+                </div>
+
+                <div className="flex items-center justify-end px-2 bg-[#f8faf9] text-[13.5px] font-bold text-[#0b4d26] tabular-num">
+                  {computedAmount > 0 ? computedAmount.toFixed(2) : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Row 6: Crisp Action Buttons */}
+          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+            <button
+              type="button"
+              onClick={handleSave}
+              className="dairy-btn-glossy flex-1 min-w-[84px] h-[34px] px-3 rounded-[5px] text-[13.5px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              <Save className="w-3.5 h-3.5 shrink-0" />
+              <span>Save</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleDelete}
+              className="dairy-btn-glossy flex-1 min-w-[84px] h-[34px] px-3 rounded-[5px] text-[13.5px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              <Trash2 className="w-3.5 h-3.5 shrink-0 text-[#b91c1c]" />
+              <span>Delete</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleDuplicateSlip}
+              className="dairy-btn-glossy flex-[1.35] min-w-[126px] h-[34px] px-3 rounded-[5px] text-[13.5px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              <Printer className="w-3.5 h-3.5 shrink-0" />
+              <span>Duplicate Slip</span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenExitMenu}
+              className="dairy-btn-glossy flex-1 min-w-[78px] h-[34px] px-3 rounded-[5px] text-[13.5px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              <LogOut className="w-3.5 h-3.5 shrink-0" />
+              <span>Exit</span>
+            </button>
+          </div>
+        </section>
+
+        {/* RIGHT STACK: 2 Summary Cards */}
+        <div className="flex flex-col justify-between gap-2.5">
+          {/* Top Card: Recent Slip Preview */}
+          <section
+            aria-label="Recent Slip Preview"
+            className="bg-white border border-[#198754] rounded-[5px] overflow-hidden shadow-xs"
+          >
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-[12.5px] min-w-[420px]">
+                <thead>
+                  <tr className="bg-[#d1e7dd] text-slate-900 font-bold border-b border-[#a3cfbb]">
+                    <th className="py-1.5 px-2 text-center border-r border-[#b6dbc9] w-[12%]">
+                      Date
+                    </th>
+                    <th className="py-1.5 px-2 text-left border-r border-[#b6dbc9] w-[28%]">
+                      Party
+                    </th>
+                    <th className="py-1.5 px-2 text-right border-r border-[#b6dbc9] w-[12%]">
+                      Litre
+                    </th>
+                    <th className="py-1.5 px-2 text-right border-r border-[#b6dbc9] w-[10%]">
+                      Fat
+                    </th>
+                    <th className="py-1.5 px-2 text-right border-r border-[#b6dbc9] w-[13%]">
+                      Rate
+                    </th>
+                    <th className="py-1.5 px-2 text-right border-r border-[#b6dbc9] w-[16%]">
+                      Amount
+                    </th>
+                    <th className="py-1.5 px-1.5 text-center w-[9%]">B/C</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[0, 1, 2, 3].map((rowIdx) => {
+                    const slip = recentSlips[rowIdx];
+                    return (
+                      <tr
+                        key={slip ? slip.id : `empty-slip-${rowIdx}`}
+                        onClick={() => slip && onPrintSlip(slip)}
+                        title={slip ? 'Click to print receipt slip' : undefined}
+                        className={`h-[26px] border-b last:border-b-0 border-[#e5efe9] ${
+                          slip ? 'hover:bg-[#ecfdf5] cursor-pointer' : 'bg-white'
+                        }`}
+                      >
+                        <td className="px-2 text-center border-r border-[#eaf2ed] tabular-num text-slate-700">
+                          {slip ? formatShortDate(slip.date) : ''}
+                        </td>
+                        <td className="px-2 text-left border-r border-[#eaf2ed] truncate font-medium text-slate-900 max-w-[140px]">
+                          {slip ? slip.partyName : ''}
+                        </td>
+                        <td className="px-2 text-right border-r border-[#eaf2ed] tabular-num">
+                          {slip ? slip.litre.toFixed(1) : ''}
+                        </td>
+                        <td className="px-2 text-right border-r border-[#eaf2ed] tabular-num">
+                          {slip ? slip.fat.toFixed(1) : ''}
+                        </td>
+                        <td className="px-2 text-right border-r border-[#eaf2ed] tabular-num">
+                          {slip ? slip.rate.toFixed(2) : ''}
+                        </td>
+                        <td className="px-2 text-right border-r border-[#eaf2ed] tabular-num font-semibold">
+                          {slip ? slip.amount.toFixed(2) : ''}
+                        </td>
+                        <td className="px-1.5 text-center font-bold text-slate-800">
+                          {slip ? slip.milkType : ''}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* Bottom Card: Tunk Detail */}
+          <section
+            aria-label="Tunk Detail Summary"
+            className="border border-[#1565c0] rounded-[5px] overflow-hidden shadow-xs"
+          >
+            <div className="tunk-header-bar h-[32px] px-3 flex items-center justify-between text-white font-bold">
+              <span className="text-[14.5px] tracking-tight whitespace-nowrap">
+                Tunk Detail
+              </span>
+              <span className="text-[14.5px] tabular-num whitespace-nowrap">
+                Total Fat : {tunk.totals.avgFat.toFixed(1)}
+              </span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse bg-[#fcfdc4] text-[13.5px] min-w-[360px]">
+                <thead>
+                  <tr className="bg-[#f3f69c] border-b border-[#b0bf8f] text-slate-900 font-bold">
+                    <th className="py-1 px-2.5 text-left border-r border-[#bcc99d] w-[22%]" />
+                    <th className="py-1 px-2.5 text-right border-r border-[#bcc99d] w-[20%]">
+                      Litre
+                    </th>
+                    <th className="py-1 px-2.5 text-right border-r border-[#bcc99d] w-[17%]">
+                      K.Fat
+                    </th>
+                    <th className="py-1 px-2.5 text-right border-r border-[#bcc99d] w-[27%]">
+                      Amount
+                    </th>
+                    <th className="py-1 px-2.5 text-right w-[14%]">Cust</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {tunk.rows.map((row) => (
+                    <tr
+                      key={row.type}
+                      className="border-b border-[#ccd6ae] h-[26px]"
+                    >
+                      <td className="px-2.5 text-left font-bold text-slate-900 bg-[#f6f9aa] border-r border-[#bcc99d]">
+                        {row.label}
+                      </td>
+                      <td className="px-2.5 text-right tabular-num text-slate-900 border-r border-[#d4ddb9]">
+                        {formatTunkValue(row.litre, 1)}
+                      </td>
+                      <td className="px-2.5 text-right tabular-num text-slate-900 border-r border-[#d4ddb9]">
+                        {formatTunkValue(row.kFat, 2)}
+                      </td>
+                      <td className="px-2.5 text-right tabular-num text-slate-900 border-r border-[#d4ddb9]">
+                        {formatTunkValue(row.amount, 2)}
+                      </td>
+                      <td className="px-2.5 text-right tabular-num text-slate-900">
+                        {row.cust}
+                      </td>
+                    </tr>
+                  ))}
+
+                  <tr className="h-[28px] bg-[#fdfec9] font-bold text-[#c91414]">
+                    <td className="px-2.5 text-left bg-[#f6f9aa] border-r border-[#bcc99d]">
+                      Total :
+                    </td>
+                    <td className="px-2.5 text-right tabular-num border-r border-[#d4ddb9]">
+                      {tunk.totals.litre.toFixed(1)}
+                    </td>
+                    <td className="px-2.5 text-right tabular-num border-r border-[#d4ddb9]">
+                      {tunk.totals.kFat.toFixed(2)}
+                    </td>
+                    <td className="px-2.5 text-right tabular-num border-r border-[#d4ddb9]">
+                      {tunk.totals.amount.toFixed(2)}
+                    </td>
+                    <td className="px-2.5 text-right tabular-num">
+                      {tunk.totals.cust}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      {/* LOWER FULL-WIDTH CUSTOMER ENTRIES TABLE */}
+      <section
+        aria-label="Daily Entries Table"
+        className="flex-1 min-h-[210px] lg:min-h-[150px] flex flex-col border border-[#0d6b38] rounded-[5px] bg-white overflow-hidden shadow-xs"
+      >
+        <div className="dairy-scroll flex-1 overflow-auto">
+          <table className="w-full border-collapse text-[13.5px] min-w-[860px]">
+            <thead className="sticky top-0 z-10 bg-[#0d6b38] text-white">
+              <tr>
+                <th className="py-1.5 px-2 text-center font-bold border-r border-[#2b8252] w-[6%]">
+                  Sr.No.
+                </th>
+                <th className="py-1.5 px-2 text-center font-bold border-r border-[#2b8252] w-[7%]">
+                  Code
+                </th>
+                <th className="py-1.5 px-3 text-left font-bold border-r border-[#2b8252] w-[24%]">
+                  {kind === 'sale' ? 'Customer Name' : 'Farmer Name'}
+                </th>
+                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[8%]">
+                  Litre
+                </th>
+                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[6.5%]">
+                  Fat
+                </th>
+                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[7.5%]">
+                  K.Fat
+                </th>
+                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[6.5%]">
+                  L.R.
+                </th>
+                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[7.5%]">
+                  S.N.F.
+                </th>
+                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[8.5%]">
+                  Rate
+                </th>
+                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[12.5%]">
+                  Amount
+                </th>
+                <th className="py-1.5 px-2 text-center font-bold w-[6%]">
+                  B/C
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {shiftEntries.map((entry, idx) => {
+                const isSelected = entry.id === selectedId;
+                const rowBg = isSelected
+                  ? 'bg-[#fef3c7]'
+                  : idx % 2 === 0
+                    ? 'bg-white hover:bg-[#ecfdf5]'
+                    : 'bg-[#f1faf5] hover:bg-[#dcfce7]';
+
+                return (
+                  <tr
+                    key={entry.id}
+                    onClick={() => handleSelectRow(entry)}
+                    className={`${rowBg} h-[29px] border-b border-[#d4e7dc] cursor-pointer transition-colors text-slate-900`}
+                  >
+                    <td className="px-2 text-center tabular-num border-r border-[#deede4] text-slate-600">
+                      {idx + 1}
+                    </td>
+                    <td className="px-2 text-center tabular-num font-semibold text-[#0033aa] border-r border-[#deede4]">
+                      {entry.code}
+                    </td>
+                    <td className="px-3 text-left font-medium border-r border-[#deede4] truncate">
+                      {entry.partyName}
+                    </td>
+                    <td className="px-2.5 text-right tabular-num border-r border-[#deede4]">
+                      {entry.litre.toFixed(1)}
+                    </td>
+                    <td className="px-2.5 text-right tabular-num border-r border-[#deede4]">
+                      {entry.fat.toFixed(1)}
+                    </td>
+                    <td className="px-2.5 text-right tabular-num border-r border-[#deede4]">
+                      {entry.kFat.toFixed(2)}
+                    </td>
+                    <td className="px-2.5 text-right tabular-num border-r border-[#deede4]">
+                      {entry.lr.toFixed(1)}
+                    </td>
+                    <td className="px-2.5 text-right tabular-num border-r border-[#deede4]">
+                      {entry.snf.toFixed(1)}
+                    </td>
+                    <td className="px-2.5 text-right tabular-num border-r border-[#deede4]">
+                      {entry.rate.toFixed(2)}
+                    </td>
+                    <td className="px-2.5 text-right tabular-num font-semibold border-r border-[#deede4]">
+                      {entry.amount.toFixed(2)}
+                    </td>
+                    <td className="px-2 text-center font-bold">
+                      {entry.milkType}
+                    </td>
+                  </tr>
+                );
+              })}
+
+              {Array.from({ length: fillerRowCount }).map((_, idx) => (
+                <tr
+                  key={`filler-${idx}`}
+                  className={`h-[29px] border-b border-[#e5f1ea] ${
+                    (shiftEntries.length + idx) % 2 === 0
+                      ? 'bg-white'
+                      : 'bg-[#f6fbf8]'
+                  }`}
+                >
+                  <td className="border-r border-[#eaf3ee]" />
+                  <td className="border-r border-[#eaf3ee]" />
+                  <td className="border-r border-[#eaf3ee] px-3 text-left text-[12.5px] text-slate-400">
+                    {shiftEntries.length === 0 && idx === 1
+                      ? `No ${kind === 'sale' ? 'Milk Sale' : 'Milk Purchase'} entries for ${formatDisplayDate(activeDate)} (${activeShift}).`
+                      : ''}
+                  </td>
+                  <td className="border-r border-[#eaf3ee]" />
+                  <td className="border-r border-[#eaf3ee]" />
+                  <td className="border-r border-[#eaf3ee]" />
+                  <td className="border-r border-[#eaf3ee]" />
+                  <td className="border-r border-[#eaf3ee]" />
+                  <td className="border-r border-[#eaf3ee]" />
+                  <td className="border-r border-[#eaf3ee]" />
+                  <td />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+};

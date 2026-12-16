@@ -1,0 +1,346 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: 'DM Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #0f172a;
+    background-color: #e6f4f0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @media (min-width: 1024px) {
+    html,
+    body,
+    #root {
+      height: 100%;
+      overflow: hidden;
+    }
+  }
+
+  input,
+  select,
+  textarea {
+    font-family: 'DM Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+}
+
+.font-hindi {
+  font-family: 'Noto Sans Devanagari', 'Nirmala UI', 'Mangal', sans-serif;
+}
+
+.font-tagline {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+}
+
+.tabular-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ================= PROFESSIONAL ERP SHELL & HEADER TOKENS ================= */
+.erp-shell-bg {
+  background: linear-gradient(180deg, #e7f6f2 0%, #d8efe9 100%);
+}
+
+.erp-header-gradient {
+  background: linear-gradient(135deg, #0b4f41 0%, #0f5c4c 42%, #157560 76%, #19876e 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 2px 6px rgba(6, 44, 36, 0.22);
+}
+
+.erp-header-sheen {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.02) 48%,
+    rgba(0, 0, 0, 0.06) 100%
+  );
+}
+
+.gundau-pill-badge {
+  background: linear-gradient(180deg, #dc2626 0%, #b91c1c 60%, #991b1b 100%);
+  border: 1.5px solid #f5c542;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 190, 0.45),
+    0 2px 5px rgba(0, 0, 0, 0.25);
+}
+
+.erp-sidebar-surface {
+  background: linear-gradient(180deg, #0c4d40 0%, #093e34 100%);
+  border-right: 1px solid #08342b;
+}
+
+.erp-btn-primary {
+  background: linear-gradient(180deg, #16826b 0%, #0f6653 100%);
+  border: 1px solid #0a4a3c;
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 1px 2px rgba(6, 44, 36, 0.18);
+  transition: background 120ms ease, transform 90ms ease, box-shadow 120ms ease;
+}
+
+.erp-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #1b947a 0%, #127560 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 2px 4px rgba(6, 44, 36, 0.22);
+}
+
+.erp-btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.erp-btn-secondary {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f7f5 100%);
+  border: 1px solid #9cc7bc;
+  color: #0f473b;
+  box-shadow: 0 1px 2px rgba(6, 44, 36, 0.08);
+  transition: background 120ms ease, border-color 120ms ease, transform 90ms ease;
+}
+
+.erp-btn-secondary:hover:not(:disabled) {
+  background: #e6f5f0;
+  border-color: #147560;
+}
+
+.erp-btn-secondary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.erp-btn-danger {
+  background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
+  border: 1px solid #991b1b;
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 1px 2px rgba(90, 10, 10, 0.2);
+  transition: filter 120ms ease, transform 90ms ease;
+}
+
+.erp-btn-danger:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.erp-btn-danger:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.erp-input {
+  background-color: #ffffff;
+  border: 1px solid #9cc2b8;
+  border-radius: 5px;
+  color: #0f172a;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.erp-input:focus {
+  outline: none;
+  border-color: #0f6e5a;
+  box-shadow: 0 0 0 2.5px rgba(15, 110, 90, 0.18);
+}
+
+/* ================= MILK SALE / PURCHASE MINT ERP WORKSPACE ================= */
+.dairy-canvas {
+  background: linear-gradient(180deg, #c9f2d7 0%, #b0e8c4 52%, #97dfb1 100%);
+}
+
+.dairy-header-bar {
+  background: linear-gradient(135deg, #0d5c37 0%, #137345 50%, #198754 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 2px 6px rgba(6, 48, 25, 0.24);
+}
+
+.dairy-badge-title {
+  background: linear-gradient(180deg, #0b572a 0%, #073d1d 100%);
+  border: 1px solid #63d48a;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 2px 5px rgba(0, 35, 14, 0.3);
+}
+
+.dairy-entry-card {
+  background: #e2f9ea;
+  border: 1px solid #64be83;
+  box-shadow: 0 1px 3px rgba(10, 75, 38, 0.08);
+}
+
+.dairy-btn-glossy {
+  background: linear-gradient(180deg, #dbfae6 0%, #a9eab9 52%, #8edfa3 100%);
+  border: 1px solid #4fb070;
+  color: #0a2e18;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 1px 2px rgba(10, 75, 35, 0.14);
+  transition: filter 120ms ease, border-color 120ms ease, transform 90ms ease;
+}
+
+.dairy-btn-glossy:hover:not(:disabled) {
+  filter: brightness(1.03);
+  border-color: #268247;
+}
+
+.dairy-btn-glossy:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.dairy-input {
+  background-color: #ffffff;
+  border: 1px solid #78b891;
+  border-radius: 4px;
+  color: #0f172a;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.dairy-input:focus {
+  outline: none;
+  border-color: #1565c0;
+  box-shadow: 0 0 0 2px rgba(21, 101, 192, 0.18);
+}
+
+.tunk-header-bar {
+  background: linear-gradient(180deg, #1565d8 0%, #0052cc 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.dairy-ribbon-red {
+  background: linear-gradient(180deg, #d61f1f 0%, #b91414 100%);
+  box-shadow: 0 1px 4px rgba(80, 0, 0, 0.25);
+}
+
+/* ================= CLASSIC WINDOWS REPORT SURFACE ================= */
+.win-classic-surface {
+  background-color: #e5e7eb;
+}
+
+.win-classic-btn {
+  background: linear-gradient(180deg, #ffffff 0%, #e5e7eb 100%);
+  border: 1px solid #9ca3af;
+  border-radius: 4px;
+  color: #111827;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.win-classic-btn:hover {
+  background: #f3f4f6;
+  border-color: #4b5563;
+}
+
+.win-classic-input {
+  background-color: #ffffff;
+  border: 1px solid #9ca3af;
+  border-radius: 3px;
+  color: #111827;
+}
+
+.win-classic-input:focus {
+  outline: none;
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.16);
+}
+
+/* ================= REFINED DESKTOP WINDOW CONTROLS ================= */
+.win-btn-min {
+  background: linear-gradient(180deg, #34c759 0%, #22a344 100%);
+  border: 1px solid #157a30;
+}
+
+.win-btn-max {
+  background: linear-gradient(180deg, #3b9eff 0%, #1a73e8 100%);
+  border: 1px solid #0e52ab;
+}
+
+.win-btn-close {
+  background: linear-gradient(180deg, #f25549 0%, #d9261c 100%);
+  border: 1px solid #a3160e;
+}
+
+.combo-arrow-btn {
+  background: linear-gradient(180deg, #edf6ff 0%, #cde6fc 100%);
+  border-left: 1px solid #8ebce3;
+}
+
+/* Custom slim scrollbar */
+.dairy-scroll::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.dairy-scroll::-webkit-scrollbar-track {
+  background: #eef6f3;
+}
+
+.dairy-scroll::-webkit-scrollbar-thumb {
+  background: #84b8ab;
+  border-radius: 4px;
+}
+
+.dairy-scroll::-webkit-scrollbar-thumb:hover {
+  background: #147560;
+}
+
+/* ================= PRINT STYLES ================= */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  html,
+  body,
+  #root {
+    height: auto !important;
+    width: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .print-area,
+  .print-area * {
+    visibility: visible !important;
+  }
+
+  .print-area {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    overflow: visible !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .bulk-slip-card {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .bulk-slip-page-break {
+    break-after: page !important;
+    page-break-after: always !important;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Brahmani Milk Dairy, Gundau",
+  "description": "Offline-ready Milk Dairy Management desktop web application for Brahmani Milk Dairy, Gundau with Milk Sale, Milk Purchase, Party Master, Fat/SNF Rate Chart, and Billing & Reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
