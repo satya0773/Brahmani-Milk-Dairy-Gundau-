@@ -568,4 +568,663 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
                         })
                       }
                       className={`erp-input w-full h-[34px] px-2.5 text-right text-[14px] font-bold tabular-num ${
-                        common
+                        commonDraft.buffaloRateType === 'fat'
+                          ? 'ring-1 ring-[#0f5c4c]'
+                          : 'opacity-70'
+                      }`}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[12px] font-semibold text-[#0b3d33] mb-1">
+                      Fixed Per-Litre Rate (₹ / Litre)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.5"
+                      min="0"
+                      value={commonDraft.buffaloFixedRate}
+                      onChange={(e) =>
+                        setCommonDraft({
+                          ...commonDraft,
+                          buffaloFixedRate: parseFloat(e.target.value) || 0,
+                        })
+                      }
+                      className={`erp-input w-full h-[34px] px-2.5 text-right text-[14px] font-bold tabular-num ${
+                        commonDraft.buffaloRateType === 'fixed'
+                          ? 'ring-1 ring-[#0f5c4c]'
+                          : 'opacity-70'
+                      }`}
+                    />
+                  </div>
+
+                  <div className="mt-auto bg-[#ecfdf5] border border-[#a7f3d0] rounded-[5px] px-3 py-2 text-[12.5px] text-[#065f46] font-semibold flex items-center justify-between">
+                    <span>Preview (6.0 Fat):</span>
+                    <span className="font-bold text-[13.5px] tabular-num">
+                      ₹{buffaloSample.toFixed(2)} / L
+                    </span>
+                  </div>
+                </div>
+              </section>
+
+              {/* Cow Milk Card */}
+              <section className="bg-white border border-[#b4d4ca] rounded-[7px] overflow-hidden flex flex-col">
+                <div className="bg-[#126b58] text-white px-3.5 py-2 font-bold text-[14px] flex items-center justify-between">
+                  <span>Cow Milk (C)</span>
+                  <span className="text-[11.5px] font-semibold bg-white/15 px-2 py-0.5 rounded-[4px]">
+                    {commonDraft.cowRateType === 'fat'
+                      ? 'Fat-Based'
+                      : 'Fixed / Litre'}
+                  </span>
+                </div>
+                <div className="p-3.5 flex flex-col gap-3 flex-1">
+                  <div>
+                    <label className="block text-[12px] font-semibold text-[#0b3d33] mb-1">
+                      Calculation Mode
+                    </label>
+                    <select
+                      value={commonDraft.cowRateType}
+                      onChange={(e) =>
+                        setCommonDraft({
+                          ...commonDraft,
+                          cowRateType: e.target.value as RateCalculationType,
+                        })
+                      }
+                      className="erp-input w-full h-[34px] px-2.5 text-[13.5px] font-semibold"
+                    >
+                      <option value="fat">Fat-Based Rate (₹/Fat or ₹/Kg Fat)</option>
+                      <option value="fixed">Fixed Per-Litre Rate (₹/Litre)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[12px] font-semibold text-[#0b3d33] mb-1">
+                      Fat Rate (₹ per 1% Fat or ₹/Kg Fat)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.05"
+                      min="0"
+                      value={commonDraft.cowFatRate}
+                      onChange={(e) =>
+                        setCommonDraft({
+                          ...commonDraft,
+                          cowFatRate: parseFloat(e.target.value) || 0,
+                        })
+                      }
+                      className={`erp-input w-full h-[34px] px-2.5 text-right text-[14px] font-bold tabular-num ${
+                        commonDraft.cowRateType === 'fat'
+                          ? 'ring-1 ring-[#0f5c4c]'
+                          : 'opacity-70'
+                      }`}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[12px] font-semibold text-[#0b3d33] mb-1">
+                      Fixed Per-Litre Rate (₹ / Litre)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.5"
+                      min="0"
+                      value={commonDraft.cowFixedRate}
+                      onChange={(e) =>
+                        setCommonDraft({
+                          ...commonDraft,
+                          cowFixedRate: parseFloat(e.target.value) || 0,
+                        })
+                      }
+                      className={`erp-input w-full h-[34px] px-2.5 text-right text-[14px] font-bold tabular-num ${
+                        commonDraft.cowRateType === 'fixed'
+                          ? 'ring-1 ring-[#0f5c4c]'
+                          : 'opacity-70'
+                      }`}
+                    />
+                  </div>
+
+                  <div className="mt-auto bg-[#ecfdf5] border border-[#a7f3d0] rounded-[5px] px-3 py-2 text-[12.5px] text-[#065f46] font-semibold flex items-center justify-between">
+                    <span>Preview (4.0 Fat):</span>
+                    <span className="font-bold text-[13.5px] tabular-num">
+                      ₹{cowSample.toFixed(2)} / L
+                    </span>
+                  </div>
+                </div>
+              </section>
+
+              {/* Special Milk (SP) Card — CLR × CLR Rate */}
+              <section className="bg-white border border-[#b4d4ca] rounded-[7px] overflow-hidden flex flex-col">
+                <div className="bg-[#0f5c4c] text-white px-3.5 py-2 font-bold text-[14px] flex items-center justify-between">
+                  <span>Special Milk (SP)</span>
+                  <span className="text-[11.5px] font-semibold bg-white/15 px-2 py-0.5 rounded-[4px]">
+                    {spMode === 'clr' ? 'CLR × CLR Rate' : 'Fixed / Litre'}
+                  </span>
+                </div>
+                <div className="p-3.5 flex flex-col gap-3 flex-1">
+                  <div>
+                    <label className="block text-[12px] font-semibold text-[#0b3d33] mb-1">
+                      Calculation Mode
+                    </label>
+                    <select
+                      value={spMode}
+                      onChange={(e) =>
+                        setCommonDraft({
+                          ...commonDraft,
+                          spRateType: e.target.value as RateCalculationType,
+                        })
+                      }
+                      className="erp-input w-full h-[34px] px-2.5 text-[13.5px] font-semibold"
+                    >
+                      <option value="clr">CLR-Based Rate (L.R./CLR × CLR Rate)</option>
+                      <option value="fixed">Fixed Per-Litre Rate (₹/Litre)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[12px] font-semibold text-[#0b3d33] mb-1">
+                      CLR Rate (₹ per 1 CLR / L.R.)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.05"
+                      min="0"
+                      value={spClrVal}
+                      onChange={(e) =>
+                        setCommonDraft({
+                          ...commonDraft,
+                          spClrRate: parseFloat(e.target.value) || 0,
+                        })
+                      }
+                      className={`erp-input w-full h-[34px] px-2.5 text-right text-[14px] font-bold tabular-num ${
+                        spMode === 'clr'
+                          ? 'ring-1 ring-[#0f5c4c]'
+                          : 'opacity-70'
+                      }`}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[12px] font-semibold text-[#0b3d33] mb-1">
+                      Fallback Fixed Rate (₹ / Litre)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.5"
+                      min="0"
+                      value={commonDraft.spFixedRate}
+                      onChange={(e) =>
+                        setCommonDraft({
+                          ...commonDraft,
+                          spFixedRate: parseFloat(e.target.value) || 0,
+                        })
+                      }
+                      className={`erp-input w-full h-[34px] px-2.5 text-right text-[14px] font-bold tabular-num ${
+                        spMode === 'fixed'
+                          ? 'ring-1 ring-[#0f5c4c]'
+                          : 'opacity-70'
+                      }`}
+                    />
+                  </div>
+
+                  <div className="mt-auto bg-[#ecfdf5] border border-[#a7f3d0] rounded-[5px] px-3 py-2 text-[12.5px] text-[#065f46] font-semibold flex items-center justify-between">
+                    <span>
+                      {spMode === 'clr'
+                        ? `Preview (30 CLR × ${spClrVal.toFixed(2)}):`
+                        : 'Fixed SP Rate:'}
+                    </span>
+                    <span className="font-bold text-[13.5px] tabular-num">
+                      ₹{spSample.toFixed(2)} / L
+                    </span>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            {/* Common Rate Save & Bulk Sync Footer */}
+            <div className="bg-white border border-[#b4d4ca] rounded-[7px] p-3 flex flex-wrap items-center justify-between gap-2.5">
+              <div className="text-[12.5px] text-slate-600">
+                {commonDraft.updatedAt
+                  ? `Last updated: ${new Date(commonDraft.updatedAt).toLocaleString()}`
+                  : 'Save changes to apply immediately in Milk Purchase & Milk Sale.'}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  ref={saveCommonBtnRef}
+                  type="button"
+                  onClick={handleSaveCommonOnly}
+                  className="erp-btn-primary h-[36px] px-4 rounded-[6px] text-[13.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>Save Common Rate</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleBulkUpdateClick}
+                  className="h-[36px] px-3.5 rounded-[6px] border border-[#0f5c4c] bg-[#ecfdf5] hover:bg-[#d1fae5] text-[#094538] text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  <span>Sync All Common Parties</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ==================== TAB B: CUSTOMER-WISE RATE SETUP ==================== */}
+        {mainTab === 'customer-wise' && (
+          <div className="flex-1 min-h-0 flex flex-col gap-2.5 overflow-hidden">
+            {/* Search & Filter Toolbar */}
+            <div className="bg-white border border-[#b4d4ca] rounded-[7px] p-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+              <div className="relative flex-1 min-w-[200px] max-w-md">
+                <Search className="w-4 h-4 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search by code, name, or city..."
+                  className="erp-input w-full h-[33px] pl-8 pr-3 text-[13px]"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5 text-[12px] font-semibold">
+                {(
+                  [
+                    ['all', `All (${rateStats.total})`],
+                    ['custom', `Custom (${rateStats.customCount})`],
+                    ['common', `Common (${rateStats.commonCount})`],
+                    ['customers', 'Customers/Farmers'],
+                    ['traders', 'Traders'],
+                  ] as [PartyFilterType, string][]
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setPartyFilter(key)}
+                    className={`px-2.5 h-[30px] rounded-[5px] border cursor-pointer transition-colors ${
+                      partyFilter === key
+                        ? 'bg-[#0f5c4c] text-white border-[#094538]'
+                        : 'bg-[#f4faf8] text-[#0b3d33] border-[#b4d4ca] hover:bg-[#e6f5f0]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Customer-Wise Rate Table */}
+            <div className="flex-1 min-h-0 bg-white border border-[#b4d4ca] rounded-[7px] overflow-auto dairy-scroll">
+              <table className="w-full border-collapse text-[13px] min-w-[780px]">
+                <thead className="sticky top-0 z-10 bg-[#0f5c4c] text-white">
+                  <tr>
+                    <th className="py-2 px-2.5 text-center border-r border-[#237563] w-[8%]">
+                      Code
+                    </th>
+                    <th className="py-2 px-3 text-left border-r border-[#237563] w-[24%]">
+                      Party / Trader Name
+                    </th>
+                    <th className="py-2 px-2 text-center border-r border-[#237563] w-[8%]">
+                      Milk
+                    </th>
+                    <th className="py-2 px-2.5 text-left border-r border-[#237563] w-[15%]">
+                      Rate Mode
+                    </th>
+                    <th className="py-2 px-2.5 text-left border-r border-[#237563] w-[17%]">
+                      Rate Type
+                    </th>
+                    <th className="py-2 px-2.5 text-right border-r border-[#237563] w-[13%]">
+                      Custom Rate
+                    </th>
+                    <th className="py-2 px-2.5 text-center w-[15%]">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredRows.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={7}
+                        className="py-8 text-center text-slate-500 text-[13.5px]"
+                      >
+                        No matching customers or traders found.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredRows.map((row, idx) => {
+                      const edit = getRowEdit(row);
+                      const isCustom = edit.rateMode === 'custom';
+                      const dirty = isRowDirty(row);
+                      const previewVal = parseFloat(edit.customRateValue) || 0;
+
+                      return (
+                        <tr
+                          key={row.rowKey}
+                          className={`border-b border-[#dfece8] ${
+                            dirty
+                              ? 'bg-[#fef9c3]'
+                              : idx % 2 === 0
+                                ? 'bg-white'
+                                : 'bg-[#f7fcfa]'
+                          }`}
+                        >
+                          <td className="py-1.5 px-2.5 text-center font-mono font-bold text-[#0033aa] border-r border-[#e5f0ec]">
+                            {row.code}
+                          </td>
+                          <td className="py-1.5 px-3 text-left border-r border-[#e5f0ec]">
+                            <div className="font-semibold text-slate-900 truncate">
+                              {row.name}
+                            </div>
+                            <div className="text-[11px] text-slate-500">
+                              {row.subtitle}
+                            </div>
+                          </td>
+                          <td className="py-1.5 px-2 text-center font-bold text-slate-800 border-r border-[#e5f0ec]">
+                            {row.defaultMilkLabel}
+                          </td>
+                          <td className="py-1.5 px-2.5 border-r border-[#e5f0ec]">
+                            <select
+                              value={edit.rateMode}
+                              onChange={(e) =>
+                                updateRowEdit(row, {
+                                  rateMode: e.target.value as PartyRateMode,
+                                })
+                              }
+                              className={`erp-input w-full h-[30px] px-2 text-[12.5px] font-bold ${
+                                isCustom
+                                  ? 'text-[#6b21a8] bg-[#faf5ff]'
+                                  : 'text-[#065f46] bg-[#ecfdf5]'
+                              }`}
+                            >
+                              <option value="common">Common Rate</option>
+                              <option value="custom">Custom Rate</option>
+                            </select>
+                          </td>
+                          <td className="py-1.5 px-2.5 border-r border-[#e5f0ec]">
+                            <select
+                              value={edit.customRateType}
+                              disabled={!isCustom}
+                              onChange={(e) =>
+                                updateRowEdit(row, {
+                                  customRateType: e.target
+                                    .value as RateCalculationType,
+                                })
+                              }
+                              className="erp-input w-full h-[30px] px-2 text-[12.5px] font-semibold disabled:opacity-45"
+                            >
+                              <option value="fixed">Fixed (₹/Litre)</option>
+                              <option value="fat">Fat Rate (₹/Fat)</option>
+                              <option value="clr">CLR Rate (₹/CLR)</option>
+                            </select>
+                          </td>
+                          <td className="py-1.5 px-2.5 border-r border-[#e5f0ec]">
+                            <input
+                              type="number"
+                              step="0.05"
+                              min="0"
+                              disabled={!isCustom}
+                              value={isCustom ? edit.customRateValue : ''}
+                              placeholder={isCustom ? '0.00' : 'Common'}
+                              onChange={(e) =>
+                                updateRowEdit(row, {
+                                  customRateValue: e.target.value,
+                                })
+                              }
+                              className="erp-input w-full h-[30px] px-2 text-right text-[13px] font-bold tabular-num disabled:opacity-45"
+                            />
+                            {isCustom && previewVal > 0 && (
+                              <div className="text-[10.5px] text-right font-semibold text-[#6b21a8] mt-0.5">
+                                {edit.customRateType === 'clr'
+                                  ? `30 CLR = ₹${calculateClrBasedPerLitreRate(30, previewVal).toFixed(2)}/L`
+                                  : edit.customRateType === 'fat'
+                                    ? `${formatFatRateUnit(previewVal)}`
+                                    : `₹${previewVal.toFixed(2)}/L`}
+                              </div>
+                            )}
+                          </td>
+                          <td className="py-1.5 px-2.5 text-center">
+                            <div className="inline-flex items-center justify-center gap-1">
+                              {dirty ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleSaveRowRate(row)}
+                                  className="px-2.5 h-[28px] rounded-[4px] bg-[#0f5c4c] hover:bg-[#0b463a] text-white text-[12px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                                >
+                                  <Save className="w-3.5 h-3.5" />
+                                  <span>Save</span>
+                                </button>
+                              ) : row.rateMode === 'custom' ? (
+                                <>
+                                  <span className="inline-flex items-center gap-0.5 text-[11.5px] font-bold text-[#6b21a8] bg-[#f3e8ff] px-2 py-0.5 rounded-[4px]">
+                                    <Check className="w-3 h-3" />
+                                    <span>Custom</span>
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleResetRowToCommon(row)}
+                                    title="Reset to Common Rate"
+                                    className="p-1 rounded-[4px] border border-slate-300 hover:bg-slate-100 text-slate-600 cursor-pointer"
+                                  >
+                                    <RotateCcw className="w-3.5 h-3.5" />
+                                  </button>
+                                </>
+                              ) : (
+                                <span className="text-[11.5px] font-semibold text-slate-500">
+                                  Common
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* ==================== TAB C: FAT × S.N.F. RATE CHART ==================== */}
+        {mainTab === 'chart' && (
+          <div className="flex-1 min-h-0 flex flex-col gap-2.5 overflow-hidden">
+            {/* Mode Toggle & Sub-tabs */}
+            <div className="bg-white border border-[#b4d4ca] rounded-[7px] p-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+              <div className="flex items-center gap-1.5">
+                {(['B', 'C', 'SP'] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => switchChartTab(tab)}
+                    className={`px-3 h-[31px] rounded-[5px] border text-[12.5px] font-bold cursor-pointer ${
+                      chartTab === tab
+                        ? 'bg-[#126b58] text-white border-[#0c4d3f]'
+                        : 'bg-[#f4faf8] text-[#0b3d33] border-[#b4d4ca] hover:bg-[#e6f5f0]'
+                    }`}
+                  >
+                    {tab === 'B'
+                      ? 'Buffalow (B)'
+                      : tab === 'C'
+                        ? 'Cow (C)'
+                        : 'Special (SP)'}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-slate-800 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={!draft.manualRate}
+                    onChange={(e) => handleToggleRateMode(!e.target.checked)}
+                    className="w-4 h-4 accent-[#0f5c4c]"
+                  />
+                  <span>Use Fat × S.N.F. Auto Chart for Common Parties</span>
+                </label>
+
+                {chartTab !== 'SP' && (
+                  <button
+                    type="button"
+                    onClick={handleSaveChart}
+                    className="erp-btn-primary h-[31px] px-3 rounded-[5px] text-[12.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Save className="w-3.5 h-3.5" />
+                    <span>Save Chart</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {chartTab === 'SP' ? (
+              <div className="bg-white border border-[#b4d4ca] rounded-[7px] p-5 flex flex-col items-start gap-3">
+                <div className="text-[15px] font-bold text-[#0f5c4c]">
+                  Special Milk (SP) Uses CLR × CLR Rate Formula
+                </div>
+                <p className="text-[13.5px] text-slate-700">
+                  Special (SP) milk does not use the Fat × S.N.F. matrix. Its
+                  rate is calculated automatically as{' '}
+                  <strong>L.R. (CLR) × CLR Rate</strong> (for example:{' '}
+                  <strong>30 CLR × ₹{spClrVal.toFixed(2)} = ₹{calculateClrBasedPerLitreRate(30, spClrVal).toFixed(2)}/L</strong>).
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setMainTab('common')}
+                  className="erp-btn-primary h-[34px] px-4 rounded-[5px] text-[13px] font-bold cursor-pointer"
+                >
+                  Edit SP CLR Rate in Common / Bulk Rate Tab
+                </button>
+              </div>
+            ) : (
+              <>
+                {/* Auto Matrix Generator Strip */}
+                <div className="bg-white border border-[#b4d4ca] rounded-[7px] p-2.5 flex flex-wrap items-end gap-2 shrink-0">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-600">
+                      Base Rate (₹)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.5"
+                      value={baseRate}
+                      onChange={(e) => setBaseRate(e.target.value)}
+                      className="erp-input w-[84px] h-[30px] px-2 text-right text-[12.5px] font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-600">
+                      Base Fat
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      value={baseFat}
+                      onChange={(e) => setBaseFat(e.target.value)}
+                      className="erp-input w-[72px] h-[30px] px-2 text-right text-[12.5px] font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-600">
+                      Base SNF
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      value={baseSnf}
+                      onChange={(e) => setBaseSnf(e.target.value)}
+                      className="erp-input w-[72px] h-[30px] px-2 text-right text-[12.5px] font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-600">
+                      ₹ / Fat Step
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      value={fatStepPrice}
+                      onChange={(e) => setFatStepPrice(e.target.value)}
+                      className="erp-input w-[80px] h-[30px] px-2 text-right text-[12.5px] font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-600">
+                      ₹ / SNF Step
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      value={snfStepPrice}
+                      onChange={(e) => setSnfStepPrice(e.target.value)}
+                      className="erp-input w-[80px] h-[30px] px-2 text-right text-[12.5px] font-bold"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAutoGenerate}
+                    className="h-[30px] px-3 rounded-[5px] border border-[#0f5c4c] bg-[#ecfdf5] hover:bg-[#d1fae5] text-[#094538] text-[12.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>Auto-Fill Matrix</span>
+                  </button>
+                </div>
+
+                {/* Editable Fat × SNF Matrix */}
+                <div className="flex-1 min-h-0 bg-white border border-[#b4d4ca] rounded-[7px] overflow-auto dairy-scroll">
+                  <table className="w-full border-collapse text-[13px] min-w-[460px]">
+                    <thead className="sticky top-0 z-10 bg-[#0f5c4c] text-white">
+                      <tr>
+                        <th className="py-2 px-3 text-left border-r border-[#237563]">
+                          Fat \ S.N.F.
+                        </th>
+                        {currentMatrix.snfSteps.map((snf) => (
+                          <th
+                            key={snf}
+                            className="py-2 px-3 text-right border-r border-[#237563] last:border-r-0 tabular-num"
+                          >
+                            {snf.toFixed(1)}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {currentMatrix.fatSteps.map((fat, rIdx) => (
+                        <tr
+                          key={fat}
+                          className={`border-b border-[#dfece8] ${
+                            rIdx % 2 === 0 ? 'bg-white' : 'bg-[#f7fcfa]'
+                          }`}
+                        >
+                          <td className="py-1.5 px-3 font-bold text-[#0f5c4c] bg-[#eef7f4] border-r border-[#cde2dc] tabular-num">
+                            {fat.toFixed(1)}
+                          </td>
+                          {currentMatrix.snfSteps.map((snf) => {
+                            const cellKey = `${fat.toFixed(1)}_${snf.toFixed(1)}`;
+                            const val = currentMatrix.rates[cellKey] ?? 0;
+                            return (
+                              <td
+                                key={cellKey}
+                                className="p-1 border-r border-[#e5f0ec] last:border-r-0"
+                              >
+                                <input
+                                  type="number"
+                                  step="0.05"
+                                  value={val}
+                                  onChange={(e) =>
+                                    handleCellChange(fat, snf, e.target.value)
+                                  }
+                                  className="erp-input w-full h-[28px] px-2 text-right font-semibold tabular-num"
+                                />
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
