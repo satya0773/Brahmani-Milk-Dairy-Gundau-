@@ -1,0 +1,21 @@
+name: Unzip Project Files
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract zip and clean up
+        run: |
+          unzip -o brahmani-milk-dairy-gundau.zip
+          rm -f brahmani-milk-dairy-gundau.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "Extract project files for direct editing"
+          git push
