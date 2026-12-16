@@ -1,1 +1,41 @@
+name: Build Brahmani Milk Dairy EXE
 
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build application
+        run: npm run build
+
+      - name: Create Windows EXE
+        run: npx electron-builder --win
+
+      - name: Upload Windows EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: Brahmani-Milk-Dairy-Windows-EXE
+          path: |
+            release/**/*.exe
+            dist-electron/**/*.exe
+            dist/**/*.exe
+            out/**/*.exe
+            !**/node_modules/**
+          if-no-files-found: error
