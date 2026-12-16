@@ -30,7 +30,7 @@ export type PartyCategory = 'Customer/Farmer' | 'Trader';
 
 export type PartyRateMode = 'common' | 'custom';
 
-export type RateCalculationType = 'fat' | 'fixed';
+export type RateCalculationType = 'fat' | 'fixed' | 'clr';
 
 export interface CommonRateConfig {
   buffaloRateType: RateCalculationType;
@@ -39,7 +39,9 @@ export interface CommonRateConfig {
   cowRateType: RateCalculationType;
   cowFatRate: number; // ₹ per 1% Fat (e.g. 8.50) or ₹ per Kg Fat (e.g. 850)
   cowFixedRate: number; // ₹ per Litre
-  spFixedRate: number; // ₹ per Litre
+  spRateType?: RateCalculationType; // 'clr' (CLR × CLR Rate) or 'fixed'
+  spClrRate?: number; // ₹ per 1 CLR point (e.g. 1.20 -> 30 CLR × 1.20 = ₹36.00/L)
+  spFixedRate: number; // ₹ per Litre (fallback if fixed mode is chosen)
   updatedAt?: string;
 }
 
@@ -172,6 +174,7 @@ export interface DairySettings {
   buffalowChart: RateChartMatrix;
   cowChart: RateChartMatrix;
   spDefaultRate: number;
+  spClrDefaultRate?: number;
   commonRate?: CommonRateConfig;
   smsGateway?: SmsGatewayConfig;
 }
