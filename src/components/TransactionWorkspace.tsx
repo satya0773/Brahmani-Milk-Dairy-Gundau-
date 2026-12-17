@@ -942,7 +942,16 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
                   setForm((prev) => ({ ...prev, commission: e.target.value }))
                 }
                 onKeyDown={(e) => {
-                  if (e.key 
+                                   if (e.key === 'Enter') {
+                    e.preventDefault();
+                    typeRef.current?.focus();
+                  }
+                }}
+                className="dairy-input w-[72px] h-[32px] px-2 text-right text-[13.5px] tabular-num"
+              />
+            </div>
+          </div>
+  
                               {/* Row 5: Pink-Header 7-Column Horizontal Input Strip (1px crisp borders) */}
           <div className="overflow-x-auto dairy-scroll">
             <div className="min-w-[440px] border border-[#b49cb2] bg-white rounded-[4px] overflow-hidden">
