@@ -111,6 +111,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [snfManuallyEdited, setSnfManuallyEdited] = useState(false);
   const [rateManuallyEdited, setRateManuallyEdited] = useState(false);
+  const [manualClrMode, setManualClrMode] = useState(false);
   const [nameDropdownOpen, setNameDropdownOpen] = useState(false);
   const [highlightedPartyIdx, setHighlightedPartyIdx] = useState(0);
 
@@ -134,6 +135,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
     setForm(EMPTY_FORM);
     setSnfManuallyEdited(false);
     setRateManuallyEdited(false);
+    setManualClrMode(false);
   }, [kind, activeDate, activeShift]);
 
   useEffect(() => {
@@ -268,16 +270,38 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
       parseFloat(form.rate) > 0
   );
 
+  // SP CLR calculation mode for Milk Purchase (manual override uses raw CLR rate in form.rate)
+  const isPurchaseSp = kind === 'purchase' && form.milkType === 'SP';
+  const isManualSpClrActive =
+    isPurchaseSp && rateManuallyEdited && manualClrMode;
+
+  const parsedManualRateInput = parseFloat(form.rate);
+  const safeManualRateInput =
+    Number.isFinite(parsedManualRateInput) && parsedManualRateInput > 0
+      ? parsedManualRateInput
+      : 0;
+  const parsedLrInput = parseFloat(form.lr);
+  const safeLrInput =
+    Number.isFinite(parsedLrInput) && parsedLrInput > 0 ? parsedLrInput : 0;
+
+  const effectivePerLitreRate = useMemo(() => {
+    if (isManualSpClrActive) {
+      if (safeLrInput <= 0 || safeManualRateInput <= 0) return 0;
+      return Number((safeLrInput * safeManualRateInput).toFixed(2));
+    }
+    return safeManualRateInput;
+  }, [isManualSpClrActive, safeLrInput, safeManualRateInput]);
+
   const computedAmount = useMemo(() => {
     const l = parseFloat(form.litre);
-    const r = parseFloat(form.rate);
-    const lrFallback = parseFloat(form.litreRate);
+    const lrFallback =
+      form.milkType === 'SP' ? 0 : parseFloat(form.litreRate);
     return calculateAmount(
       Number.isFinite(l) ? l : 0,
-      Number.isFinite(r) ? r : 0,
+      effectivePerLitreRate,
       Number.isFinite(lrFallback) ? lrFallback : 0
     );
-  }, [form.litre, form.rate, form.litreRate]);
+  }, [form.litre, form.litreRate, form.milkType, effectivePerLitreRate]);
 
   // Automatic Rate Priority Engine (Priority 1: Custom Rate -> Priority 2: Common Rate)
   useEffect(() => {
@@ -334,6 +358,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
       rate: preview.ratePerLitre > 0 ? preview.ratePerLitre.toFixed(2) : '',
     }));
     setRateManuallyEdited(false);
+    setManualClrMode(false);
     setNameDropdownOpen(false);
   };
 
@@ -414,13 +439,13 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
     setForm(EMPTY_FORM);
     setSnfManuallyEdited(false);
     setRateManuallyEdited(false);
+    setManualClrMode(false);
     if (focusCode) {
       requestAnimationFrame(() => {
         codeRef.current?.focus();
       });
     }
   };
-
   const handleSave = () => {
     const trimmedName = form.partyName.trim();
     const litreNum = parseFloat(form.litre);
@@ -430,7 +455,12 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
       parseFloat(form.snf) || (lrNum > 0 ? calculateSNF(lrNum, fatNum) : 0);
     const litreRateNum = parseFloat(form.litreRate) || 0;
     const rowRateNum = parseFloat(form.rate) || 0;
-    const effectiveRate = rowRateNum > 0 ? rowRateNum : litreRateNum;
+    const effectiveRate =
+      form.milkType === 'SP'
+        ? effectivePerLitreRate
+        : rowRateNum > 0
+          ? rowRateNum
+          : litreRateNum;
 
     if (!trimmedName) {
       onNotify('Please enter or select a Customer / Party Name.', 'error');
@@ -444,9 +474,31 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
       return;
     }
 
+    if (isManualSpClrActive && lrNum <= 0) {
+      onNotify(
+        'SP Milk ke liye L.R. (CLR) 0 se adhik darj karein.',
+        'error'
+      );
+      lrRef.current?.focus();
+      return;
+    }
+
     if (effectiveRate <= 0) {
-      onNotify('Please enter a Rate (or Litre Rate) greater than 0.', 'error');
-      rateRef.current?.focus();
+      if (form.milkType === 'SP' && lrNum <= 0) {
+        onNotify(
+          'SP Milk ke liye L.R. (CLR) 0 se adhik darj karein.',
+          'error'
+        );
+        lrRef.current?.focus();
+      } else {
+        onNotify(
+          isManualSpClrActive
+            ? 'Please enter a valid SP CLR Rate greater than 0.'
+            : 'Please enter a Rate (or Litre Rate) greater than 0.',
+          'error'
+        );
+        rateRef.current?.focus();
+      }
       return;
     }
 
@@ -466,7 +518,10 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
       partyName: trimmedName,
       city: form.city.trim(),
       commission: parseFloat(form.commission) || 0,
-      litreRate: litreRateNum || effectiveRate,
+      litreRate:
+        form.milkType === 'SP'
+          ? Number(effectiveRate.toFixed(2))
+          : litreRateNum || effectiveRate,
       milkType: form.milkType,
       litre: Number(litreNum.toFixed(1)),
       fat: Number(fatNum.toFixed(2)),
@@ -511,6 +566,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
     setSelectedId(entry.id);
     setSnfManuallyEdited(true);
     setRateManuallyEdited(true);
+    setManualClrMode(false);
     setForm({
       code: entry.code === '-' ? '' : entry.code,
       partyName: entry.partyName,
@@ -651,6 +707,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
               onChange={(e) => {
                 setForm((prev) => ({ ...prev, code: e.target.value }));
                 setRateManuallyEdited(false);
+                setManualClrMode(false);
               }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
@@ -662,16 +719,41 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
               className="dairy-input w-[150px] h-[32px] px-2.5 text-[14px] font-semibold tabular-num"
             />
             {selectedId ? (
-              <span className="text-[12px] font-semibold text-[#92400e] bg-[#fef3c7] px-2 py-0.5 rounded-[4px] border border-[#f59e0b] whitespace-nowrap">
-                Editing Row — Save or Esc
-              </span>
-            ) : hasRateContext ? (
-              rateManuallyEdited ? (
-                <div className="inline-flex items-center gap-1.5 bg-[#fef3c7] text-[#92400e] border border-[#f59e0b] px-2 py-0.5 rounded-[4px] text-[11.5px] font-semibold whitespace-nowrap">
-                  <span>Manual Override</span>
+              <div className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#92400e] bg-[#fef3c7] px-2 py-0.5 rounded-[4px] border border-[#f59e0b] whitespace-nowrap">
+                <span>Editing Row — Save or Esc</span>
+                {isPurchaseSp && (
                   <button
                     type="button"
-                    onClick={() => setRateManuallyEdited(false)}
+                    onClick={() => {
+                      setRateManuallyEdited(false);
+                      setManualClrMode(false);
+                    }}
+                    title="Recalculate SP rate using Auto CLR"
+                    className="inline-flex items-center gap-0.5 px-1.5 py-0.2 bg-white hover:bg-[#fffbeb] text-[#92400e] border border-[#d97706] rounded-[3px] text-[11px] font-bold cursor-pointer"
+                  >
+                    <RotateCcw className="w-2.5 h-2.5" />
+                    <span>Auto</span>
+                  </button>
+                )}
+              </div>
+            ) : hasRateContext ? (
+              rateManuallyEdited ? (
+                <div className="inline-flex items-center gap-1.5 bg-[#fef3c7] text-[#92400e] border border-[#f59e0b] px-2 py-0.5 rounded-[4px] text-[11.5px] font-semibold whitespace-nowrap max-w-full">
+                  <span>Manual Override</span>
+                  {isManualSpClrActive &&
+                    safeLrInput > 0 &&
+                    safeManualRateInput > 0 && (
+                      <span className="font-bold tabular-num truncate">
+                        · {safeLrInput} × {safeManualRateInput} = ₹
+                        {effectivePerLitreRate.toFixed(2)}/L
+                      </span>
+                    )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRateManuallyEdited(false);
+                      setManualClrMode(false);
+                    }}
                     title="Restore automatic Custom/Common rate"
                     className="inline-flex items-center gap-0.5 px-1.5 py-0.2 bg-white hover:bg-[#fffbeb] text-[#92400e] border border-[#d97706] rounded-[3px] text-[11px] font-bold cursor-pointer"
                   >
@@ -860,42 +942,8 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
                   setForm((prev) => ({ ...prev, commission: e.target.value }))
                 }
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    typeRef.current?.focus();
-                  }
-                }}
-                className="dairy-input w-[64px] h-[32px] px-2 text-right text-[13.5px] tabular-num"
-              />
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              <label
-                htmlFor="dairy-litre-rate-input"
-                className="text-[13px] font-semibold text-slate-800 whitespace-nowrap"
-              >
-                Litre Rate
-              </label>
-              <input
-                id="dairy-litre-rate-input"
-                type="number"
-                step="0.01"
-                value={form.litreRate}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, litreRate: e.target.value }))
-                }
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    typeRef.current?.focus();
-                  }
-                }}
-                className="dairy-input w-[72px] h-[32px] px-2 text-right text-[13.5px] tabular-num"
-              />
-            </div>
-          </div>
-
-          {/* Row 5: Pink-Header 7-Column Horizontal Input Strip (1px crisp borders) */}
+                  if (e.key 
+                              {/* Row 5: Pink-Header 7-Column Horizontal Input Strip (1px crisp borders) */}
           <div className="overflow-x-auto dairy-scroll">
             <div className="min-w-[440px] border border-[#b49cb2] bg-white rounded-[4px] overflow-hidden">
               <div className="grid grid-cols-[1.05fr_1fr_0.9fr_0.9fr_0.95fr_1fr_1.2fr] bg-[#f4c6de] border-b border-[#c5a9c1] text-center text-[13px] font-bold text-slate-900">
@@ -904,7 +952,9 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
                 <div className="py-1.5 border-r border-[#d1b6cd]">Fat</div>
                 <div className="py-1.5 border-r border-[#d1b6cd]">L.R.</div>
                 <div className="py-1.5 border-r border-[#d1b6cd]">S.N.F.</div>
-                <div className="py-1.5 border-r border-[#d1b6cd]">Rate</div>
+                <div className="py-1.5 border-r border-[#d1b6cd] whitespace-nowrap px-0.5">
+                  {isManualSpClrActive ? 'CLR Rate' : 'Rate'}
+                </div>
                 <div className="py-1.5">Amount</div>
               </div>
 
@@ -921,6 +971,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
                           milkType: e.target.value as MilkType,
                         }));
                         setRateManuallyEdited(false);
+                        setManualClrMode(false);
                       }}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') {
@@ -1030,14 +1081,19 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
                 <div className="border-r border-[#d4d4d8]">
                   <input
                     ref={rateRef}
-                    aria-label="Rate"
+                    aria-label={isManualSpClrActive ? 'SP CLR Rate' : 'Rate'}
                     type="number"
                     step="0.01"
                     min="0"
+                    placeholder={isPurchaseSp ? '0.66' : undefined}
                     value={form.rate}
                     onChange={(e) => {
+                      const nextVal = e.target.value;
                       setRateManuallyEdited(true);
-                      setForm((prev) => ({ ...prev, rate: e.target.value }));
+                      if (isPurchaseSp) {
+                        setManualClrMode(true);
+                      }
+                      setForm((prev) => ({ ...prev, rate: nextVal }));
                     }}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
@@ -1054,6 +1110,64 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
                 </div>
               </div>
             </div>
+
+            {isPurchaseSp && (
+              <div
+                className={`mt-1.5 px-2.5 py-1 rounded-[4px] border text-[11.5px] font-semibold flex flex-wrap items-center justify-between gap-1 ${
+                  isManualSpClrActive
+                    ? safeManualRateInput > 5
+                      ? 'bg-[#fef2f2] border-[#fca5a5] text-[#991b1b]'
+                      : 'bg-[#fef3c7] border-[#f59e0b] text-[#92400e]'
+                    : 'bg-[#ecfdf5] border-[#6ee7b7] text-[#065f46]'
+                }`}
+              >
+                {isManualSpClrActive ? (
+                  safeLrInput > 0 && safeManualRateInput > 0 ? (
+                    <>
+                      <span className="tabular-num">
+                        SP Manual CLR: L.R. {safeLrInput} × ₹
+                        {safeManualRateInput.toFixed(2)} = ₹
+                        {effectivePerLitreRate.toFixed(2)}/L → Amount: ₹
+                        {computedAmount.toFixed(2)}
+                      </span>
+                      {safeManualRateInput > 5 && (
+                        <span className="text-[#b91c1c] font-bold">
+                          ₹/CLR dalein, direct ₹/L nahi
+                        </span>
+                      )}
+                    </>
+                  ) : safeLrInput <= 0 ? (
+                    <span>SP Manual CLR: Pehle L.R. (CLR) dalein</span>
+                  ) : (
+                    <span>
+                      SP Manual CLR: Rate box me ₹/CLR dalein (jaise 0.70)
+                    </span>
+                  )
+                ) : rateManuallyEdited ? (
+                  <span>
+                    Saved SP Rate: ₹{effectivePerLitreRate.toFixed(2)}/L
+                    (badalne ke liye naya CLR Rate type karein ya Auto dabayein)
+                  </span>
+                ) : resolvedRate.rateType === 'fixed' ? (
+                  <span className="tabular-num">
+                    SP Fixed Rate: ₹{resolvedRate.ratePerLitre.toFixed(2)}/L →
+                    Amount: ₹{computedAmount.toFixed(2)}
+                  </span>
+                ) : safeLrInput > 0 && resolvedRate.ratePerLitre > 0 ? (
+                  <span className="tabular-num">
+                    SP Auto CLR: L.R. {safeLrInput} × ₹
+                    {resolvedRate.configuredRate.toFixed(2)} = ₹
+                    {resolvedRate.ratePerLitre.toFixed(2)}/L → Amount: ₹
+                    {computedAmount.toFixed(2)}
+                  </span>
+                ) : (
+                  <span>
+                    SP Auto CLR: ₹{resolvedRate.configuredRate.toFixed(2)}/CLR —
+                    kripya L.R. (CLR) dalein
+                  </span>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Row 6: Crisp Action Buttons */}
@@ -1248,129 +1362,4 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
       {/* LOWER FULL-WIDTH CUSTOMER ENTRIES TABLE */}
       <section
         aria-label="Daily Entries Table"
-        className="flex-1 min-h-[210px] lg:min-h-[150px] flex flex-col border border-[#0d6b38] rounded-[5px] bg-white overflow-hidden shadow-xs"
-      >
-        <div className="dairy-scroll flex-1 overflow-auto">
-          <table className="w-full border-collapse text-[13.5px] min-w-[860px]">
-            <thead className="sticky top-0 z-10 bg-[#0d6b38] text-white">
-              <tr>
-                <th className="py-1.5 px-2 text-center font-bold border-r border-[#2b8252] w-[6%]">
-                  Sr.No.
-                </th>
-                <th className="py-1.5 px-2 text-center font-bold border-r border-[#2b8252] w-[7%]">
-                  Code
-                </th>
-                <th className="py-1.5 px-3 text-left font-bold border-r border-[#2b8252] w-[24%]">
-                  {kind === 'sale' ? 'Customer Name' : 'Farmer Name'}
-                </th>
-                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[8%]">
-                  Litre
-                </th>
-                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[6.5%]">
-                  Fat
-                </th>
-                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[7.5%]">
-                  K.Fat
-                </th>
-                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[6.5%]">
-                  L.R.
-                </th>
-                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[7.5%]">
-                  S.N.F.
-                </th>
-                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[8.5%]">
-                  Rate
-                </th>
-                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[12.5%]">
-                  Amount
-                </th>
-                <th className="py-1.5 px-2 text-center font-bold w-[6%]">
-                  B/C
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {shiftEntries.map((entry, idx) => {
-                const isSelected = entry.id === selectedId;
-                const rowBg = isSelected
-                  ? 'bg-[#fef3c7]'
-                  : idx % 2 === 0
-                    ? 'bg-white hover:bg-[#ecfdf5]'
-                    : 'bg-[#f1faf5] hover:bg-[#dcfce7]';
-
-                return (
-                  <tr
-                    key={entry.id}
-                    onClick={() => handleSelectRow(entry)}
-                    className={`${rowBg} h-[29px] border-b border-[#d4e7dc] cursor-pointer transition-colors text-slate-900`}
-                  >
-                    <td className="px-2 text-center tabular-num border-r border-[#deede4] text-slate-600">
-                      {idx + 1}
-                    </td>
-                    <td className="px-2 text-center tabular-num font-semibold text-[#0033aa] border-r border-[#deede4]">
-                      {entry.code}
-                    </td>
-                    <td className="px-3 text-left font-medium border-r border-[#deede4] truncate">
-                      {entry.partyName}
-                    </td>
-                    <td className="px-2.5 text-right tabular-num border-r border-[#deede4]">
-                      {entry.litre.toFixed(1)}
-                    </td>
-                    <td className="px-2.5 text-right tabular-num border-r border-[#deede4]">
-                      {entry.fat.toFixed(1)}
-                    </td>
-                    <td className="px-2.5 text-right tabular-num border-r border-[#deede4]">
-                      {entry.kFat.toFixed(2)}
-                    </td>
-                    <td className="px-2.5 text-right tabular-num border-r border-[#deede4]">
-                      {entry.lr.toFixed(1)}
-                    </td>
-                    <td className="px-2.5 text-right tabular-num border-r border-[#deede4]">
-                      {entry.snf.toFixed(1)}
-                    </td>
-                    <td className="px-2.5 text-right tabular-num border-r border-[#deede4]">
-                      {entry.rate.toFixed(2)}
-                    </td>
-                    <td className="px-2.5 text-right tabular-num font-semibold border-r border-[#deede4]">
-                      {entry.amount.toFixed(2)}
-                    </td>
-                    <td className="px-2 text-center font-bold">
-                      {entry.milkType}
-                    </td>
-                  </tr>
-                );
-              })}
-
-              {Array.from({ length: fillerRowCount }).map((_, idx) => (
-                <tr
-                  key={`filler-${idx}`}
-                  className={`h-[29px] border-b border-[#e5f1ea] ${
-                    (shiftEntries.length + idx) % 2 === 0
-                      ? 'bg-white'
-                      : 'bg-[#f6fbf8]'
-                  }`}
-                >
-                  <td className="border-r border-[#eaf3ee]" />
-                  <td className="border-r border-[#eaf3ee]" />
-                  <td className="border-r border-[#eaf3ee] px-3 text-left text-[12.5px] text-slate-400">
-                    {shiftEntries.length === 0 && idx === 1
-                      ? `No ${kind === 'sale' ? 'Milk Sale' : 'Milk Purchase'} entries for ${formatDisplayDate(activeDate)} (${activeShift}).`
-                      : ''}
-                  </td>
-                  <td className="border-r border-[#eaf3ee]" />
-                  <td className="border-r border-[#eaf3ee]" />
-                  <td className="border-r border-[#eaf3ee]" />
-                  <td className="border-r border-[#eaf3ee]" />
-                  <td className="border-r border-[#eaf3ee]" />
-                  <td className="border-r border-[#eaf3ee]" />
-                  <td className="border-r border-[#eaf3ee]" />
-                  <td />
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </div>
-  );
-};
+        className="flex-1 min-h-[210px] lg:min-h-[150px] flex flex-
