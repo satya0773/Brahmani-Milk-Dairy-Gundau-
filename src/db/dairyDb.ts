@@ -19,6 +19,15 @@ import {
   SEED_PAYMENTS,
   SEED_TRADERS,
 } from './seedData';
+import {
+  CLOUD_SYNCED_FLAG_KEY,
+  clearCloudStore,
+  markCloudSyncedFlag,
+  pushFullSnapshotToCloud,
+  queueCloudDelete,
+  queueCloudSet,
+  type SyncStoreName,
+} from './cloudSync';
 
 const DB_NAME = 'BrahmaniMilkDairyDB';
 const DB_VERSION = 3;
@@ -63,6 +72,13 @@ function writeLocalStorage(snapshot: StoredSnapshot): void {
   } catch {
     // Storage quota or restricted iframe
   }
+}
+
+function getSettingsId(settings: DairySettings): string {
+  const candidate = (settings as { id?: unknown }).id;
+  return typeof candidate === 'string' && candidate.trim()
+    ? candidate
+    : 'default';
 }
 
 function openDB(): Promise<IDBDatabase> {
@@ -149,6 +165,21 @@ async function deleteFromStore(storeName: string, id: string): Promise<void> {
   });
 }
 
+async function replaceSingleStoreInIDB<T>(
+  storeName: string,
+  items: T[]
+): Promise<void> {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, 'readwrite');
+    const store = tx.objectStore(storeName);
+    store.clear();
+    items.forEach((item) => store.put(item));
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
 async function replaceAllDataInIDB(snapshot: StoredSnapshot): Promise<void> {
   const db = await openDB();
   return new Promise((resolve, reject) => {
@@ -198,7 +229,7 @@ async function replaceAllDataInIDB(snapshot: StoredSnapshot): Promise<void> {
   });
 }
 
-function normalizeSettings(raw?: DairySettings | null): DairySettings {
+export function normalizeSettings(raw?: DairySettings | null): DairySettings {
   const base = raw ?? DEFAULT_SETTINGS;
   return {
     ...DEFAULT_SETTINGS,
@@ -236,6 +267,9 @@ function getSeedSnapshot(): StoredSnapshot {
 
 export async function initializeAndLoadAll(): Promise<StoredSnapshot> {
   const seedSnapshot = getSeedSnapshot();
+  const alreadyCloudSynced =
+    typeof window !== 'undefined' &&
+    window.localStorage.getItem(CLOUD_SYNCED_FLAG_KEY) === 'true';
 
   try {
     const [
@@ -258,8 +292,11 @@ export async function initializeAndLoadAll(): Promise<StoredSnapshot> {
 
     // First launch OR upgrade from v1 where traders & cashAdvances didn't exist yet
     if (
-      settingsList.length === 0 ||
-      (traders.length === 0 && cashAdvances.length === 0 && entries.length < 15)
+      !alreadyCloudSynced &&
+      (settingsList.length === 0 ||
+        (traders.length === 0 &&
+          cashAdvances.length === 0 &&
+          entries.length < 15))
     ) {
       await replaceAllDataInIDB(seedSnapshot);
       writeLocalStorage(seedSnapshot);
@@ -268,7 +305,8 @@ export async function initializeAndLoadAll(): Promise<StoredSnapshot> {
 
     const loaded: StoredSnapshot = {
       parties,
-      traders: traders.length > 0 ? traders : SEED_TRADERS,
+      traders:
+        alreadyCloudSynced || traders.length > 0 ? traders : SEED_TRADERS,
       entries,
       cashAdvances,
       payments,
@@ -282,11 +320,12 @@ export async function initializeAndLoadAll(): Promise<StoredSnapshot> {
     const cached = readLocalStorage();
     if (cached) {
       return {
-        parties: cached.parties ?? SEED_PARTIES,
-        traders: cached.traders ?? SEED_TRADERS,
-        entries: cached.entries ?? SEED_ENTRIES,
-        cashAdvances: cached.cashAdvances ?? SEED_CASH_ADVANCES,
-        payments: cached.payments ?? SEED_PAYMENTS,
+        parties: cached.parties ?? (alreadyCloudSynced ? [] : SEED_PARTIES),
+        traders: cached.traders ?? (alreadyCloudSynced ? [] : SEED_TRADERS),
+        entries: cached.entries ?? (alreadyCloudSynced ? [] : SEED_ENTRIES),
+        cashAdvances:
+          cached.cashAdvances ?? (alreadyCloudSynced ? [] : SEED_CASH_ADVANCES),
+        payments: cached.payments ?? (alreadyCloudSynced ? [] : SEED_PAYMENTS),
         smsLogs: cached.smsLogs ?? [],
         settings: normalizeSettings(cached.settings),
       };
@@ -296,17 +335,73 @@ export async function initializeAndLoadAll(): Promise<StoredSnapshot> {
   }
 }
 
+export async function applyRemoteStoreToDb(
+  storeName: SyncStoreName,
+  items: unknown[]
+): Promise<void> {
+  if (storeName === 'settings' && items.length === 0) return;
+
+  const toStore =
+    storeName === 'settings'
+      ? [normalizeSettings(items[0] as DairySettings)]
+      : items;
+
+  const cached = readLocalStorage();
+  if (cached) {
+    const next: StoredSnapshot =
+      storeName === 'settings'
+        ? { ...cached, settings: toStore[0] as DairySettings }
+        : { ...cached, [storeName]: toStore };
+    writeLocalStorage(next);
+  }
+
+  markCloudSyncedFlag();
+
+  if (useLocalStorageFallback) return;
+  try {
+    await replaceSingleStoreInIDB(storeName, toStore);
+  } catch {
+    useLocalStorageFallback = true;
+  }
+}
+
+export async function replaceLocalWithCloudSnapshot(
+  snapshot: StoredSnapshot
+): Promise<StoredSnapshot> {
+  const normalized: StoredSnapshot = {
+    parties: snapshot.parties ?? [],
+    traders: snapshot.traders ?? [],
+    entries: snapshot.entries ?? [],
+    cashAdvances: snapshot.cashAdvances ?? [],
+    payments: snapshot.payments ?? [],
+    smsLogs: snapshot.smsLogs ?? [],
+    settings: normalizeSettings(snapshot.settings),
+  };
+  markCloudSyncedFlag();
+  writeLocalStorage(normalized);
+  if (!useLocalStorageFallback) {
+    try {
+      await replaceAllDataInIDB(normalized);
+    } catch {
+      useLocalStorageFallback = true;
+    }
+  }
+  return normalized;
+}
+
 export async function saveEntryToDb(
   entry: MilkEntry,
   allSnapshot?: StoredSnapshot
 ): Promise<void> {
   if (allSnapshot) writeLocalStorage(allSnapshot);
-  if (useLocalStorageFallback) return;
-  try {
-    await putInStore(STORES.entries, entry);
-  } catch {
-    useLocalStorageFallback = true;
+  if (!useLocalStorageFallback) {
+    try {
+      await putInStore(STORES.entries, entry);
+    } catch {
+      useLocalStorageFallback = true;
+    }
   }
+  queueCloudSet('entries', entry.id, entry);
 }
 
 export async function deleteEntryFromDb(
@@ -314,12 +409,14 @@ export async function deleteEntryFromDb(
   allSnapshot?: StoredSnapshot
 ): Promise<void> {
   if (allSnapshot) writeLocalStorage(allSnapshot);
-  if (useLocalStorageFallback) return;
-  try {
-    await deleteFromStore(STORES.entries, entryId);
-  } catch {
-    useLocalStorageFallback = true;
+  if (!useLocalStorageFallback) {
+    try {
+      await deleteFromStore(STORES.entries, entryId);
+    } catch {
+      useLocalStorageFallback = true;
+    }
   }
+  queueCloudDelete('entries', entryId);
 }
 
 export async function savePartyToDb(
@@ -327,12 +424,14 @@ export async function savePartyToDb(
   allSnapshot?: StoredSnapshot
 ): Promise<void> {
   if (allSnapshot) writeLocalStorage(allSnapshot);
-  if (useLocalStorageFallback) return;
-  try {
-    await putInStore(STORES.parties, party);
-  } catch {
-    useLocalStorageFallback = true;
+  if (!useLocalStorageFallback) {
+    try {
+      await putInStore(STORES.parties, party);
+    } catch {
+      useLocalStorageFallback = true;
+    }
   }
+  queueCloudSet('parties', party.id, party);
 }
 
 export async function deletePartyFromDb(
@@ -340,12 +439,14 @@ export async function deletePartyFromDb(
   allSnapshot?: StoredSnapshot
 ): Promise<void> {
   if (allSnapshot) writeLocalStorage(allSnapshot);
-  if (useLocalStorageFallback) return;
-  try {
-    await deleteFromStore(STORES.parties, partyId);
-  } catch {
-    useLocalStorageFallback = true;
+  if (!useLocalStorageFallback) {
+    try {
+      await deleteFromStore(STORES.parties, partyId);
+    } catch {
+      useLocalStorageFallback = true;
+    }
   }
+  queueCloudDelete('parties', partyId);
 }
 
 export async function saveTraderToDb(
@@ -353,12 +454,14 @@ export async function saveTraderToDb(
   allSnapshot?: StoredSnapshot
 ): Promise<void> {
   if (allSnapshot) writeLocalStorage(allSnapshot);
-  if (useLocalStorageFallback) return;
-  try {
-    await putInStore(STORES.traders, trader);
-  } catch {
-    useLocalStorageFallback = true;
+  if (!useLocalStorageFallback) {
+    try {
+      await putInStore(STORES.traders, trader);
+    } catch {
+      useLocalStorageFallback = true;
+    }
   }
+  queueCloudSet('traders', trader.id, trader);
 }
 
 export async function deleteTraderFromDb(
@@ -366,12 +469,14 @@ export async function deleteTraderFromDb(
   allSnapshot?: StoredSnapshot
 ): Promise<void> {
   if (allSnapshot) writeLocalStorage(allSnapshot);
-  if (useLocalStorageFallback) return;
-  try {
-    await deleteFromStore(STORES.traders, traderId);
-  } catch {
-    useLocalStorageFallback = true;
+  if (!useLocalStorageFallback) {
+    try {
+      await deleteFromStore(STORES.traders, traderId);
+    } catch {
+      useLocalStorageFallback = true;
+    }
   }
+  queueCloudDelete('traders', traderId);
 }
 
 export async function saveCashAdvanceToDb(
@@ -379,12 +484,14 @@ export async function saveCashAdvanceToDb(
   allSnapshot?: StoredSnapshot
 ): Promise<void> {
   if (allSnapshot) writeLocalStorage(allSnapshot);
-  if (useLocalStorageFallback) return;
-  try {
-    await putInStore(STORES.cashAdvances, advance);
-  } catch {
-    useLocalStorageFallback = true;
+  if (!useLocalStorageFallback) {
+    try {
+      await putInStore(STORES.cashAdvances, advance);
+    } catch {
+      useLocalStorageFallback = true;
+    }
   }
+  queueCloudSet('cashAdvances', advance.id, advance);
 }
 
 export async function deleteCashAdvanceFromDb(
@@ -392,12 +499,14 @@ export async function deleteCashAdvanceFromDb(
   allSnapshot?: StoredSnapshot
 ): Promise<void> {
   if (allSnapshot) writeLocalStorage(allSnapshot);
-  if (useLocalStorageFallback) return;
-  try {
-    await deleteFromStore(STORES.cashAdvances, advanceId);
-  } catch {
-    useLocalStorageFallback = true;
+  if (!useLocalStorageFallback) {
+    try {
+      await deleteFromStore(STORES.cashAdvances, advanceId);
+    } catch {
+      useLocalStorageFallback = true;
+    }
   }
+  queueCloudDelete('cashAdvances', advanceId);
 }
 
 export async function savePaymentToDb(
@@ -405,12 +514,14 @@ export async function savePaymentToDb(
   allSnapshot?: StoredSnapshot
 ): Promise<void> {
   if (allSnapshot) writeLocalStorage(allSnapshot);
-  if (useLocalStorageFallback) return;
-  try {
-    await putInStore(STORES.payments, payment);
-  } catch {
-    useLocalStorageFallback = true;
+  if (!useLocalStorageFallback) {
+    try {
+      await putInStore(STORES.payments, payment);
+    } catch {
+      useLocalStorageFallback = true;
+    }
   }
+  queueCloudSet('payments', payment.id, payment);
 }
 
 export async function deletePaymentFromDb(
@@ -418,12 +529,14 @@ export async function deletePaymentFromDb(
   allSnapshot?: StoredSnapshot
 ): Promise<void> {
   if (allSnapshot) writeLocalStorage(allSnapshot);
-  if (useLocalStorageFallback) return;
-  try {
-    await deleteFromStore(STORES.payments, paymentId);
-  } catch {
-    useLocalStorageFallback = true;
+  if (!useLocalStorageFallback) {
+    try {
+      await deleteFromStore(STORES.payments, paymentId);
+    } catch {
+      useLocalStorageFallback = true;
+    }
   }
+  queueCloudDelete('payments', paymentId);
 }
 
 export async function saveSettingsToDb(
@@ -431,12 +544,14 @@ export async function saveSettingsToDb(
   allSnapshot?: StoredSnapshot
 ): Promise<void> {
   if (allSnapshot) writeLocalStorage(allSnapshot);
-  if (useLocalStorageFallback) return;
-  try {
-    await putInStore(STORES.settings, settings);
-  } catch {
-    useLocalStorageFallback = true;
+  if (!useLocalStorageFallback) {
+    try {
+      await putInStore(STORES.settings, settings);
+    } catch {
+      useLocalStorageFallback = true;
+    }
   }
+  queueCloudSet('settings', getSettingsId(settings), settings);
 }
 
 export async function saveSmsLogToDb(
@@ -444,34 +559,39 @@ export async function saveSmsLogToDb(
   allSnapshot?: StoredSnapshot
 ): Promise<void> {
   if (allSnapshot) writeLocalStorage(allSnapshot);
-  if (useLocalStorageFallback) return;
-  try {
-    await putInStore(STORES.smsLogs, log);
-  } catch {
-    useLocalStorageFallback = true;
+  if (!useLocalStorageFallback) {
+    try {
+      await putInStore(STORES.smsLogs, log);
+    } catch {
+      useLocalStorageFallback = true;
+    }
   }
+  queueCloudSet('smsLogs', log.id, log);
 }
 
 export async function clearSmsLogsFromDb(
   allSnapshot?: StoredSnapshot
 ): Promise<void> {
   if (allSnapshot) writeLocalStorage(allSnapshot);
-  if (useLocalStorageFallback) return;
-  try {
-    const db = await openDB();
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORES.smsLogs, 'readwrite');
-      tx.objectStore(STORES.smsLogs).clear();
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-  } catch {
-    useLocalStorageFallback = true;
+  if (!useLocalStorageFallback) {
+    try {
+      const db = await openDB();
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(STORES.smsLogs, 'readwrite');
+        tx.objectStore(STORES.smsLogs).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch {
+      useLocalStorageFallback = true;
+    }
   }
+  void clearCloudStore('smsLogs');
 }
 
 export async function saveFullSnapshotToDb(
-  snapshot: StoredSnapshot
+  snapshot: StoredSnapshot,
+  options?: { skipCloud?: boolean }
 ): Promise<void> {
   const normalized: StoredSnapshot = {
     ...snapshot,
@@ -485,6 +605,9 @@ export async function saveFullSnapshotToDb(
     } catch {
       useLocalStorageFallback = true;
     }
+  }
+  if (!options?.skipCloud) {
+    void pushFullSnapshotToCloud(normalized);
   }
 }
 
@@ -510,6 +633,7 @@ export async function restoreFullBackupToDb(
       useLocalStorageFallback = true;
     }
   }
+  void pushFullSnapshotToCloud(snapshot, { replaceMissing: true });
   return snapshot;
 }
 
