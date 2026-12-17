@@ -78,6 +78,7 @@ import { SlipPrintModal } from './components/SlipPrintModal';
 import { TopHeader } from './components/TopHeader';
 import { TraderEntryView } from './components/TraderEntryView';
 import { TransactionWorkspace } from './components/TransactionWorkspace';
+import { LoginScreen } from './components/LoginScreen';
 import { formatDisplayDate } from './utils/dairyMath';
 import {
   computePartyDynamicBalance,
@@ -171,6 +172,7 @@ export default function App() {
   // ==================== FIREBASE CLOUD SYNC STATE ====================
   const [cloudModalOpen, setCloudModalOpen] = useState(false);
   const [cloudUserEmail, setCloudUserEmail] = useState<string | null>(null);
+ [authChecked, setAuthChecked] = useState(false); 
   const [syncInfo, setSyncInfo] = useState<SyncStatusInfo>({
     status: 'signed-out',
     email: null,
@@ -375,6 +377,7 @@ export default function App() {
     });
 
     const unsubAuth = subscribeAuthState((user) => {
+      setAuthChecked(true);
       if (user) {
         const email = user.email ?? 'Logged in';
         setCloudUserEmail(email);
@@ -429,6 +432,7 @@ export default function App() {
     setCloudBusy(true);
     try {
       await signOutFromCloud();
+      setCloudModalOpen(false);
       cloudListenersStartedRef.current = false;
       setLoginError(null);
       notify('Cloud Sync se logout ho gaya (local data safe hai).', 'info');
@@ -1165,13 +1169,7 @@ export default function App() {
           ? 'error'
           : 'synced';
 
-  if (!loaded) {
-    return (
-      <div className="erp-shell-bg min-h-screen w-full flex items-center justify-center text-[#0b4a3d] font-semibold text-[15px]">
-        Loading Brahmani Milk Dairy, Gundau...
-      </div>
-    );
-  }
+if (!loaded || !authChecked) + if (!cloudUserEmail)
 
   // ==================== SCREEN MODE A: MILK PURCHASE / MILK SALE WORKSPACE ====================
   if (activeScreen === 'milk-sale' || activeScreen === 'milk-purchase') {
