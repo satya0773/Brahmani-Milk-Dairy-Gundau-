@@ -102,7 +102,7 @@ export function formatFatRateUnit(fatRateValue: number): string {
 
 /**
  * Automatic Rate Priority Engine:
- * Priority 1: Customer/Trader Custom Individual Rate (if rateMode === 'custom' && customRateValue > 0)
+ * Priority 1: Customer/Trader Custom Individual Rate (for SP, only applied if rateType === 'clr')
  * Priority 2: Common / Global Rate Setup (Cow / Buffalo Fat or Fixed, SP CLR × CLR Rate, or Fat×SNF Chart)
  */
 export function resolvePartyMilkRate(params: {
@@ -127,50 +127,54 @@ export function resolvePartyMilkRate(params: {
     const cType: RateCalculationType = target.customRateType ?? 'fixed';
     const cVal = target.customRateValue;
 
-    if (cType === 'fixed') {
-      return {
-        ratePerLitre: Number(cVal.toFixed(2)),
-        source: 'custom',
-        rateType: 'fixed',
-        configuredRate: cVal,
-        awaitingFat: false,
-        awaitingClr: false,
-        badgeLabel: 'Custom Rate',
-        detailText: `Fixed ₹${cVal.toFixed(2)}/L`,
-      };
-    }
+    // For SP milk, only honor a custom rate if it is explicitly CLR-based.
+    // Custom 'fat' or 'fixed' rates (meant for Buffalo/Cow) fall through to Common SP CLR Rate.
+    if (milkType !== 'SP' || cType === 'clr') {
+      if (cType === 'fixed') {
+        return {
+          ratePerLitre: Number(cVal.toFixed(2)),
+          source: 'custom',
+          rateType: 'fixed',
+          configuredRate: cVal,
+          awaitingFat: false,
+          awaitingClr: false,
+          badgeLabel: 'Custom Rate',
+          detailText: `Fixed ₹${cVal.toFixed(2)}/L`,
+        };
+      }
 
-    if (cType === 'clr') {
-      const computed = calculateClrBasedPerLitreRate(lr, cVal);
+      if (cType === 'clr') {
+        const computed = calculateClrBasedPerLitreRate(lr, cVal);
+        return {
+          ratePerLitre: computed,
+          source: 'custom',
+          rateType: 'clr',
+          configuredRate: cVal,
+          awaitingFat: false,
+          awaitingClr: computed <= 0,
+          badgeLabel: 'Custom Rate',
+          detailText:
+            computed > 0
+              ? `₹${cVal.toFixed(2)}/CLR → ₹${computed.toFixed(2)}/L`
+              : `₹${cVal.toFixed(2)}/CLR (enter L.R.)`,
+        };
+      }
+
+      const computed = calculateFatBasedPerLitreRate(fat, cVal);
       return {
         ratePerLitre: computed,
         source: 'custom',
-        rateType: 'clr',
+        rateType: 'fat',
         configuredRate: cVal,
-        awaitingFat: false,
-        awaitingClr: computed <= 0,
+        awaitingFat: computed <= 0,
+        awaitingClr: false,
         badgeLabel: 'Custom Rate',
         detailText:
           computed > 0
-            ? `₹${cVal.toFixed(2)}/CLR → ₹${computed.toFixed(2)}/L`
-            : `₹${cVal.toFixed(2)}/CLR (enter L.R.)`,
+            ? `${formatFatRateUnit(cVal)} → ₹${computed.toFixed(2)}/L`
+            : `${formatFatRateUnit(cVal)} (enter Fat)`,
       };
     }
-
-    const computed = calculateFatBasedPerLitreRate(fat, cVal);
-    return {
-      ratePerLitre: computed,
-      source: 'custom',
-      rateType: 'fat',
-      configuredRate: cVal,
-      awaitingFat: computed <= 0,
-      awaitingClr: false,
-      badgeLabel: 'Custom Rate',
-      detailText:
-        computed > 0
-          ? `${formatFatRateUnit(cVal)} → ₹${computed.toFixed(2)}/L`
-          : `${formatFatRateUnit(cVal)} (enter Fat)`,
-    };
   }
 
   // PRIORITY 2: Common / Global Rate Setup
