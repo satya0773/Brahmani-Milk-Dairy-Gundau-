@@ -1053,8 +1053,7 @@ export default function App() {
       traders: nextTraders,
     });
     latestSnapshotRef.current = nextSnapshot;
-    setSettings(nextSettings);? 'bg-[#fff0f0] text-[#991b1b] border-[#fca5a5]'
-    
+    setSettings(nextSettings); 
     setParties(nextParties);
     setTraders(nextTraders);
     saveFullSnapshotToDb(nextSnapshot);
