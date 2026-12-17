@@ -1645,7 +1645,6 @@ export default function App() {
           </div>
         </div>
       )}
-
       {/* Toast Notification */}
       {toast && (
         <div
@@ -1653,14 +1652,17 @@ export default function App() {
           aria-live="polite"
           className={`no-print fixed bottom-11 right-5 z-50 px-4 py-2 rounded-[6px] shadow-lg border text-[13px] font-semibold ${
             toast.tone === 'error'
-              
-         ? 'bg-[#fff0f0] text-[#991b1b] border-[#fca5a5]'
-         : toast.tone === 'success'
-           ? 'bg-[#ecfdf5] text-[#065f46] border-[#6ee7b7]'
-           : 'bg-[#eff6ff] text-[#1e40af] border-[#93c5fd]'
-     }`}
-   >
-     {toast.message}
-   </div>
- )}
+              ? 'bg-[#fff0f0] text-[#991b1b] border-[#fca5a5]'
+              : toast.tone === 'success'
+                ? 'bg-[#ecfdf5] text-[#065f46] border-[#6ee7b7]'
+                : 'bg-[#eff6ff] text-[#1e40af] border-[#93c5fd]'
+          }`}
+        >
+          {toast.message}
+        </div>
+      )}
+    </div>
+  );
+}
+
       
