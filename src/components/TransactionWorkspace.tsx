@@ -1371,4 +1371,130 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
       {/* LOWER FULL-WIDTH CUSTOMER ENTRIES TABLE */}
       <section
         aria-label="Daily Entries Table"
-        className="flex-1 min-h-[210px] lg:min-h-[150px] flex flex-
+        
+        className="flex-1 min-h-[210px] lg:min-h-[150px] flex flex-col border border-[#0d6b38] rounded-[5px] bg-white overflow-hidden shadow-xs"
+      >
+        <div className="dairy-scroll flex-1 overflow-auto">
+          <table className="w-full border-collapse text-[13.5px] min-w-[860px]">
+            <thead className="sticky top-0 z-10 bg-[#0d6b38] text-white">
+              <tr>
+                <th className="py-1.5 px-2 text-center font-bold border-r border-[#2b8252] w-[6%]">
+                  Sr.No.
+                </th>
+                <th className="py-1.5 px-2 text-center font-bold border-r border-[#2b8252] w-[7%]">
+                  Code
+                </th>
+                <th className="py-1.5 px-3 text-left font-bold border-r border-[#2b8252] w-[24%]">
+                  {kind === 'sale' ? 'Customer Name' : 'Farmer Name'}
+                </th>
+                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[8%]">
+                  Litre
+                </th>
+                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[6.5%]">
+                  Fat
+                </th>
+                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[7.5%]">
+                  K.Fat
+                </th>
+                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[6.5%]">
+                  L.R.
+                </th>
+                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[7.5%]">
+                  S.N.F.
+                </th>
+                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[8.5%]">
+                  Rate
+                </th>
+                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[12.5%]">
+                  Amount
+                </th>
+                <th className="py-1.5 px-2 text-center font-bold w-[6%]">
+                  B/C
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {shiftEntries.map((entry, idx) => {
+                const isSelected = entry.id === selectedId;
+                const rowBg = isSelected
+                  ? 'bg-[#fef3c7]'
+                  : idx % 2 === 0
+                    ? 'bg-white hover:bg-[#ecfdf5]'
+                    : 'bg-[#f1faf5] hover:bg-[#dcfce7]';
+
+                return (
+                  <tr
+                    key={entry.id}
+                    onClick={() => handleSelectRow(entry)}
+                    className={`${rowBg} h-[29px] border-b border-[#d4e7dc] cursor-pointer transition-colors text-slate-900`}
+                  >
+                    <td className="px-2 text-center tabular-num border-r border-[#deede4] text-slate-600">
+                      {idx + 1}
+                    </td>
+                    <td className="px-2 text-center tabular-num font-semibold text-[#0033aa] border-r border-[#deede4]">
+                      {entry.code}
+                    </td>
+                    <td className="px-3 text-left font-medium border-r border-[#deede4] truncate">
+                      {entry.partyName}
+                    </td>
+                    <td className="px-2.5 text-right tabular-num border-r border-[#deede4]">
+                      {entry.litre.toFixed(1)}
+                    </td>
+                    <td className="px-2.5 text-right tabular-num border-r border-[#deede4]">
+                      {entry.fat.toFixed(1)}
+                    </td>
+                    <td className="px-2.5 text-right tabular-num border-r border-[#deede4]">
+                      {entry.kFat.toFixed(2)}
+                    </td>
+                    <td className="px-2.5 text-right tabular-num border-r border-[#deede4]">
+                      {entry.lr.toFixed(1)}
+                    </td>
+                    <td className="px-2.5 text-right tabular-num border-r border-[#deede4]">
+                      {entry.snf.toFixed(1)}
+                    </td>
+                    <td className="px-2.5 text-right tabular-num border-r border-[#deede4]">
+                      {entry.rate.toFixed(2)}
+                    </td>
+                    <td className="px-2.5 text-right tabular-num font-semibold border-r border-[#deede4]">
+                      {entry.amount.toFixed(2)}
+                    </td>
+                    <td className="px-2 text-center font-bold">
+                      {entry.milkType}
+                    </td>
+                  </tr>
+                );
+              })}
+
+              {Array.from({ length: fillerRowCount }).map((_, idx) => (
+                <tr
+                  key={`filler-${idx}`}
+                  className={`h-[29px] border-b border-[#e5f1ea] ${
+                    (shiftEntries.length + idx) % 2 === 0
+                      ? 'bg-white'
+                      : 'bg-[#f6fbf8]'
+                  }`}
+                >
+                  <td className="border-r border-[#eaf3ee]" />
+                  <td className="border-r border-[#eaf3ee]" />
+                  <td className="border-r border-[#eaf3ee] px-3 text-left text-[12.5px] text-slate-400">
+                    {shiftEntries.length === 0 && idx === 1
+                      ? `No ${kind === 'sale' ? 'Milk Sale' : 'Milk Purchase'} entries for ${formatDisplayDate(activeDate)} (${activeShift}).`
+                      : ''}
+                  </td>
+                  <td className="border-r border-[#eaf3ee]" />
+                  <td className="border-r border-[#eaf3ee]" />
+                  <td className="border-r border-[#eaf3ee]" />
+                  <td className="border-r border-[#eaf3ee]" />
+                  <td className="border-r border-[#eaf3ee]" />
+                  <td className="border-r border-[#eaf3ee]" />
+                  <td className="border-r border-[#eaf3ee]" />
+                  <td />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+};
