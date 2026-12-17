@@ -1,5 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Cloud,
+  CloudOff,
+  Download,
+  LogOut,
+  RefreshCw,
+  Upload,
+  X,
+} from 'lucide-react';
+import {
+  applyRemoteStoreToDb,
   clearSmsLogsFromDb,
   deleteCashAdvanceFromDb,
   deleteEntryFromDb,
@@ -7,6 +17,8 @@ import {
   deletePaymentFromDb,
   deleteTraderFromDb,
   initializeAndLoadAll,
+  normalizeSettings,
+  replaceLocalWithCloudSnapshot,
   resetToDemoData,
   restoreFullBackupToDb,
   saveCashAdvanceToDb,
@@ -18,6 +30,19 @@ import {
   saveSmsLogToDb,
   saveTraderToDb,
 } from './db/dairyDb';
+import {
+  fetchCloudSnapshot,
+  flushPendingOps,
+  pushFullSnapshotToCloud,
+  signInToCloud,
+  signOutFromCloud,
+  startCloudListeners,
+  stopCloudListeners,
+  subscribeAuthState,
+  subscribeSyncStatus,
+  type SyncStatusInfo,
+  type SyncStoreName,
+} from './db/cloudSync';
 import { DEFAULT_DATE, DEFAULT_SETTINGS } from './db/seedData';
 import type {
   CashAdvance,
@@ -85,6 +110,44 @@ function getDairyDesktop(): DairyDesktopBridge | undefined {
     .dairyDesktop;
 }
 
+function formatSyncTime(iso: string | null): string {
+  if (!iso) return 'Abhi nahi';
+  try {
+    return new Date(iso).toLocaleTimeString('en-IN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true,
+    });
+  } catch {
+    return iso;
+  }
+}
+
+function getFriendlyAuthError(err: unknown): string {
+  const code =
+    err && typeof err === 'object' && 'code' in err
+      ? String((err as { code?: unknown }).code ?? '')
+      : '';
+  if (
+    code === 'auth/invalid-credential' ||
+    code === 'auth/wrong-password' ||
+    code === 'auth/user-not-found'
+  ) {
+    return 'Email ya Password galat hai. Firebase wala sahi Email aur Password dalein.';
+  }
+  if (code === 'auth/invalid-email') {
+    return 'Email ID ka format sahi nahi hai.';
+  }
+  if (code === 'auth/network-request-failed') {
+    return 'Internet connection check karein (network error).';
+  }
+  if (code === 'auth/too-many-requests') {
+    return 'Bahut baar galat koshish hui hai. Thodi der baad dobara try karein.';
+  }
+  return err instanceof Error ? err.message : 'Cloud login fail ho gaya.';
+}
+
 export default function App() {
   const [loaded, setLoaded] = useState(false);
 
@@ -105,7 +168,30 @@ export default function App() {
   const [isCompact, setIsCompact] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
 
-  // Keep latest snapshot in a ref so async background SMS log writes never overwrite concurrent saves
+  // ==================== FIREBASE CLOUD SYNC STATE ====================
+  const [cloudModalOpen, setCloudModalOpen] = useState(false);
+  const [cloudUserEmail, setCloudUserEmail] = useState<string | null>(null);
+  const [syncInfo, setSyncInfo] = useState<SyncStatusInfo>({
+    status: 'signed-out',
+    email: null,
+    lastSyncedAt: null,
+    pendingCount: 0,
+    error: null,
+  });
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const [cloudBusy, setCloudBusy] = useState(false);
+
+  const cloudUserEmailRef = useRef<string | null>(null);
+  const cloudConnectingRef = useRef(false);
+  const cloudListenersStartedRef = useRef(false);
+
+  useEffect(() => {
+    cloudUserEmailRef.current = cloudUserEmail;
+  }, [cloudUserEmail]);
+
+  // Keep latest snapshot in a ref so async background SMS log & cloud writes never overwrite concurrent saves
   const latestSnapshotRef = useRef({
     parties,
     traders,
@@ -146,6 +232,15 @@ export default function App() {
     let active = true;
     initializeAndLoadAll().then((snapshot) => {
       if (!active) return;
+      latestSnapshotRef.current = {
+        parties: snapshot.parties,
+        traders: snapshot.traders,
+        entries: snapshot.entries,
+        cashAdvances: snapshot.cashAdvances,
+        payments: snapshot.payments,
+        settings: snapshot.settings,
+        smsLogs: snapshot.smsLogs ?? [],
+      };
       setParties(snapshot.parties);
       setTraders(snapshot.traders);
       setEntries(snapshot.entries);
@@ -160,6 +255,277 @@ export default function App() {
     };
   }, []);
 
+  // Apply real-time Firestore updates into React state & local IndexedDB (no re-upload loop)
+  const handleRemoteStoreUpdate = useCallback(
+    (store: SyncStoreName, items: unknown[]) => {
+      if (store === 'settings') {
+        if (items.length === 0) return;
+        const nextSettings = normalizeSettings(items[0] as DairySettings);
+        latestSnapshotRef.current = {
+          ...latestSnapshotRef.current,
+          settings: nextSettings,
+        };
+        setSettings(nextSettings);
+        void applyRemoteStoreToDb('settings', [nextSettings]);
+        return;
+      }
+
+      if (store === 'parties') {
+        const next = items as Party[];
+        latestSnapshotRef.current = {
+          ...latestSnapshotRef.current,
+          parties: next,
+        };
+        setParties(next);
+        void applyRemoteStoreToDb('parties', next);
+        return;
+      }
+
+      if (store === 'traders') {
+        const next = items as Trader[];
+        latestSnapshotRef.current = {
+          ...latestSnapshotRef.current,
+          traders: next,
+        };
+        setTraders(next);
+        void applyRemoteStoreToDb('traders', next);
+        return;
+      }
+
+      if (store === 'entries') {
+        const next = items as MilkEntry[];
+        latestSnapshotRef.current = {
+          ...latestSnapshotRef.current,
+          entries: next,
+        };
+        setEntries(next);
+        void applyRemoteStoreToDb('entries', next);
+        return;
+      }
+
+      if (store === 'cashAdvances') {
+        const next = items as CashAdvance[];
+        latestSnapshotRef.current = {
+          ...latestSnapshotRef.current,
+          cashAdvances: next,
+        };
+        setCashAdvances(next);
+        void applyRemoteStoreToDb('cashAdvances', next);
+        return;
+      }
+
+      if (store === 'payments') {
+        const next = items as PaymentRecord[];
+        latestSnapshotRef.current = {
+          ...latestSnapshotRef.current,
+          payments: next,
+        };
+        setPayments(next);
+        void applyRemoteStoreToDb('payments', next);
+        return;
+      }
+
+      if (store === 'smsLogs') {
+        const next = [...(items as SmsLogRecord[])].sort((a, b) =>
+          (b.timestamp || '').localeCompare(a.timestamp || '')
+        );
+        latestSnapshotRef.current = {
+          ...latestSnapshotRef.current,
+          smsLogs: next,
+        };
+        setSmsLogs(next);
+        void applyRemoteStoreToDb('smsLogs', next);
+      }
+    },
+    []
+  );
+
+  const connectCloudForUser = useCallback(async () => {
+    if (cloudConnectingRef.current) return;
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      return;
+    }
+
+    cloudConnectingRef.current = true;
+    try {
+      await flushPendingOps();
+      const { hasData } = await fetchCloudSnapshot();
+      // First PC setup: if cloud is empty, upload this PC's data first
+      if (!hasData) {
+        await pushFullSnapshotToCloud(latestSnapshotRef.current);
+      }
+      startCloudListeners(handleRemoteStoreUpdate);
+      cloudListenersStartedRef.current = true;
+    } catch (err) {
+      cloudListenersStartedRef.current = false;
+      const msg =
+        err instanceof Error ? err.message : 'Cloud sync connect nahi ho paya.';
+      notify(`Cloud Sync error: ${msg}`, 'error');
+    } finally {
+      cloudConnectingRef.current = false;
+    }
+  }, [handleRemoteStoreUpdate, notify]);
+
+  // Start Firebase auth & real-time listener after local DB snapshot has loaded
+  useEffect(() => {
+    if (!loaded) return;
+
+    const unsubStatus = subscribeSyncStatus((info) => {
+      setSyncInfo(info);
+    });
+
+    const unsubAuth = subscribeAuthState((user) => {
+      if (user) {
+        const email = user.email ?? 'Logged in';
+        setCloudUserEmail(email);
+        cloudUserEmailRef.current = email;
+        void connectCloudForUser();
+      } else {
+        setCloudUserEmail(null);
+        cloudUserEmailRef.current = null;
+        cloudListenersStartedRef.current = false;
+        stopCloudListeners();
+      }
+    });
+
+    const handleOnline = () => {
+      if (cloudUserEmailRef.current && !cloudListenersStartedRef.current) {
+        void connectCloudForUser();
+      }
+    };
+
+    window.addEventListener('online', handleOnline);
+
+    return () => {
+      unsubStatus();
+      unsubAuth();
+      window.removeEventListener('online', handleOnline);
+      cloudListenersStartedRef.current = false;
+      stopCloudListeners();
+    };
+  }, [loaded, connectCloudForUser]);
+
+  const handleCloudLogin = async (e: FormEvent) => {
+    e.preventDefault();
+    setLoginError(null);
+    if (!loginEmail.trim() || !loginPassword) {
+      setLoginError('Email aur Password dono bharein.');
+      return;
+    }
+
+    setCloudBusy(true);
+    try {
+      await signInToCloud(loginEmail, loginPassword);
+      setLoginPassword('');
+      notify('Cloud Login safal raha! Live sync shuru ho gaya hai.', 'success');
+    } catch (err) {
+      setLoginError(getFriendlyAuthError(err));
+    } finally {
+      setCloudBusy(false);
+    }
+  };
+
+  const handleCloudLogout = async () => {
+    setCloudBusy(true);
+    try {
+      await signOutFromCloud();
+      cloudListenersStartedRef.current = false;
+      setLoginError(null);
+      notify('Cloud Sync se logout ho gaya (local data safe hai).', 'info');
+    } catch (err) {
+      notify(
+        err instanceof Error ? err.message : 'Logout nahi ho paya.',
+        'error'
+      );
+    } finally {
+      setCloudBusy(false);
+    }
+  };
+
+  const handleManualSyncNow = async () => {
+    if (!cloudUserEmail) return;
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      notify('Abhi internet band hai — offline data safe hai.', 'info');
+      return;
+    }
+    setCloudBusy(true);
+    try {
+      await connectCloudForUser();
+      notify('Cloud Sync refresh ho gaya!', 'success');
+    } finally {
+      setCloudBusy(false);
+    }
+  };
+
+  const handleManualPushToCloud = async () => {
+    if (!cloudUserEmail) return;
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      notify('Upload ke liye internet zaroori hai.', 'error');
+      return;
+    }
+    const ok = window.confirm(
+      'Kya aap is PC ka poora data Cloud par upload karna chahte hain? Cloud par maujood purana data is PC ke data se update/replace ho jayega.'
+    );
+    if (!ok) return;
+
+    setCloudBusy(true);
+    try {
+      await pushFullSnapshotToCloud(latestSnapshotRef.current, {
+        replaceMissing: true,
+      });
+      notify('Is PC ka poora data Cloud par upload ho gaya!', 'success');
+    } catch (err) {
+      notify(
+        err instanceof Error ? err.message : 'Cloud upload fail ho gaya.',
+        'error'
+      );
+    } finally {
+      setCloudBusy(false);
+    }
+  };
+
+  const handleManualPullFromCloud = async () => {
+    if (!cloudUserEmail) return;
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      notify('Download ke liye internet zaroori hai.', 'error');
+      return;
+    }
+    setCloudBusy(true);
+    try {
+      const { hasData, data } = await fetchCloudSnapshot();
+      if (!hasData) {
+        notify('Cloud par abhi koi data nahi hai.', 'info');
+        return;
+      }
+      const next = await replaceLocalWithCloudSnapshot({
+        parties: data.parties,
+        traders: data.traders,
+        entries: data.entries,
+        cashAdvances: data.cashAdvances,
+        payments: data.payments,
+        smsLogs: [...data.smsLogs].sort((a, b) =>
+          (b.timestamp || '').localeCompare(a.timestamp || '')
+        ),
+        settings: data.settings ?? latestSnapshotRef.current.settings,
+      });
+      latestSnapshotRef.current = next;
+      setParties(next.parties);
+      setTraders(next.traders);
+      setEntries(next.entries);
+      setCashAdvances(next.cashAdvances);
+      setPayments(next.payments);
+      setSmsLogs(next.smsLogs);
+      setSettings(next.settings);
+      notify('Cloud se poora data PC par aa gaya!', 'success');
+    } catch (err) {
+      notify(
+        err instanceof Error ? err.message : 'Cloud download fail ho gaya.',
+        'error'
+      );
+    } finally {
+      setCloudBusy(false);
+    }
+  };
   const currentSnapshot = (overrides?: {
     parties?: Party[];
     traders?: Trader[];
@@ -221,7 +587,8 @@ export default function App() {
       } = params;
 
       const config =
-        overrideConfig ?? getEffectiveSmsGateway(latestSnapshotRef.current.settings);
+        overrideConfig ??
+        getEffectiveSmsGateway(latestSnapshotRef.current.settings);
 
       const phoneInfo = normalizeIndianPhone(mobile);
       if (!phoneInfo.valid) {
@@ -353,6 +720,10 @@ export default function App() {
   const handleDeleteEntry = (id: string) => {
     const target = entries.find((e) => e.id === id);
     const nextEntries = entries.filter((e) => e.id !== id);
+    latestSnapshotRef.current = {
+      ...latestSnapshotRef.current,
+      entries: nextEntries,
+    };
     setEntries(nextEntries);
     deleteEntryFromDb(id, currentSnapshot({ entries: nextEntries }));
     notify(
@@ -366,6 +737,10 @@ export default function App() {
       ? parties.map((p) => (p.id === party.id ? party : p))
       : [...parties, party];
 
+    latestSnapshotRef.current = {
+      ...latestSnapshotRef.current,
+      parties: nextParties,
+    };
     setParties(nextParties);
     savePartyToDb(party, currentSnapshot({ parties: nextParties }));
     notify(
@@ -379,6 +754,10 @@ export default function App() {
   const handleDeleteParty = (id: string) => {
     const target = parties.find((p) => p.id === id);
     const nextParties = parties.filter((p) => p.id !== id);
+    latestSnapshotRef.current = {
+      ...latestSnapshotRef.current,
+      parties: nextParties,
+    };
     setParties(nextParties);
     deletePartyFromDb(id, currentSnapshot({ parties: nextParties }));
     notify(
@@ -392,6 +771,10 @@ export default function App() {
       ? traders.map((t) => (t.id === trader.id ? trader : t))
       : [...traders, trader];
 
+    latestSnapshotRef.current = {
+      ...latestSnapshotRef.current,
+      traders: nextTraders,
+    };
     setTraders(nextTraders);
     saveTraderToDb(trader, currentSnapshot({ traders: nextTraders }));
     notify(
@@ -405,6 +788,10 @@ export default function App() {
   const handleDeleteTrader = (id: string) => {
     const target = traders.find((t) => t.id === id);
     const nextTraders = traders.filter((t) => t.id !== id);
+    latestSnapshotRef.current = {
+      ...latestSnapshotRef.current,
+      traders: nextTraders,
+    };
     setTraders(nextTraders);
     deleteTraderFromDb(id, currentSnapshot({ traders: nextTraders }));
     notify(
@@ -418,6 +805,10 @@ export default function App() {
       ? cashAdvances.map((a) => (a.id === advance.id ? advance : a))
       : [...cashAdvances, advance];
 
+    latestSnapshotRef.current = {
+      ...latestSnapshotRef.current,
+      cashAdvances: nextAdvances,
+    };
     setCashAdvances(nextAdvances);
     saveCashAdvanceToDb(advance, currentSnapshot({ cashAdvances: nextAdvances }));
     notify(
@@ -430,6 +821,10 @@ export default function App() {
 
   const handleDeleteAdvance = (id: string) => {
     const nextAdvances = cashAdvances.filter((a) => a.id !== id);
+    latestSnapshotRef.current = {
+      ...latestSnapshotRef.current,
+      cashAdvances: nextAdvances,
+    };
     setCashAdvances(nextAdvances);
     deleteCashAdvanceFromDb(id, currentSnapshot({ cashAdvances: nextAdvances }));
     notify('Cash advance entry deleted.', 'info');
@@ -495,6 +890,10 @@ export default function App() {
   const handleDeletePayment = (id: string) => {
     const target = payments.find((p) => p.id === id);
     const nextPayments = payments.filter((p) => p.id !== id);
+    latestSnapshotRef.current = {
+      ...latestSnapshotRef.current,
+      payments: nextPayments,
+    };
     setPayments(nextPayments);
     deletePaymentFromDb(id, currentSnapshot({ payments: nextPayments }));
     notify(
@@ -516,7 +915,9 @@ export default function App() {
 
   const handleSendBillSms = useCallback(
     async (payload: BillSmsPayload) => {
-      const smsConfig = getEffectiveSmsGateway(latestSnapshotRef.current.settings);
+      const smsConfig = getEffectiveSmsGateway(
+        latestSnapshotRef.current.settings
+      );
       const message = renderSmsTemplate(smsConfig.templates.bill, {
         dairyName: latestSnapshotRef.current.settings.dairyName,
         partyName: payload.partyName,
@@ -646,16 +1047,16 @@ export default function App() {
       };
     });
 
+    const nextSnapshot = currentSnapshot({
+      settings: nextSettings,
+      parties: nextParties,
+      traders: nextTraders,
+    });
+    latestSnapshotRef.current = nextSnapshot;
     setSettings(nextSettings);
     setParties(nextParties);
     setTraders(nextTraders);
-    saveFullSnapshotToDb(
-      currentSnapshot({
-        settings: nextSettings,
-        parties: nextParties,
-        traders: nextTraders,
-      })
-    );
+    saveFullSnapshotToDb(nextSnapshot);
     notify(
       `Bulk updated Common Rate for ${updatedCount} accounts (${preservedCustomCount} Custom Rate accounts preserved).`,
       'success'
@@ -678,6 +1079,7 @@ export default function App() {
 
   const handleRestoreBackup = async (payload: DairyBackupPayload) => {
     const snapshot = await restoreFullBackupToDb(payload);
+    latestSnapshotRef.current = snapshot;
     setParties(snapshot.parties);
     setTraders(snapshot.traders);
     setEntries(snapshot.entries);
@@ -689,6 +1091,7 @@ export default function App() {
 
   const handleResetDemoData = async () => {
     const snapshot = await resetToDemoData();
+    latestSnapshotRef.current = snapshot;
     setParties(snapshot.parties);
     setTraders(snapshot.traders);
     setEntries(snapshot.entries);
@@ -748,6 +1151,19 @@ export default function App() {
       }
     }
   };
+  const isOfflineNow = typeof navigator !== 'undefined' && !navigator.onLine;
+  const effectiveSyncState = !cloudUserEmail
+    ? 'signed-out'
+    : syncInfo.status === 'offline' ||
+        (isOfflineNow && syncInfo.status !== 'synced')
+      ? 'offline'
+      : cloudBusy ||
+          syncInfo.status === 'connecting' ||
+          syncInfo.status === 'syncing'
+        ? 'syncing'
+        : syncInfo.status === 'error'
+          ? 'error'
+          : 'synced';
 
   if (!loaded) {
     return (
@@ -1005,15 +1421,230 @@ export default function App() {
         </main>
       </div>
 
-      {/* Sleek Emerald-to-Teal ERP Footer Bar */}
-      <footer className="no-print h-[34px] bg-gradient-to-r from-[#0b4f41] via-[#0f5c4c] to-[#157560] border-t border-[#08382e] px-4 flex items-center justify-between gap-4 shrink-0 select-none">
+      {/* Sleek Emerald-to-Teal ERP Footer Bar with Cloud Sync Button */}
+      <footer className="no-print h-[34px] bg-gradient-to-r from-[#0b4f41] via-[#0f5c4c] to-[#157560] border-t border-[#08382e] px-3 sm:px-4 flex items-center justify-between gap-3 shrink-0 select-none">
         <span className="font-tagline text-white font-semibold text-[15px] sm:text-[16px] tracking-wide truncate">
           Pure Milk... Healthy Life...
         </span>
-        <span className="text-[12px] font-medium text-[#c7ece2] whitespace-nowrap hidden sm:inline">
-          {settings.dairyName}
-        </span>
+        <div className="flex items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={() => setCloudModalOpen(true)}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border transition cursor-pointer ${
+              effectiveSyncState === 'synced'
+                ? 'bg-[#d1fae5] text-[#065f46] border-[#6ee7b7]'
+                : effectiveSyncState === 'syncing'
+                  ? 'bg-[#dbeafe] text-[#1e40af] border-[#93c5fd]'
+                  : effectiveSyncState === 'offline'
+                    ? 'bg-[#fef3c7] text-[#92400e] border-[#fcd34d]'
+                    : effectiveSyncState === 'error'
+                      ? 'bg-[#fee2e2] text-[#991b1b] border-[#fca5a5]'
+                      : 'bg-white/90 text-[#0b4f41] border-white/60 hover:bg-white'
+            }`}
+          >
+            {effectiveSyncState === 'synced' && (
+              <>
+                <Cloud className="w-3.5 h-3.5" />
+                <span>
+                  Cloud Synced
+                  {syncInfo.pendingCount > 0 ? ` (${syncInfo.pendingCount})` : ''}
+                </span>
+              </>
+            )}
+            {effectiveSyncState === 'syncing' && (
+              <>
+                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                <span>Syncing...</span>
+              </>
+            )}
+            {effectiveSyncState === 'offline' && (
+              <>
+                <CloudOff className="w-3.5 h-3.5" />
+                <span>
+                  Offline
+                  {syncInfo.pendingCount > 0 ? ` (${syncInfo.pendingCount})` : ''}
+                </span>
+              </>
+            )}
+            {effectiveSyncState === 'error' && (
+              <>
+                <CloudOff className="w-3.5 h-3.5" />
+                <span>Sync Error</span>
+              </>
+            )}
+            {effectiveSyncState === 'signed-out' && (
+              <>
+                <Cloud className="w-3.5 h-3.5" />
+                <span>Cloud Sync: Login</span>
+              </>
+            )}
+          </button>
+          <span className="text-[12px] font-medium text-[#c7ece2] whitespace-nowrap hidden sm:inline">
+            {settings.dairyName}
+          </span>
+        </div>
       </footer>
+
+      {/* Firebase Cloud Sync Login / Status Modal */}
+      {cloudModalOpen && (
+        <div
+          className="no-print fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4"
+          onClick={() => setCloudModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-xl bg-white shadow-2xl border border-[#b9ddd4] overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-gradient-to-r from-[#0b4f41] to-[#157560] text-white px-4 py-3 flex items-center justify-between">
+              <div className="flex items-center gap-2 font-bold text-[15px]">
+                <Cloud className="w-4 h-4" />
+                <span>2-PC Cloud Sync (Firebase)</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCloudModalOpen(false)}
+                className="p-1 rounded hover:bg-white/15 cursor-pointer"
+                aria-label="Close Cloud Sync dialog"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-4 text-[13px] text-[#1f2937] space-y-3">
+              {!cloudUserEmail ? (
+                <form onSubmit={handleCloudLogin} className="space-y-3">
+                  <p className="text-[12.5px] text-[#475569] leading-relaxed">
+                    Dono PC par sirf ek baar same <strong>Firebase Email</strong> aur{' '}
+                    <strong>Password</strong> se login karein. Uske baad saari
+                    entries apne aap real-time sync hongi.
+                  </p>
+
+                  <div>
+                    <label className="block text-[12px] font-semibold text-[#0b4f41] mb-1">
+                      Firebase Email ID
+                    </label>
+                    <input
+                      type="email"
+                      autoComplete="email"
+                      value={loginEmail}
+                      onChange={(e) => setLoginEmail(e.target.value)}
+                      placeholder="name@example.com"
+                      className="w-full px-3 py-2 rounded-lg border border-[#cbd5e1] focus:outline-none focus:border-[#0f5c4c]"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[12px] font-semibold text-[#0b4f41] mb-1">
+                      Password
+                    </label>
+                    <input
+                      type="password"
+                      autoComplete="current-password"
+                      value={loginPassword}
+                      onChange={(e) => setLoginPassword(e.target.value)}
+                      placeholder="Password dalein"
+                      className="w-full px-3 py-2 rounded-lg border border-[#cbd5e1] focus:outline-none focus:border-[#0f5c4c]"
+                      required
+                    />
+                  </div>
+
+                  {loginError && (
+                    <div className="px-3 py-2 rounded-lg bg-[#fef2f2] border border-[#fecaca] text-[#991b1b] text-[12px] font-medium">
+                      {loginError}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={cloudBusy}
+                    className="w-full py-2.5 rounded-lg bg-[#0f5c4c] hover:bg-[#0b4f41] text-white font-bold transition disabled:opacity-60 cursor-pointer"
+                  >
+                    {cloudBusy ? 'Login ho raha hai...' : 'Login & Start Sync'}
+                  </button>
+                </form>
+              ) : (
+                <div className="space-y-3">
+                  <div className="rounded-lg bg-[#f0fdf4] border border-[#bbf7d0] p-3 space-y-1">
+                    <div className="font-bold text-[#065f46]">
+                      Status:{' '}
+                      {effectiveSyncState === 'synced'
+                        ? 'Online & Synced'
+                        : effectiveSyncState === 'syncing'
+                          ? 'Syncing...'
+                          : effectiveSyncState === 'offline'
+                            ? 'Offline (Data local save hai)'
+                            : 'Error'}
+                    </div>
+                    <div className="text-[12px] text-[#334155]">
+                      Account: <strong>{cloudUserEmail}</strong>
+                    </div>
+                    <div className="text-[12px] text-[#334155]">
+                      Last Synced:{' '}
+                      <strong>{formatSyncTime(syncInfo.lastSyncedAt)}</strong>
+                    </div>
+                    <div className="text-[12px] text-[#334155]">
+                      Pending offline changes:{' '}
+                      <strong>{syncInfo.pendingCount}</strong>
+                    </div>
+                  </div>
+
+                  {syncInfo.error && (
+                    <div className="px-3 py-2 rounded-lg bg-[#fef2f2] border border-[#fecaca] text-[#991b1b] text-[12px]">
+                      {syncInfo.error}
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 gap-2">
+                    <button
+                      type="button"
+                      disabled={cloudBusy}
+                      onClick={handleManualSyncNow}
+                      className="inline-flex items-center justify-center gap-2 py-2 rounded-lg bg-[#0f5c4c] hover:bg-[#0b4f41] text-white font-semibold disabled:opacity-60 cursor-pointer"
+                    >
+                      <RefreshCw
+                        className={`w-4 h-4 ${cloudBusy ? 'animate-spin' : ''}`}
+                      />
+                      <span>Abhi Sync Karein</span>
+                    </button>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        disabled={cloudBusy}
+                        onClick={handleManualPushToCloud}
+                        className="inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg bg-[#eff6ff] hover:bg-[#dbeafe] text-[#1e40af] border border-[#bfdbfe] font-semibold text-[12px] disabled:opacity-60 cursor-pointer"
+                      >
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>PC → Cloud Bhejein</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={cloudBusy}
+                        onClick={handleManualPullFromCloud}
+                        className="inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg bg-[#f0fdf4] hover:bg-[#dcfce7] text-[#166534] border border-[#bbf7d0] font-semibold text-[12px] disabled:opacity-60 cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>Cloud → PC Layein</span>
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={cloudBusy}
+                      onClick={handleCloudLogout}
+                      className="inline-flex items-center justify-center gap-2 py-2 rounded-lg bg-[#fff1f2] hover:bg-[#ffe4e6] text-[#9f1239] border border-[#fecdd3] font-semibold disabled:opacity-60 cursor-pointer"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      <span>Logout</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Toast Notification */}
       {toast && (
@@ -1022,15 +1653,4 @@ export default function App() {
           aria-live="polite"
           className={`no-print fixed bottom-11 right-5 z-50 px-4 py-2 rounded-[6px] shadow-lg border text-[13px] font-semibold ${
             toast.tone === 'error'
-              ? 'bg-[#fff0f0] text-[#991b1b] border-[#fca5a5]'
-              : toast.tone === 'success'
-                ? 'bg-[#ecfdf5] text-[#065f46] border-[#6ee7b7]'
-                : 'bg-[#eff6ff] text-[#1e40af] border-[#93c5fd]'
-          }`}
-        >
-          {toast.message}
-        </div>
-      )}
-    </div>
-  );
-}
+              ? 'bg-[#fff0f0] text-[#991b1b] bo
