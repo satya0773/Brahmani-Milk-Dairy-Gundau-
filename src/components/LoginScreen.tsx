@@ -1,7 +1,6 @@
 import { type FormEvent, useState } from 'react';
 import { sendPasswordResetEmail } from 'firebase/auth';
 import {
-  Cloud,
   Eye,
   EyeOff,
   Lock,
@@ -11,6 +10,7 @@ import {
 } from 'lucide-react';
 import { auth } from '../firebase';
 import { signInToCloud } from '../db/cloudSync';
+import dairyLogo from '../logo.png';
 
 interface LoginScreenProps {
   dairyName: string;
@@ -113,9 +113,11 @@ export function LoginScreen({ dairyName, onLoginSuccess }: LoginScreenProps) {
     <div className="erp-shell-bg min-h-screen w-full flex items-center justify-center p-4">
       <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl border border-[#b9ddd4] overflow-hidden">
         <div className="bg-gradient-to-r from-[#0b4f41] via-[#0f5c4c] to-[#157560] px-6 py-6 text-white text-center">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-white/15 border border-white/25 mb-3">
-            <Cloud className="w-6 h-6" />
-          </div>
+          <img
+            src={dairyLogo}
+            alt={dairyName}
+            className="w-24 h-24 object-contain rounded-2xl mx-auto mb-2 drop-shadow-lg"
+          />
           <h1 className="text-[20px] font-bold tracking-wide leading-tight">
             {dairyName}
           </h1>
