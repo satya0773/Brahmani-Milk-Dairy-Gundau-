@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { auth } from '../firebase';
 import { signInToCloud } from '../db/cloudSync';
-import dairyLogo from '../logo.png';
+import dairyLogo from '../464078.png';
 
 interface LoginScreenProps {
   dairyName: string;
