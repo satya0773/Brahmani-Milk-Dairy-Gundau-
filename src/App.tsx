@@ -1169,7 +1169,25 @@ export default function App() {
           ? 'error'
           : 'synced';
 
-if (!loaded || !authChecked) + if (!cloudUserEmail)
+  if (!loaded || !authChecked) {
+    return (
+      <div className="erp-shell-bg min-h-screen w-full flex items-center justify-center text-[#0b4a3d] font-semibold text-[15px]">
+        Loading Brahmani Milk Dairy, Gundau...
+      </div>
+    );
+  }
+
+  if (!cloudUserEmail) {
+    return (
+      <LoginScreen
+        dairyName={settings.dairyName}
+        onLoginSuccess={() => {
+          notify('Login safal raha! Brahmani Milk Dairy me swagat hai.', 'success');
+        }}
+      />
+    );
+  }
+  
 
   // ==================== SCREEN MODE A: MILK PURCHASE / MILK SALE WORKSPACE ====================
   if (activeScreen === 'milk-sale' || activeScreen === 'milk-purchase') {
