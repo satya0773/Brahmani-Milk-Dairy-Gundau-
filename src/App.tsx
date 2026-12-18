@@ -172,7 +172,7 @@ export default function App() {
   // ==================== FIREBASE CLOUD SYNC STATE ====================
   const [cloudModalOpen, setCloudModalOpen] = useState(false);
   const [cloudUserEmail, setCloudUserEmail] = useState<string | null>(null);
- [authChecked, setAuthChecked] = useState(false); 
+  const [authChecked, setAuthChecked] = useState(false);
   const [syncInfo, setSyncInfo] = useState<SyncStatusInfo>({
     status: 'signed-out',
     email: null,
