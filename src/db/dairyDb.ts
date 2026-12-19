@@ -2,6 +2,7 @@ import type {
   CashAdvance,
   DairyBackupPayload,
   DairySettings,
+  KilofatLedgerPeriod,
   MilkEntry,
   Party,
   PaymentRecord,
@@ -30,7 +31,7 @@ import {
 } from './cloudSync';
 
 const DB_NAME = 'BrahmaniMilkDairyDB';
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 const LS_FALLBACK_KEY = 'brahmani_milk_dairy_store_v2';
 
 const STORES = {
@@ -40,6 +41,7 @@ const STORES = {
   cashAdvances: 'cashAdvances',
   payments: 'payments',
   smsLogs: 'smsLogs',
+  kilofatLedgers: 'kilofatLedgers',
   settings: 'settings',
 } as const;
 
@@ -50,6 +52,7 @@ export interface StoredSnapshot {
   cashAdvances: CashAdvance[];
   payments: PaymentRecord[];
   smsLogs: SmsLogRecord[];
+  kilofatLedgers?: KilofatLedgerPeriod[];
   settings: DairySettings;
 }
 
@@ -114,6 +117,9 @@ function openDB(): Promise<IDBDatabase> {
         }
         if (!db.objectStoreNames.contains(STORES.smsLogs)) {
           db.createObjectStore(STORES.smsLogs, { keyPath: 'id' });
+        }
+        if (!db.objectStoreNames.contains(STORES.kilofatLedgers)) {
+          db.createObjectStore(STORES.kilofatLedgers, { keyPath: 'id' });
         }
         if (!db.objectStoreNames.contains(STORES.settings)) {
           db.createObjectStore(STORES.settings, { keyPath: 'id' });
@@ -191,6 +197,7 @@ async function replaceAllDataInIDB(snapshot: StoredSnapshot): Promise<void> {
         STORES.cashAdvances,
         STORES.payments,
         STORES.smsLogs,
+        STORES.kilofatLedgers,
         STORES.settings,
       ],
       'readwrite'
@@ -219,6 +226,10 @@ async function replaceAllDataInIDB(snapshot: StoredSnapshot): Promise<void> {
     const smsStore = tx.objectStore(STORES.smsLogs);
     smsStore.clear();
     (snapshot.smsLogs ?? []).forEach((s) => smsStore.put(s));
+
+    const kfLedgerStore = tx.objectStore(STORES.kilofatLedgers);
+    kfLedgerStore.clear();
+    (snapshot.kilofatLedgers ?? []).forEach((k) => kfLedgerStore.put(k));
 
     const settingsStore = tx.objectStore(STORES.settings);
     settingsStore.clear();
@@ -261,6 +272,7 @@ function getSeedSnapshot(): StoredSnapshot {
     cashAdvances: SEED_CASH_ADVANCES,
     payments: SEED_PAYMENTS,
     smsLogs: [],
+    kilofatLedgers: [],
     settings: normalizeSettings(DEFAULT_SETTINGS),
   };
 }
@@ -279,6 +291,7 @@ export async function initializeAndLoadAll(): Promise<StoredSnapshot> {
       cashAdvances,
       payments,
       smsLogs,
+      kilofatLedgers,
       settingsList,
     ] = await Promise.all([
       getAllFromStore<Party>(STORES.parties),
@@ -287,6 +300,7 @@ export async function initializeAndLoadAll(): Promise<StoredSnapshot> {
       getAllFromStore<CashAdvance>(STORES.cashAdvances),
       getAllFromStore<PaymentRecord>(STORES.payments),
       getAllFromStore<SmsLogRecord>(STORES.smsLogs),
+      getAllFromStore<KilofatLedgerPeriod>(STORES.kilofatLedgers),
       getAllFromStore<DairySettings>(STORES.settings),
     ]);
 
@@ -311,6 +325,7 @@ export async function initializeAndLoadAll(): Promise<StoredSnapshot> {
       cashAdvances,
       payments,
       smsLogs: smsLogs ?? [],
+      kilofatLedgers: kilofatLedgers ?? [],
       settings: normalizeSettings(settingsList[0]),
     };
     writeLocalStorage(loaded);
@@ -327,6 +342,7 @@ export async function initializeAndLoadAll(): Promise<StoredSnapshot> {
           cached.cashAdvances ?? (alreadyCloudSynced ? [] : SEED_CASH_ADVANCES),
         payments: cached.payments ?? (alreadyCloudSynced ? [] : SEED_PAYMENTS),
         smsLogs: cached.smsLogs ?? [],
+        kilofatLedgers: cached.kilofatLedgers ?? [],
         settings: normalizeSettings(cached.settings),
       };
     }
@@ -375,6 +391,7 @@ export async function replaceLocalWithCloudSnapshot(
     cashAdvances: snapshot.cashAdvances ?? [],
     payments: snapshot.payments ?? [],
     smsLogs: snapshot.smsLogs ?? [],
+    kilofatLedgers: snapshot.kilofatLedgers ?? [],
     settings: normalizeSettings(snapshot.settings),
   };
   markCloudSyncedFlag();
@@ -539,6 +556,36 @@ export async function deletePaymentFromDb(
   queueCloudDelete('payments', paymentId);
 }
 
+export async function saveKilofatLedgerToDb(
+  ledger: KilofatLedgerPeriod,
+  allSnapshot?: StoredSnapshot
+): Promise<void> {
+  if (allSnapshot) writeLocalStorage(allSnapshot);
+  if (!useLocalStorageFallback) {
+    try {
+      await putInStore(STORES.kilofatLedgers, ledger);
+    } catch {
+      useLocalStorageFallback = true;
+    }
+  }
+  queueCloudSet('kilofatLedgers', ledger.id, ledger);
+}
+
+export async function deleteKilofatLedgerFromDb(
+  ledgerId: string,
+  allSnapshot?: StoredSnapshot
+): Promise<void> {
+  if (allSnapshot) writeLocalStorage(allSnapshot);
+  if (!useLocalStorageFallback) {
+    try {
+      await deleteFromStore(STORES.kilofatLedgers, ledgerId);
+    } catch {
+      useLocalStorageFallback = true;
+    }
+  }
+  queueCloudDelete('kilofatLedgers', ledgerId);
+}
+
 export async function saveSettingsToDb(
   settings: DairySettings,
   allSnapshot?: StoredSnapshot
@@ -596,6 +643,7 @@ export async function saveFullSnapshotToDb(
   const normalized: StoredSnapshot = {
     ...snapshot,
     smsLogs: snapshot.smsLogs ?? [],
+    kilofatLedgers: snapshot.kilofatLedgers ?? [],
     settings: normalizeSettings(snapshot.settings),
   };
   writeLocalStorage(normalized);
@@ -623,6 +671,9 @@ export async function restoreFullBackupToDb(
       : [],
     payments: Array.isArray(payload.payments) ? payload.payments : [],
     smsLogs: Array.isArray(payload.smsLogs) ? payload.smsLogs : [],
+    kilofatLedgers: Array.isArray(payload.kilofatLedgers)
+      ? payload.kilofatLedgers
+      : [],
     settings: normalizeSettings(payload.settings),
   };
   writeLocalStorage(snapshot);
