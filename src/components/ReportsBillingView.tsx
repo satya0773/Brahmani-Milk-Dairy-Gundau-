@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import {
   BarChart3,
   Download,
+  Droplets,
   FileJson,
   FileSpreadsheet,
   Layers,
@@ -15,6 +16,7 @@ import type {
   CashAdvance,
   DairyBackupPayload,
   DairySettings,
+  KilofatLedgerPeriod,
   MilkEntry,
   MilkType,
   Party,
@@ -46,6 +48,7 @@ interface ReportsBillingViewProps {
   cashAdvances: CashAdvance[];
   payments: PaymentRecord[];
   smsLogs: SmsLogRecord[];
+  kilofatLedgers: KilofatLedgerPeriod[];
   settings: DairySettings;
   onSavePayment: (payment: PaymentRecord) => void;
   onDeletePayment: (id: string) => void;
@@ -53,6 +56,7 @@ interface ReportsBillingViewProps {
   onResetDemoData: () => Promise<void>;
   onOpenCustomerBill: () => void;
   onOpenPaymentSlips: () => void;
+  onOpenKilofatLedger: () => void;
   onNotify: (msg: string, tone?: 'success' | 'error' | 'info') => void;
 }
 
@@ -66,6 +70,7 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
   cashAdvances,
   payments,
   smsLogs,
+  kilofatLedgers,
   settings,
   onSavePayment,
   onDeletePayment,
@@ -73,6 +78,7 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
   onResetDemoData,
   onOpenCustomerBill,
   onOpenPaymentSlips,
+  onOpenKilofatLedger,
   onNotify,
 }) => {
   const [tab, setTab] = useState<ReportTab>('date-report');
@@ -233,7 +239,7 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
 
   const handleExportJSON = () => {
     const payload: DairyBackupPayload = {
-      version: 3,
+      version: 4,
       exportedAt: new Date().toISOString(),
       dairyName,
       parties,
@@ -242,6 +248,7 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
       cashAdvances,
       payments,
       smsLogs,
+      kilofatLedgers,
       settings,
     };
     downloadFile(
@@ -249,7 +256,10 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
       `brahmani-milk-dairy-backup-${new Date().toISOString().slice(0, 10)}.json`,
       'application/json'
     );
-    onNotify('Full JSON database backup downloaded (including SMS settings & logs).', 'success');
+    onNotify(
+      'Full JSON database backup downloaded (including Kilofat Ledgers, SMS settings & logs).',
+      'success'
+    );
   };
 
   const handleExportCSV = (sourceEntries: MilkEntry[], filenamePrefix: string) => {
@@ -274,7 +284,7 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
       }
       await onRestoreBackup(parsed);
       onNotify(
-        `Restored ${parsed.parties.length} parties, ${parsed.traders?.length ?? 0} traders, ${parsed.entries.length} milk entries, ${parsed.payments?.length ?? 0} payments & ${parsed.smsLogs?.length ?? 0} SMS logs.`,
+        `Restored ${parsed.parties.length} parties, ${parsed.traders?.length ?? 0} traders, ${parsed.entries.length} milk entries, ${parsed.payments?.length ?? 0} payments, ${parsed.kilofatLedgers?.length ?? 0} Kilofat ledgers & ${parsed.smsLogs?.length ?? 0} SMS logs.`,
         'success'
       );
     } catch {
@@ -293,7 +303,6 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
     );
     onNotify(`Exported ${payments.length} payment entries to CSV.`, 'success');
   };
-
   return (
     <div className="flex-1 min-h-0 flex flex-col bg-white border border-[#a8cfc4] rounded-[8px] shadow-xs overflow-hidden">
       {/* Header */}
@@ -306,6 +315,14 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenKilofatLedger}
+            className="px-3 h-[30px] rounded-[5px] bg-[#0284c7] hover:bg-[#0369a1] text-white font-semibold text-[12.5px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Droplets className="w-3.5 h-3.5 shrink-0" />
+            <span>Kilofat Ledger</span>
+          </button>
           <button
             type="button"
             onClick={onOpenCustomerBill}
@@ -591,7 +608,6 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
             </div>
           </div>
         )}
-
         {/* TAB 2: PARTY LEDGER & SETTLEMENTS */}
         {tab === 'customer-ledger' && (
           <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[1.45fr_1fr] gap-3 lg:overflow-hidden">
@@ -834,8 +850,9 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
                   Export all {parties.length} customers/farmers,{' '}
                   {traders.length} traders, {entries.length} milk entries,{' '}
                   {payments.length} payment entries, {cashAdvances.length} cash
-                  advances, {smsLogs.length} SMS logs, plus Common/Custom Rates,
-                  SMS Gateway settings &amp; templates to a JSON backup or CSV.
+                  advances, {kilofatLedgers.length} Kilofat ledgers,{' '}
+                  {smsLogs.length} SMS logs, plus Common/Custom Rates, SMS
+                  Gateway settings &amp; templates to a JSON backup or CSV.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
