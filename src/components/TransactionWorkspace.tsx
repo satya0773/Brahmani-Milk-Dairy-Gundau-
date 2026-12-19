@@ -1576,4 +1576,153 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
           return (
             <div className="dairy-scroll flex-1 overflow-auto">
               <table className="w-full border-collapse text-[13px] min-w-[780px]">
-                <thead className="sticky top-0 z-10 bg-[#e2f3ee] text-[#093d32] border-b border-[#b4
+                          <thead className="sticky top-0 z-10 bg-[#e2f3ee] text-[#093d32] border-b border-[#b4d4ca]">
+            <tr>
+              <th className="py-2 px-2.5 text-center font-bold border-r border-[#c8e0d8] w-[6%]">
+                #
+              </th>
+              <th className="py-2 px-2.5 text-left font-bold border-r border-[#c8e0d8] w-[9%]">
+                Code
+              </th>
+              <th className="py-2 px-2.5 text-left font-bold border-r border-[#c8e0d8] w-[24%]">
+                Party Name
+              </th>
+              <th className="py-2 px-2 text-center font-bold border-r border-[#c8e0d8] w-[7%]">
+                Type
+              </th>
+              <th className="py-2 px-2.5 text-right font-bold border-r border-[#c8e0d8] w-[10%]">
+                Litre
+              </th>
+              <th className="py-2 px-2.5 text-right font-bold border-r border-[#c8e0d8] w-[8%]">
+                Fat
+              </th>
+              <th className="py-2 px-2.5 text-right font-bold border-r border-[#c8e0d8] w-[9%]">
+                K.Fat
+              </th>
+              <th className="py-2 px-2.5 text-right font-bold border-r border-[#c8e0d8] w-[9%]">
+                Rate
+              </th>
+              <th className="py-2 px-2.5 text-right font-bold border-r border-[#c8e0d8] w-[10%]">
+                Amount
+              </th>
+              <th className="py-2 px-2 text-center font-bold w-[8%]">
+                Action
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {shiftEntries.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={10}
+                  className="py-8 px-3 text-center text-slate-500 text-[13px]"
+                >
+                  Abhi is date aur shift ke liye koi entry nahi hai.
+                </td>
+              </tr>
+            ) : (
+              shiftEntries.map((entry, idx) => (
+                <tr
+                  key={entry.id}
+                  className={`border-b border-[#e4f0ec] hover:bg-[#edf8f4] ${
+                    idx % 2 === 0 ? 'bg-white' : 'bg-[#f8fcfb]'
+                  }`}
+                >
+                  <td className="py-1.5 px-2.5 text-center text-slate-500 tabular-num border-r border-[#ebf4f1]">
+                    {idx + 1}
+                  </td>
+                  <td className="py-1.5 px-2.5 font-mono font-bold text-[#0f5c4c] border-r border-[#ebf4f1] whitespace-nowrap">
+                    {entry.code}
+                  </td>
+                  <td className="py-1.5 px-2.5 font-semibold text-slate-900 border-r border-[#ebf4f1]">
+                    {entry.partyName}
+                  </td>
+                  <td className="py-1.5 px-2 text-center font-semibold text-slate-700 border-r border-[#ebf4f1] whitespace-nowrap">
+                    {entry.milkType}
+                  </td>
+                  <td className="py-1.5 px-2.5 text-right tabular-num border-r border-[#ebf4f1]">
+                    {(entry.litre || 0).toFixed(1)}
+                  </td>
+                  <td className="py-1.5 px-2.5 text-right tabular-num border-r border-[#ebf4f1]">
+                    {(entry.fat || 0).toFixed(1)}
+                  </td>
+                  <td className="py-1.5 px-2.5 text-right tabular-num border-r border-[#ebf4f1]">
+                    {(entry.kFat || 0).toFixed(2)}
+                  </td>
+                  <td className="py-1.5 px-2.5 text-right tabular-num border-r border-[#ebf4f1]">
+                    {(entry.rate || 0).toFixed(2)}
+                  </td>
+                  <td className="py-1.5 px-2.5 text-right font-bold text-[#0b4d26] tabular-num border-r border-[#ebf4f1]">
+                    {(entry.amount || 0).toFixed(2)}
+                  </td>
+                  <td className="py-1.5 px-2 text-center whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onPrintSlip(entry);
+                        }}
+                        title="Print Slip"
+                        aria-label={`Print slip for ${entry.partyName}`}
+                        className="h-[24px] w-[24px] rounded-[4px] border border-[#b4d4ca] bg-white hover:bg-[#dcfce7] text-[#0f5c4c] inline-flex items-center justify-center cursor-pointer"
+                      >
+                        <Printer className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDeleteEntry(entry.id);
+                        }}
+                        title="Delete Entry"
+                        aria-label={`Delete entry for ${entry.partyName}`}
+                        className="h-[24px] px-1.5 rounded-[4px] border border-[#fca5a5] bg-white hover:bg-[#fee2e2] text-[#b91c1c] text-[11px] font-bold inline-flex items-center justify-center cursor-pointer"
+                      >
+                        Del
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+
+          <tfoot className="sticky bottom-0 bg-[#e2f3ee] text-[#093d32] border-t-2 border-[#0f5c4c] font-bold">
+            <tr>
+              <td
+                colSpan={4}
+                className="py-2 px-2.5 text-right border-r border-[#c8e0d8]"
+              >
+                Total ({shiftEntries.length} rows)
+              </td>
+              <td className="py-2 px-2.5 text-right tabular-num border-r border-[#c8e0d8]">
+                {tLitre.toFixed(1)}
+              </td>
+              <td className="py-2 px-2.5 text-right tabular-num border-r border-[#c8e0d8]">
+                {avgFat.toFixed(2)}
+              </td>
+              <td className="py-2 px-2.5 text-right tabular-num border-r border-[#c8e0d8]">
+                {tKFat.toFixed(2)}
+              </td>
+              <td className="py-2 px-2.5 text-right tabular-num border-r border-[#c8e0d8]">
+                {avgRate.toFixed(2)}
+              </td>
+              <td className="py-2 px-2.5 text-right tabular-num border-r border-[#c8e0d8]">
+                ₹{tAmount.toFixed(2)}
+              </td>
+              <td className="py-2 px-2 text-center text-[11px] font-normal">
+                —
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    );
+  })()}
+</section>
+</div>
+  );
+};
+
