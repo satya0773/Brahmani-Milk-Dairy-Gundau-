@@ -548,7 +548,7 @@ function CloudSyncModal(props: {
 export default function App() {
   const [loaded, setLoaded] = useState(false);
 
-  const [activeScreen, setActiveScreen] = useState<ShellScreen>('trader-entry');
+    const [activeScreen, setActiveScreen] = useState<ShellScreen>('home');
   const [activeDate, setActiveDate] = useState<string>(DEFAULT_DATE);
   const [activeShift, setActiveShift] = useState<Shift>('Morning');
 
