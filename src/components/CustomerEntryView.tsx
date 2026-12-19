@@ -11,13 +11,14 @@ import {
 } from 'lucide-react';
 import { DAIRY_AREAS } from '../db/seedData';
 import type {
+  CustomMilkRateSetting,
   MilkType,
   Party,
   PartyRateMode,
   RateCalculationType,
 } from '../types/dairy';
 import { handleFormEnterNavigation } from '../utils/keyboardNav';
-import { formatFatRateUnit } from '../utils/rateResolver';
+import { formatFatRateUnit, getEditableCustomRates } from '../utils/rateResolver';
 
 interface CustomerEntryViewProps {
   parties: Party[];
@@ -27,6 +28,13 @@ interface CustomerEntryViewProps {
   onNotify: (msg: string, tone?: 'success' | 'error' | 'info') => void;
 }
 
+interface CustomRateSlotForm {
+  rateType: RateCalculationType;
+  value: string;
+}
+
+type CustomRateFormMap = Record<MilkType, CustomRateSlotForm>;
+
 interface CustomerFormState {
   code: string;
   name: string;
@@ -35,14 +43,54 @@ interface CustomerFormState {
   role: 'Customer' | 'Farmer' | 'Both';
   defaultMilkType: MilkType;
   rateMode: PartyRateMode;
-  customRateType: RateCalculationType;
-  customRateValue: string;
+  customRates: CustomRateFormMap;
   fixedRate: string;
   commission: string;
   openingBalance: string;
 }
 
-const EMPTY_FORM: CustomerFormState = {
+const MILK_RATE_SLOTS: Array<{
+  type: MilkType;
+  label: string;
+  options: Array<{ value: RateCalculationType; label: string }>;
+  placeholders: Partial<Record<RateCalculationType, string>>;
+}> = [
+  {
+    type: 'B',
+    label: 'Buffalo (B)',
+    options: [
+      { value: 'fat', label: 'Fat Rate (₹/Fat)' },
+      { value: 'fixed', label: 'Fixed ₹ / Litre' },
+    ],
+    placeholders: { fat: 'e.g. 9.30', fixed: 'e.g. 58.00' },
+  },
+  {
+    type: 'C',
+    label: 'Cow (C)',
+    options: [
+      { value: 'fat', label: 'Fat Rate (₹/Fat)' },
+      { value: 'fixed', label: 'Fixed ₹ / Litre' },
+    ],
+    placeholders: { fat: 'e.g. 8.50', fixed: 'e.g. 48.00' },
+  },
+  {
+    type: 'SP',
+    label: 'Special (SP)',
+    options: [
+      { value: 'clr', label: 'CLR Rate (₹/CLR)' },
+      { value: 'fixed', label: 'Fixed ₹ / Litre' },
+    ],
+    placeholders: { clr: 'e.g. 0.66', fixed: 'e.g. 22.00' },
+  },
+];
+
+const createEmptySlots = (): CustomRateFormMap => ({
+  B: { rateType: 'fat', value: '' },
+  C: { rateType: 'fat', value: '' },
+  SP: { rateType: 'clr', value: '' },
+});
+
+const createEmptyForm = (): CustomerFormState => ({
   code: '',
   name: '',
   phone: '',
@@ -50,11 +98,23 @@ const EMPTY_FORM: CustomerFormState = {
   role: 'Both',
   defaultMilkType: 'B',
   rateMode: 'common',
-  customRateType: 'fixed',
-  customRateValue: '',
+  customRates: createEmptySlots(),
   fixedRate: '',
   commission: '',
   openingBalance: '',
+});
+
+const formatCustomSlotBadge = (
+  milkType: MilkType,
+  setting: CustomMilkRateSetting
+): string => {
+  if (milkType === 'SP' && setting.rateType === 'clr') {
+    return `SP ₹${setting.value.toFixed(2)}/CLR`;
+  }
+  if (setting.rateType === 'fat') {
+    return `${milkType} ${formatFatRateUnit(setting.value)}`;
+  }
+  return `${milkType} ₹${setting.value.toFixed(2)}/L`;
 };
 
 export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
@@ -64,7 +124,7 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
   onOpenRateSetup,
   onNotify,
 }) => {
-  const [form, setForm] = useState<CustomerFormState>(EMPTY_FORM);
+  const [form, setForm] = useState<CustomerFormState>(createEmptyForm);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
@@ -93,20 +153,34 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
 
   const handleReset = () => {
     setSelectedId(null);
-    setForm(EMPTY_FORM);
+    setForm(createEmptyForm());
     setSearchQuery('');
   };
 
   const handleSelectRow = (party: Party) => {
     setSelectedId(party.id);
     const mode: PartyRateMode = party.rateMode === 'custom' ? 'custom' : 'common';
-    const cType: RateCalculationType = party.customRateType ?? 'fixed';
-    const cVal =
-      party.customRateValue && party.customRateValue > 0
-        ? String(party.customRateValue)
-        : mode === 'custom' && party.fixedRate > 0
-          ? String(party.fixedRate)
-          : '';
+    const slots = createEmptySlots();
+    const resolvedCustom = getEditableCustomRates(party);
+
+    (['B', 'C', 'SP'] as MilkType[]).forEach((mt) => {
+      const item = resolvedCustom[mt];
+      if (item && item.value > 0) {
+        slots[mt] = { rateType: item.rateType, value: String(item.value) };
+      }
+    });
+
+    if (
+      mode === 'custom' &&
+      Object.keys(resolvedCustom).length === 0 &&
+      party.fixedRate > 0
+    ) {
+      slots[party.defaultMilkType] = {
+        rateType: 'fixed',
+        value: String(party.fixedRate),
+      };
+    }
+
     setForm({
       code: party.code,
       name: party.name,
@@ -115,12 +189,27 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
       role: party.role,
       defaultMilkType: party.defaultMilkType,
       rateMode: mode,
-      customRateType: cType,
-      customRateValue: cVal,
+      customRates: slots,
       fixedRate: party.fixedRate ? String(party.fixedRate) : '',
       commission: party.commission ? String(party.commission) : '',
       openingBalance: party.openingBalance ? String(party.openingBalance) : '',
     });
+  };
+
+  const updateCustomSlot = (
+    milkType: MilkType,
+    patch: Partial<CustomRateSlotForm>
+  ) => {
+    setForm((prev) => ({
+      ...prev,
+      customRates: {
+        ...prev.customRates,
+        [milkType]: {
+          ...prev.customRates[milkType],
+          ...patch,
+        },
+      },
+    }));
   };
 
   const handleCodeLookup = () => {
@@ -159,19 +248,47 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
     }
 
     const isCustom = form.rateMode === 'custom';
-    const parsedCustomVal = parseFloat(form.customRateValue) || 0;
-    if (isCustom && parsedCustomVal <= 0) {
-      onNotify(
-        'Enter a valid Custom Rate greater than 0, or switch Rate Mode to Common Rate.',
-        'error'
-      );
-      return;
+    const nextCustomRates: Partial<Record<MilkType, CustomMilkRateSetting>> = {};
+
+    if (isCustom) {
+      for (const slot of MILK_RATE_SLOTS) {
+        const entry = form.customRates[slot.type];
+        const raw = entry.value.trim();
+        if (!raw) continue;
+        const parsed = parseFloat(raw);
+        if (!Number.isFinite(parsed) || parsed <= 0) {
+          onNotify(
+            `Enter a valid positive rate for ${slot.label}, or leave it blank for Common Rate.`,
+            'error'
+          );
+          return;
+        }
+        nextCustomRates[slot.type] = {
+          rateType: entry.rateType,
+          value: Number(parsed.toFixed(2)),
+        };
+      }
+
+      if (Object.keys(nextCustomRates).length === 0) {
+        onNotify(
+          'Enter at least one Custom Rate (B, C, or SP), or switch Rate Mode to Common Rate.',
+          'error'
+        );
+        return;
+      }
     }
 
     const target = existingById ?? existingByCode;
+    const primaryCustom = isCustom
+      ? (nextCustomRates[form.defaultMilkType] ??
+        nextCustomRates.B ??
+        nextCustomRates.C ??
+        nextCustomRates.SP)
+      : undefined;
+
     const syncedFixedRate =
-      isCustom && form.customRateType === 'fixed'
-        ? Number(parsedCustomVal.toFixed(2))
+      isCustom && nextCustomRates[form.defaultMilkType]?.rateType === 'fixed'
+        ? nextCustomRates[form.defaultMilkType]!.value
         : parseFloat(form.fixedRate) || target?.fixedRate || 0;
 
     const party: Party = {
@@ -186,8 +303,9 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
       commission: parseFloat(form.commission) || 0,
       openingBalance: parseFloat(form.openingBalance) || 0,
       rateMode: isCustom ? 'custom' : 'common',
-      customRateType: isCustom ? form.customRateType : undefined,
-      customRateValue: isCustom ? Number(parsedCustomVal.toFixed(2)) : undefined,
+      customRates: isCustom ? nextCustomRates : undefined,
+      customRateType: primaryCustom?.rateType,
+      customRateValue: primaryCustom?.value,
       createdAt: target ? target.createdAt : new Date().toISOString(),
     };
 
@@ -203,7 +321,6 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
     onDeleteParty(selectedId);
     handleReset();
   };
-
   return (
     <div className="flex-1 min-h-0 flex flex-col bg-white border border-[#a8cfc4] rounded-[8px] shadow-xs overflow-hidden">
       {/* Header */}
@@ -244,7 +361,7 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
 
       {/* Body */}
       <div className="flex-1 min-h-0 p-3 sm:p-3.5 bg-[#f4faf8] flex flex-col gap-3 overflow-y-auto lg:overflow-hidden">
-        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[43%_1fr] gap-3.5 lg:overflow-hidden">
+        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[44%_1fr] gap-3.5 lg:overflow-hidden">
           {/* Left Form */}
           <div
             ref={formRef}
@@ -341,10 +458,7 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
               <select
                 value={form.role}
                 onChange={(e) =>
-                  setForm({
-                    ...form,
-                    role: e.target.value as Party['role'],
-                  })
+                  setForm({ ...form, role: e.target.value as Party['role'] })
                 }
                 className="erp-input h-[34px] px-2.5 text-[13.5px]"
               >
@@ -361,20 +475,16 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
               <select
                 value={form.defaultMilkType}
                 onChange={(e) =>
-                  setForm({
-                    ...form,
-                    defaultMilkType: e.target.value as MilkType,
-                  })
+                  setForm({ ...form, defaultMilkType: e.target.value as MilkType })
                 }
                 className="erp-input h-[34px] px-2.5 text-[13.5px] font-medium"
               >
-                <option value="B">B — Buffalow</option>
+                <option value="B">B — Buffalo</option>
                 <option value="C">C — Cow</option>
                 <option value="SP">SP — Special</option>
               </select>
             </div>
 
-            {/* Individual vs Common Rate Setup */}
             <div className="grid grid-cols-1 sm:grid-cols-[124px_1fr] items-center gap-1 sm:gap-2.5">
               <label className="text-[13.5px] font-semibold text-[#0b3d33]">
                 Rate Mode :
@@ -382,10 +492,7 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
               <select
                 value={form.rateMode}
                 onChange={(e) =>
-                  setForm({
-                    ...form,
-                    rateMode: e.target.value as PartyRateMode,
-                  })
+                  setForm({ ...form, rateMode: e.target.value as PartyRateMode })
                 }
                 className="erp-input h-[34px] px-2.5 text-[13.5px] font-semibold"
               >
@@ -395,38 +502,54 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
             </div>
 
             {form.rateMode === 'custom' ? (
-              <div className="grid grid-cols-1 sm:grid-cols-[124px_1fr] items-center gap-1 sm:gap-2.5">
-                <label className="text-[13.5px] font-semibold text-[#6b21a8]">
-                  Custom Rate :
-                </label>
-                <div className="grid grid-cols-[1.15fr_1fr] gap-2">
-                  <select
-                    value={form.customRateType}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        customRateType: e.target.value as RateCalculationType,
-                      })
-                    }
-                    className="erp-input h-[34px] px-2 text-[13px] font-medium"
-                  >
-                    <option value="fixed">Fixed ₹ / Litre</option>
-                    <option value="fat">Fat Rate (₹/Fat)</option>
-                  </select>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    value={form.customRateValue}
-                    onChange={(e) =>
-                      setForm({ ...form, customRateValue: e.target.value })
-                    }
-                    placeholder={
-                      form.customRateType === 'fixed' ? 'e.g. 58.00' : 'e.g. 9.50'
-                    }
-                    className="erp-input h-[34px] px-2.5 text-[13.5px] text-right font-semibold tabular-num"
-                  />
+              <div className="bg-[#faf5ff] border border-[#d8b4fe] rounded-[6px] p-2.5 flex flex-col gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[12.5px] font-bold text-[#6b21a8]">
+                    Custom Rates (B / C / SP)
+                  </span>
+                  <span className="text-[11px] text-[#7e22ce]">
+                    Khali = Common Rate
+                  </span>
                 </div>
+                {MILK_RATE_SLOTS.map((slot) => {
+                  const slotState = form.customRates[slot.type];
+                  return (
+                    <div
+                      key={slot.type}
+                      className="grid grid-cols-[88px_1fr_92px] items-center gap-1.5"
+                    >
+                      <span className="text-[12.5px] font-semibold text-[#0b3d33]">
+                        {slot.label}
+                      </span>
+                      <select
+                        value={slotState.rateType}
+                        onChange={(e) =>
+                          updateCustomSlot(slot.type, {
+                            rateType: e.target.value as RateCalculationType,
+                          })
+                        }
+                        className="erp-input h-[32px] px-1.5 text-[12px] font-medium"
+                      >
+                        {slot.options.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={slotState.value}
+                        onChange={(e) =>
+                          updateCustomSlot(slot.type, { value: e.target.value })
+                        }
+                        placeholder={slot.placeholders[slotState.rateType] ?? '0.00'}
+                        className="erp-input h-[32px] px-2 text-[13px] text-right font-semibold tabular-num"
+                      />
+                    </div>
+                  );
+                })}
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-[124px_1fr] items-center gap-1 sm:gap-2.5">
@@ -489,7 +612,7 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
             </div>
 
             <div className="dairy-scroll flex-1 overflow-auto">
-              <table className="w-full border-collapse text-[13.5px] min-w-[520px]">
+              <table className="w-full border-collapse text-[13.5px] min-w-[560px]">
                 <thead className="sticky top-0 z-10 bg-[#e2f3ee] text-[#093d32] border-b border-[#b4d4ca]">
                   <tr>
                     <th className="py-2 px-2.5 text-center font-bold border-r border-[#c8e0d8]">
@@ -513,53 +636,61 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredParties.map((p, idx) => (
-                    <tr
-                      key={p.id}
-                      onClick={() => handleSelectRow(p)}
-                      className={`h-[33px] border-b border-[#e4f0ec] cursor-pointer transition-colors ${
-                        p.id === selectedId
-                          ? 'bg-[#fef3c7] font-semibold'
-                          : idx % 2 === 0
-                            ? 'bg-white hover:bg-[#edf8f5]'
-                            : 'bg-[#f7fcfb] hover:bg-[#e5f5f0]'
-                      }`}
-                    >
-                      <td className="px-2.5 text-center font-bold text-[#0f5c4c] tabular-num border-r border-[#ebf4f1]">
-                        {p.code}
-                      </td>
-                      <td className="px-3 text-left font-medium text-slate-900 border-r border-[#ebf4f1]">
-                        {p.name}
-                      </td>
-                      <td className="px-2.5 text-right tabular-num text-slate-700 border-r border-[#ebf4f1]">
-                        {p.phone || '-'}
-                      </td>
-                      <td className="px-2.5 text-left text-slate-700 border-r border-[#ebf4f1]">
-                        {p.city || '-'}
-                      </td>
-                      <td className="px-2 text-center font-bold text-slate-800 border-r border-[#ebf4f1]">
-                        {p.defaultMilkType}
-                      </td>
-                      <td className="px-2.5 text-right tabular-num font-medium whitespace-nowrap">
-                        {p.rateMode === 'custom' &&
-                        typeof p.customRateValue === 'number' &&
-                        p.customRateValue > 0 ? (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[4px] bg-[#f3e8ff] text-[#6b21a8] border border-[#d8b4fe] text-[11.5px] font-bold">
-                            <span>Custom</span>
-                            <span>
-                              {p.customRateType === 'fat'
-                                ? formatFatRateUnit(p.customRateValue)
-                                : `₹${p.customRateValue.toFixed(2)}/L`}
+                  {filteredParties.map((p, idx) => {
+                    const customMap =
+                      p.rateMode === 'custom' ? getEditableCustomRates(p) : {};
+                    const customBadges = (['B', 'C', 'SP'] as MilkType[])
+                      .filter((mt) => customMap[mt] && customMap[mt]!.value > 0)
+                      .map((mt) => formatCustomSlotBadge(mt, customMap[mt]!));
+
+                    return (
+                      <tr
+                        key={p.id}
+                        onClick={() => handleSelectRow(p)}
+                        className={`min-h-[33px] border-b border-[#e4f0ec] cursor-pointer transition-colors ${
+                          p.id === selectedId
+                            ? 'bg-[#fef3c7] font-semibold'
+                            : idx % 2 === 0
+                              ? 'bg-white hover:bg-[#edf8f5]'
+                              : 'bg-[#f7fcfb] hover:bg-[#e5f5f0]'
+                        }`}
+                      >
+                        <td className="py-1.5 px-2.5 text-center font-bold text-[#0f5c4c] tabular-num border-r border-[#ebf4f1]">
+                          {p.code}
+                        </td>
+                        <td className="py-1.5 px-3 text-left font-medium text-slate-900 border-r border-[#ebf4f1]">
+                          {p.name}
+                        </td>
+                        <td className="py-1.5 px-2.5 text-right tabular-num text-slate-700 border-r border-[#ebf4f1]">
+                          {p.phone || '-'}
+                        </td>
+                        <td className="py-1.5 px-2.5 text-left text-slate-700 border-r border-[#ebf4f1]">
+                          {p.city || '-'}
+                        </td>
+                        <td className="py-1.5 px-2 text-center font-bold text-slate-800 border-r border-[#ebf4f1]">
+                          {p.defaultMilkType}
+                        </td>
+                        <td className="py-1.5 px-2.5 text-right tabular-num font-medium">
+                          {customBadges.length > 0 ? (
+                            <div className="flex flex-wrap justify-end gap-1">
+                              {customBadges.map((badge) => (
+                                <span
+                                  key={badge}
+                                  className="inline-flex items-center px-1.5 py-0.5 rounded-[4px] bg-[#f3e8ff] text-[#6b21a8] border border-[#d8b4fe] text-[11px] font-bold whitespace-nowrap"
+                                >
+                                  {badge}
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-[4px] bg-[#ecfdf5] text-[#0f5c4c] border border-[#a7f3d0] text-[11.5px] font-semibold">
+                              Common
                             </span>
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center px-1.5 py-0.5 rounded-[4px] bg-[#ecfdf5] text-[#0f5c4c] border border-[#a7f3d0] text-[11.5px] font-semibold">
-                            Common
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
