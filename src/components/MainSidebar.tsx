@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   BarChart3,
+  Droplets,
   FileSpreadsheet,
   FileText,
   Handshake,
@@ -38,6 +39,7 @@ const SIDEBAR_ITEMS: {
   { id: 'customer-bill', label: 'Customer Bill', Icon: FileText },
   { id: 'payment-slip', label: 'Payment Slip', Icon: FileSpreadsheet },
   { id: 'report', label: 'Report', Icon: BarChart3 },
+  { id: 'kilofat-ledger', label: 'Kilofat Ledger', Icon: Droplets },
   { id: 'settings', label: 'Settings / SMS', Icon: Smartphone },
   { id: 'exit', label: 'Exit', Icon: LogOut },
 ];
