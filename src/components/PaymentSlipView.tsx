@@ -62,10 +62,10 @@ interface CustomerSlipSummary {
 }
 
 const MONTH_PRESETS = [
+  { label: 'December 2026 (01–10)', from: '2026-12-01', to: '2026-12-10' },
   { label: 'November 2026', from: '2026-11-01', to: '2026-11-30' },
   { label: 'December 2026', from: '2026-12-01', to: '2026-12-31' },
   { label: 'Nov 21–30, 2026', from: '2026-11-21', to: '2026-11-30' },
-  { label: 'Dec 01–10, 2026', from: '2026-12-01', to: '2026-12-10' },
   { label: 'Custom Range', from: '', to: '' },
 ];
 
@@ -81,11 +81,13 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
   onNotify,
 }) => {
   const [viewMode, setViewMode] = useState<'bulk-slips' | 'summary-sheet'>(
-    'bulk-slips'
+    'summary-sheet'
   );
-  const [selectedPreset, setSelectedPreset] = useState('November 2026');
-  const [fromDate, setFromDate] = useState('2026-11-01');
-  const [toDate, setToDate] = useState('2026-11-30');
+  const [selectedPreset, setSelectedPreset] = useState(
+    'December 2026 (01–10)'
+  );
+  const [fromDate, setFromDate] = useState('2026-12-01');
+  const [toDate, setToDate] = useState('2026-12-10');
   const [billType, setBillType] = useState<TransactionKind>('purchase');
   const [paymentScope, setPaymentScope] = useState<'all' | 'period'>('all');
   const [areaFilter, setAreaFilter] = useState('All');
@@ -147,7 +149,6 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
       const totalLitre = buffLitre + cowLitre + spLitre;
       const totalKFat = buffKFat + cowKFat;
 
-      // Dynamic balance deduction across all recorded payments & advances
       const balance = computePartyDynamicBalance({
         partyCode: code,
         parties,
@@ -295,7 +296,6 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
     }
   };
 
-  // F12 Print All Slips & Esc Exit shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'F12') {
@@ -320,17 +320,29 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
           </div>
           <div className="min-w-0">
             <h2 className="font-bold text-[15.5px] leading-tight tracking-tight">
-              Monthly Bulk Payment Slips
+              Customer Payment Slip
             </h2>
             <p className="text-[11.5px] text-[#c7ece2] leading-tight">
-              Auto-deducts all recorded Payments &amp; Cash Advances from every
-              party&apos;s bill
+              Date-wise customer slip register &amp; bulk A4 slips with auto
+              payment / advance deduction
             </p>
           </div>
         </div>
 
         {/* View Mode Switcher */}
         <div className="flex items-center gap-1 bg-white/10 border border-white/20 rounded-[6px] p-0.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setViewMode('summary-sheet')}
+            className={`px-3 py-1 rounded-[4px] text-[12.5px] font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
+              viewMode === 'summary-sheet'
+                ? 'bg-white text-[#0033cc]'
+                : 'text-white/90 hover:bg-white/15'
+            }`}
+          >
+            <TableProperties className="w-3.5 h-3.5" />
+            <span>Date-Wise Slip Table ({slips.length})</span>
+          </button>
           <button
             type="button"
             onClick={() => setViewMode('bulk-slips')}
@@ -343,18 +355,6 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
             <Layers className="w-3.5 h-3.5" />
             <span>Bulk A4 Slips ({slips.length})</span>
           </button>
-          <button
-            type="button"
-            onClick={() => setViewMode('summary-sheet')}
-            className={`px-3 py-1 rounded-[4px] text-[12.5px] font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
-              viewMode === 'summary-sheet'
-                ? 'bg-white text-[#0033cc]'
-                : 'text-white/90 hover:bg-white/15'
-            }`}
-          >
-            <TableProperties className="w-3.5 h-3.5" />
-            <span>Payment Summary Register</span>
-          </button>
         </div>
       </div>
 
@@ -362,7 +362,7 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
       <div className="no-print bg-[#f4fbf8] border-b border-[#cde3dc] px-3.5 py-2.5 flex flex-wrap items-end gap-2.5 shrink-0">
         <div>
           <label className="block text-[11.5px] font-bold text-[#17365f] mb-0.5">
-            Month &amp; Year
+            Period Preset
           </label>
           <select
             value={selectedPreset}
@@ -480,7 +480,7 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
             className="erp-btn-primary h-[34px] px-3.5 rounded-[5px] text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
             <RefreshCw className="w-3.5 h-3.5" />
-            <span>Generate Slips</span>
+            <span>Report</span>
           </button>
           {onSendBillSms && (
             <button
@@ -501,7 +501,7 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
             className="erp-btn-primary h-[34px] px-3.5 rounded-[5px] text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
             <Printer className="w-3.5 h-3.5" />
-            <span>Print All (F12)</span>
+            <span>Print (F12)</span>
           </button>
           <button
             type="button"
@@ -513,7 +513,6 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
           </button>
         </div>
       </div>
-
       {/* PRINTABLE OUTPUT WORKSPACE */}
       <div className="print-area flex-1 min-h-0 overflow-y-auto dairy-scroll p-3 bg-[#f8fbfa]">
         {slips.length === 0 ? (
@@ -532,7 +531,145 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
             </strong>
             {areaFilter !== 'All' ? ` in ${areaFilter}` : ''}.
           </div>
-        ) : viewMode === 'bulk-slips' ? (
+        ) : viewMode === 'summary-sheet' ? (
+          /* DATE-WISE MULTI-CUSTOMER PAYMENT SLIP TABLE */
+          <div className="bg-white border border-[#94a3b8] rounded-[6px] overflow-hidden flex flex-col shadow-xs">
+            <div className="bg-gradient-to-r from-[#002ca8] via-[#0033cc] to-[#002ca8] text-white text-center font-bold text-[16px] sm:text-[18px] py-2 px-3">
+              Customer Payment Slip ({formatDisplayDate(fromDate)} to{' '}
+              {formatDisplayDate(toDate)})
+            </div>
+
+            <div className="overflow-x-auto dairy-scroll">
+              <table className="w-full border-collapse font-mono text-[13px] min-w-[840px]">
+                <thead>
+                  <tr className="bg-[#e2e8f0] border-b border-[#94a3b8] text-slate-900">
+                    <th className="py-2 px-2 text-left border-r border-[#cbd5e1] w-[5%] font-bold">
+                      Sr
+                    </th>
+                    <th className="py-2 px-2 text-left border-r border-[#cbd5e1] w-[7%] font-bold">
+                      Code
+                    </th>
+                    <th className="py-2 px-2.5 text-left border-r border-[#cbd5e1] w-[25%] font-bold">
+                      Name
+                    </th>
+                    <th className="py-2 px-2 text-right border-r border-[#cbd5e1] w-[10%] font-bold">
+                      Litre
+                    </th>
+                    <th className="py-2 px-2 text-right border-r border-[#cbd5e1] w-[9%] font-bold">
+                      K.Fat
+                    </th>
+                    <th className="py-2 px-2 text-right border-r border-[#cbd5e1] w-[14%] font-bold">
+                      Amount
+                    </th>
+                    <th className="py-2 px-2 text-right border-r border-[#cbd5e1] w-[13%] font-bold">
+                      Debit
+                    </th>
+                    <th className="py-2 px-2 text-right w-[19%] font-bold">
+                      Net Pay
+                    </th>
+                    {onSendBillSms && (
+                      <th className="no-print py-2 px-2 text-center border-l border-[#cbd5e1] w-[8%] font-bold font-sans">
+                        SMS
+                      </th>
+                    )}
+                  </tr>
+                </thead>
+                <tbody>
+                  {slips.map((slip, idx) => (
+                    <tr
+                      key={slip.partyCode}
+                      className={`h-[29px] border-b border-[#e2e8f0] tabular-num ${
+                        idx % 2 === 0
+                          ? 'bg-white hover:bg-[#edf5ff]'
+                          : 'bg-[#f8fafc] hover:bg-[#edf5ff]'
+                      }`}
+                    >
+                      <td className="px-2 border-r border-[#e2e8f0]">
+                        {idx + 1}
+                      </td>
+                      <td className="px-2 border-r border-[#e2e8f0] font-semibold text-[#0033cc]">
+                        {slip.partyCode}
+                      </td>
+                      <td className="px-2.5 border-r border-[#e2e8f0] font-sans font-medium text-slate-900">
+                        {slip.partyName}
+                      </td>
+                      <td className="px-2 text-right border-r border-[#e2e8f0]">
+                        {slip.totalLitre.toFixed(1)}
+                      </td>
+                      <td className="px-2 text-right border-r border-[#e2e8f0]">
+                        {slip.totalKFat.toFixed(2)}
+                      </td>
+                      <td className="px-2 text-right border-r border-[#e2e8f0]">
+                        {slip.totalMilkAmount.toFixed(2)}
+                      </td>
+                      <td className="px-2 text-right border-r border-[#e2e8f0] text-[#b91c1c]">
+                        {slip.totalPaidAmount.toFixed(2)}
+                      </td>
+                      <td className="px-2 text-right font-bold text-slate-950">
+                        {slip.netPayable.toFixed(2)}
+                      </td>
+                      {onSendBillSms && (
+                        <td className="no-print px-2 text-center border-l border-[#e2e8f0] font-sans">
+                          <button
+                            type="button"
+                            disabled={sendingCode === slip.partyCode}
+                            onClick={() => handleSendSingleSlipSms(slip)}
+                            className="px-2 h-[22px] rounded-[3px] bg-[#edf7f4] hover:bg-[#dbeafe] text-[#0b3a78] border border-[#bfdbfe] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap disabled:opacity-50"
+                          >
+                            <MessageSquare className="w-3 h-3" />
+                            <span>
+                              {sendingCode === slip.partyCode ? '...' : 'SMS'}
+                            </span>
+                          </button>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr className="bg-[#eef4ff] border-t-2 border-[#64748b] font-bold text-slate-950 h-[32px] tabular-num">
+                    <td colSpan={3} className="px-3 text-right">
+                      Total:-
+                    </td>
+                    <td className="px-2 text-right">
+                      {grandTotals.litre.toFixed(1)}
+                    </td>
+                    <td className="px-2 text-right">
+                      {grandTotals.kFat.toFixed(2)}
+                    </td>
+                    <td className="px-2 text-right">
+                      {grandTotals.totalMilk.toFixed(2)}
+                    </td>
+                    <td className="px-2 text-right text-[#b91c1c]">
+                      {grandTotals.totalPaid.toFixed(2)}
+                    </td>
+                    <td className="px-2 text-right text-[#0026b8]">
+                      {grandTotals.net.toFixed(2)}
+                    </td>
+                    {onSendBillSms && <td className="no-print" />}
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <div className="no-print h-[32px] bg-[#c91414] text-white font-mono font-bold text-[13.5px] flex items-center justify-center gap-6 sm:gap-14 px-4">
+              <button
+                type="button"
+                onClick={handlePrintAll}
+                className="hover:underline cursor-pointer whitespace-nowrap"
+              >
+                Report Print--- F12
+              </button>
+              <button
+                type="button"
+                onClick={onExit}
+                className="hover:underline cursor-pointer whitespace-nowrap"
+              >
+                Exit ---Esc
+              </button>
+            </div>
+          </div>
+        ) : (
           /* BULK A4 PAYMENT SLIPS (2 or 3 slips per A4 page with print page breaks) */
           <div className="space-y-3 pb-2">
             {slips.map((slip, idx) => {
@@ -750,153 +887,6 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
                 </article>
               );
             })}
-          </div>
-        ) : (
-          /* A4-READY CONSOLIDATED PAYMENT SUMMARY REGISTER */
-          <div className="bg-white border border-[#94a3b8] rounded-[6px] overflow-hidden flex flex-col shadow-xs">
-            <div className="bg-gradient-to-r from-[#002ca8] via-[#0033cc] to-[#002ca8] text-white text-center font-bold text-[16px] sm:text-[18px] py-2 px-3">
-              Customer Payment Slip ({formatDisplayDate(fromDate)} to{' '}
-              {formatDisplayDate(toDate)})
-            </div>
-
-            <div className="overflow-x-auto dairy-scroll">
-              <table className="w-full border-collapse font-mono text-[13px] min-w-[840px]">
-                <thead>
-                  <tr className="bg-[#e2e8f0] border-b border-[#94a3b8] text-slate-900">
-                    <th className="py-2 px-2 text-left border-r border-[#cbd5e1] w-[5%] font-bold">
-                      Sr
-                    </th>
-                    <th className="py-2 px-2 text-left border-r border-[#cbd5e1] w-[7%] font-bold">
-                      Code
-                    </th>
-                    <th className="py-2 px-2.5 text-left border-r border-[#cbd5e1] w-[24%] font-bold">
-                      Name
-                    </th>
-                    <th className="py-2 px-2 text-right border-r border-[#cbd5e1] w-[9%] font-bold">
-                      Litre
-                    </th>
-                    <th className="py-2 px-2 text-right border-r border-[#cbd5e1] w-[8%] font-bold">
-                      K.Fat
-                    </th>
-                    <th className="py-2 px-2 text-right border-r border-[#cbd5e1] w-[10%] font-bold">
-                      Prev Bal
-                    </th>
-                    <th className="py-2 px-2 text-right border-r border-[#cbd5e1] w-[12%] font-bold">
-                      Total Milk
-                    </th>
-                    <th className="py-2 px-2 text-right border-r border-[#cbd5e1] w-[12%] font-bold">
-                      Paid / Adv
-                    </th>
-                    <th className="py-2 px-2 text-right w-[13%] font-bold">
-                      Net Payable
-                    </th>
-                    {onSendBillSms && (
-                      <th className="no-print py-2 px-2 text-center border-l border-[#cbd5e1] w-[8%] font-bold font-sans">
-                        SMS
-                      </th>
-                    )}
-                  </tr>
-                </thead>
-                <tbody>
-                  {slips.map((slip, idx) => (
-                    <tr
-                      key={slip.partyCode}
-                      className={`h-[29px] border-b border-[#e2e8f0] tabular-num ${
-                        idx % 2 === 0
-                          ? 'bg-white hover:bg-[#edf5ff]'
-                          : 'bg-[#f8fafc] hover:bg-[#edf5ff]'
-                      }`}
-                    >
-                      <td className="px-2 border-r border-[#e2e8f0]">
-                        {idx + 1}
-                      </td>
-                      <td className="px-2 border-r border-[#e2e8f0] font-semibold text-[#0033cc]">
-                        {slip.partyCode}
-                      </td>
-                      <td className="px-2.5 border-r border-[#e2e8f0] font-sans font-medium text-slate-900">
-                        {slip.partyName}
-                      </td>
-                      <td className="px-2 text-right border-r border-[#e2e8f0]">
-                        {slip.totalLitre.toFixed(1)}
-                      </td>
-                      <td className="px-2 text-right border-r border-[#e2e8f0]">
-                        {slip.totalKFat.toFixed(2)}
-                      </td>
-                      <td className="px-2 text-right border-r border-[#e2e8f0] text-slate-600">
-                        {slip.previousBalance.toFixed(2)}
-                      </td>
-                      <td className="px-2 text-right border-r border-[#e2e8f0]">
-                        {slip.totalMilkAmount.toFixed(2)}
-                      </td>
-                      <td className="px-2 text-right border-r border-[#e2e8f0] text-[#b91c1c]">
-                        {slip.totalPaidAmount.toFixed(2)}
-                      </td>
-                      <td className="px-2 text-right font-bold text-slate-950">
-                        {slip.netPayable.toFixed(2)}
-                      </td>
-                      {onSendBillSms && (
-                        <td className="no-print px-2 text-center border-l border-[#e2e8f0] font-sans">
-                          <button
-                            type="button"
-                            disabled={sendingCode === slip.partyCode}
-                            onClick={() => handleSendSingleSlipSms(slip)}
-                            className="px-2 h-[22px] rounded-[3px] bg-[#edf7f4] hover:bg-[#dbeafe] text-[#0b3a78] border border-[#bfdbfe] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap disabled:opacity-50"
-                          >
-                            <MessageSquare className="w-3 h-3" />
-                            <span>
-                              {sendingCode === slip.partyCode ? '...' : 'SMS'}
-                            </span>
-                          </button>
-                        </td>
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-                <tfoot>
-                  <tr className="bg-[#eef4ff] border-t-2 border-[#64748b] font-bold text-slate-950 h-[32px] tabular-num">
-                    <td colSpan={3} className="px-3 text-right">
-                      Total:-
-                    </td>
-                    <td className="px-2 text-right">
-                      {grandTotals.litre.toFixed(1)}
-                    </td>
-                    <td className="px-2 text-right">
-                      {grandTotals.kFat.toFixed(2)}
-                    </td>
-                    <td className="px-2 text-right">
-                      {grandTotals.prevBal.toFixed(2)}
-                    </td>
-                    <td className="px-2 text-right">
-                      {grandTotals.totalMilk.toFixed(2)}
-                    </td>
-                    <td className="px-2 text-right text-[#b91c1c]">
-                      {grandTotals.totalPaid.toFixed(2)}
-                    </td>
-                    <td className="px-2 text-right text-[#0026b8]">
-                      {grandTotals.net.toFixed(2)}
-                    </td>
-                    {onSendBillSms && <td className="no-print" />}
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-
-            <div className="no-print h-[32px] bg-[#c91414] text-white font-mono font-bold text-[13.5px] flex items-center justify-center gap-6 sm:gap-14 px-4">
-              <button
-                type="button"
-                onClick={handlePrintAll}
-                className="hover:underline cursor-pointer whitespace-nowrap"
-              >
-                Report Print--- F12
-              </button>
-              <button
-                type="button"
-                onClick={onExit}
-                className="hover:underline cursor-pointer whitespace-nowrap"
-              >
-                Exit ---Esc
-              </button>
-            </div>
           </div>
         )}
       </div>
