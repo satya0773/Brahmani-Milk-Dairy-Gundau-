@@ -6,9 +6,6 @@ const FOCUSABLE_FIELD_SELECTOR = [
   'textarea:not([disabled]):not([readonly]):not([data-enter-skip="true"])',
 ].join(', ');
 
-const ROW_DELETE_SELECTOR =
-  'button[data-kb-delete="true"], button[aria-label*="delete" i], button[title*="delete" i]';
-
 const SAVE_BUTTON_SELECTOR =
   'button[data-kb-save="true"]:not([disabled]), button[type="submit"]:not([disabled])';
 
@@ -28,6 +25,25 @@ function isEditableElement(el: HTMLElement | null): boolean {
     tag === 'TEXTAREA' ||
     el.isContentEditable
   );
+}
+
+function isArrowNavInput(el: HTMLElement): boolean {
+  if (!(el instanceof HTMLInputElement)) return false;
+  if (el.dataset.enterCustom === 'true') return false;
+  if (el.hasAttribute('list')) return false;
+  if (el.getAttribute('role') === 'combobox') return false;
+  if (el.getAttribute('aria-expanded') === 'true') return false;
+  const blockedTypes = new Set([
+    'date',
+    'time',
+    'datetime-local',
+    'month',
+    'week',
+    'range',
+    'checkbox',
+    'radio',
+  ]);
+  return !blockedTypes.has(el.type);
 }
 
 function safeFocusAndSelect(el: HTMLElement): void {
@@ -53,10 +69,8 @@ function ensureKbFocusStyles(): void {
   if (typeof document === 'undefined' || document.getElementById(STYLE_ID)) return;
   const style = document.createElement('style');
   style.id = STYLE_ID;
-  style.textContent = [
-    'tbody tr:focus { outline: 2px solid #0f5c4c; outline-offset: -2px; background-color: #e6f5f0 !important; }',
-    '[data-kb-focus-ring="true"]:focus-visible { outline: 2px solid #0f5c4c; outline-offset: 2px; }',
-  ].join('\n');
+  style.textContent =
+    'tbody tr:focus { outline: 2px solid #0f5c4c; outline-offset: -2px; background-color: #e6f5f0 !important; }';
   document.head.appendChild(style);
 }
 
@@ -74,12 +88,19 @@ function getOpenModalRoot(): HTMLElement | null {
 }
 
 function getPrimaryScrollArea(): HTMLElement | null {
-  const root = getOpenModalRoot() ?? document.querySelector<HTMLElement>('main') ?? document.body;
+  const root =
+    getOpenModalRoot() ??
+    document.querySelector<HTMLElement>('main') ??
+    document.body;
   const candidates = Array.from(
-    root.querySelectorAll<HTMLElement>('.dairy-scroll, .overflow-auto, .overflow-y-auto')
+    root.querySelectorAll<HTMLElement>(
+      '.dairy-scroll, .overflow-auto, .overflow-y-auto'
+    )
   ).filter((el) => isVisibleElement(el) && el.scrollHeight > el.clientHeight + 4);
   if (candidates.length === 0) return null;
-  candidates.sort((a, b) => b.clientHeight * b.clientWidth - a.clientHeight * a.clientWidth);
+  candidates.sort(
+    (a, b) => b.clientHeight * b.clientWidth - a.clientHeight * a.clientWidth
+  );
   return candidates[0];
 }
 
@@ -87,6 +108,7 @@ function moveFieldFocus(
   target: HTMLElement,
   containerEl: HTMLElement,
   direction: 1 | -1,
+  focusSaveAtEnd: boolean,
   finalTargetEl?: HTMLElement | null
 ): boolean {
   const fields = getVisibleFields(containerEl);
@@ -99,13 +121,13 @@ function moveFieldFocus(
     return true;
   }
 
-  if (direction === 1) {
+  if (direction === 1 && focusSaveAtEnd) {
     const fallbackBtn =
       finalTargetEl && isVisibleElement(finalTargetEl)
         ? finalTargetEl
-        : Array.from(containerEl.querySelectorAll<HTMLButtonElement>(SAVE_BUTTON_SELECTOR)).find(
-            isVisibleElement
-          ) ?? null;
+        : Array.from(
+            containerEl.querySelectorAll<HTMLButtonElement>(SAVE_BUTTON_SELECTOR)
+          ).find(isVisibleElement) ?? null;
     if (fallbackBtn) {
       fallbackBtn.scrollIntoView({ block: 'nearest' });
       fallbackBtn.focus({ preventScroll: true });
@@ -116,8 +138,7 @@ function moveFieldFocus(
 }
 
 /**
- * Moves keyboard focus to the next (Enter) or previous (Shift+Enter) visible form field.
- * Backward-compatible with existing screen handlers.
+ * Moves focus to the next (Enter) or previous (Shift+Enter) visible form field.
  */
 export function handleFormEnterNavigation(
   e: React.KeyboardEvent<HTMLElement>,
@@ -149,6 +170,7 @@ export function handleFormEnterNavigation(
     target,
     containerEl,
     e.shiftKey ? -1 : 1,
+    !e.shiftKey,
     finalTargetEl
   );
   if (moved) {
@@ -158,7 +180,7 @@ export function handleFormEnterNavigation(
   return false;
 }
 
-/** Focuses the first visible enabled input/select/textarea inside a container (usually <main>). */
+/** Focuses the first visible enabled input/select/textarea inside a container. */
 export function focusFirstControl(containerEl?: HTMLElement | null): boolean {
   const root = containerEl ?? document.querySelector<HTMLElement>('main');
   if (!root) return false;
@@ -168,22 +190,32 @@ export function focusFirstControl(containerEl?: HTMLElement | null): boolean {
   return true;
 }
 
-function handleTableOrNavKeys(e: KeyboardEvent, target: HTMLElement | null): boolean {
+function handleTableOrNavOrScrollKeys(
+  e: KeyboardEvent,
+  target: HTMLElement | null
+): boolean {
   const key = e.key;
-  if (key !== 'ArrowDown' && key !== 'ArrowUp' && key !== 'Enter' && key !== 'Delete' && key !== 'PageDown' && key !== 'PageUp') {
+  if (
+    key !== 'ArrowDown' &&
+    key !== 'ArrowUp' &&
+    key !== 'PageDown' &&
+    key !== 'PageUp' &&
+    key !== 'Enter'
+  ) {
     return false;
   }
 
   if (target && isEditableElement(target)) return false;
 
-  // 1) Focused table row navigation / open / delete
   const row = target?.closest('tbody tr') as HTMLTableRowElement | null;
   const onRowCell = target?.tagName === 'TR' || target?.tagName === 'TD';
   if (row && onRowCell && !row.closest('table')?.hasAttribute('data-kb-ignore')) {
     if (key === 'ArrowDown' || key === 'ArrowUp') {
       const tbody = row.closest('tbody');
       if (!tbody) return false;
-      const rows = Array.from(tbody.querySelectorAll<HTMLTableRowElement>('tr')).filter(isVisibleElement);
+      const rows = Array.from(
+        tbody.querySelectorAll<HTMLTableRowElement>('tr')
+      ).filter(isVisibleElement);
       const idx = rows.indexOf(row);
       const next = rows[idx + (key === 'ArrowDown' ? 1 : -1)];
       if (next) {
@@ -200,27 +232,19 @@ function handleTableOrNavKeys(e: KeyboardEvent, target: HTMLElement | null): boo
       row.click();
       return true;
     }
-    if (key === 'Delete') {
-      const delBtn = Array.from(
-        row.querySelectorAll<HTMLButtonElement>(ROW_DELETE_SELECTOR)
-      ).find((b) => isVisibleElement(b) && !b.disabled);
-      if (delBtn) {
-        e.preventDefault();
-        if (window.confirm('Is row / entry ko delete karna chahte hain?')) {
-          delBtn.click();
-        }
-        return true;
-      }
-    }
   }
 
-  // 2) Sidebar / nav list arrow navigation
-  const nav = target?.closest('nav, [data-kb-nav-list="true"]') as HTMLElement | null;
+  const nav = target?.closest(
+    'nav, [data-kb-nav-list="true"]'
+  ) as HTMLElement | null;
   if (nav && (key === 'ArrowDown' || key === 'ArrowUp') && target) {
-    const items = Array.from(nav.querySelectorAll<HTMLElement>(NAV_ITEM_SELECTOR)).filter(isVisibleElement);
+    const items = Array.from(
+      nav.querySelectorAll<HTMLElement>(NAV_ITEM_SELECTOR)
+    ).filter(isVisibleElement);
     const idx = items.indexOf(target);
     if (idx !== -1) {
-      const next = items[(idx + (key === 'ArrowDown' ? 1 : -1) + items.length) % items.length];
+      const next =
+        items[(idx + (key === 'ArrowDown' ? 1 : -1) + items.length) % items.length];
       e.preventDefault();
       next.scrollIntoView({ block: 'nearest' });
       next.focus({ preventScroll: true });
@@ -228,14 +252,18 @@ function handleTableOrNavKeys(e: KeyboardEvent, target: HTMLElement | null): boo
     }
   }
 
-  // 3) Keyboard scrolling when focus is on body (no manual mouse scrolling needed)
-  const onBody = !target || target === document.body || target === document.documentElement;
-  if (onBody && (key === 'ArrowDown' || key === 'ArrowUp' || key === 'PageDown' || key === 'PageUp')) {
+  if (
+    key === 'ArrowDown' ||
+    key === 'ArrowUp' ||
+    key === 'PageDown' ||
+    key === 'PageUp'
+  ) {
     const scroller = getPrimaryScrollArea();
     if (scroller) {
-      const step = key === 'PageDown' || key === 'PageUp'
-        ? Math.max(180, scroller.clientHeight * 0.8)
-        : 72;
+      const step =
+        key === 'PageDown' || key === 'PageUp'
+          ? Math.max(180, scroller.clientHeight * 0.8)
+          : 80;
       scroller.scrollBy({
         top: key === 'ArrowDown' || key === 'PageDown' ? step : -step,
         behavior: 'auto',
@@ -250,17 +278,14 @@ function handleTableOrNavKeys(e: KeyboardEvent, target: HTMLElement | null): boo
 
 export interface GlobalKeyboardNavOptions {
   enabled?: boolean;
-  onFunctionKey?: (key: string) => boolean | void;
-  onAltKey?: (lowerKey: string) => boolean | void;
-  onEscape?: () => boolean | void;
-  onPrint?: () => void;
 }
 
 /**
- * Installs global ERP keyboard navigation (Enter/Shift+Enter, Arrow rows/nav,
- * PageUp/PageDown scroll, Delete confirm, Ctrl+S, Ctrl+P, F1-F10, Alt keys, Esc).
+ * Installs up/down movement, scrolling, and Ctrl+S Save only.
  */
-export function attachGlobalKeyboardNav(options: GlobalKeyboardNavOptions): () => void {
+export function attachGlobalKeyboardNav(
+  options: GlobalKeyboardNavOptions = {}
+): () => void {
   if (typeof window === 'undefined') return () => undefined;
   ensureKbFocusStyles();
 
@@ -270,22 +295,29 @@ export function attachGlobalKeyboardNav(options: GlobalKeyboardNavOptions): () =
     if (!(raw instanceof Element)) return;
     if (raw.closest('button, a, input, select, textarea, label')) return;
     const row = raw.closest('tbody tr');
-    if (row instanceof HTMLTableRowElement && !row.closest('table')?.hasAttribute('data-kb-ignore')) {
+    if (
+      row instanceof HTMLTableRowElement &&
+      !row.closest('table')?.hasAttribute('data-kb-ignore')
+    ) {
       if (!row.hasAttribute('tabindex')) row.tabIndex = -1;
       row.focus({ preventScroll: true });
     }
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (options.enabled === false || e.isComposing || e.defaultPrevented) return;
-    const target = e.target instanceof HTMLElement ? e.target : null;
+    if (options.enabled === false || e.isComposing || e.defaultPrevented) {
+      return;
+    }
 
-    // Ctrl+S / Cmd+S -> trigger active Save / Submit button
+    // Ctrl+S / Cmd+S -> click active Save / Submit button
     if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 's') {
-      const root = getOpenModalRoot() ?? document.querySelector<HTMLElement>('main') ?? document.body;
-      const saveBtn = Array.from(root.querySelectorAll<HTMLButtonElement>(SAVE_BUTTON_SELECTOR)).find(
-        isVisibleElement
-      );
+      const root =
+        getOpenModalRoot() ??
+        document.querySelector<HTMLElement>('main') ??
+        document.body;
+      const saveBtn = Array.from(
+        root.querySelectorAll<HTMLButtonElement>(SAVE_BUTTON_SELECTOR)
+      ).find(isVisibleElement);
       if (saveBtn) {
         e.preventDefault();
         saveBtn.click();
@@ -293,58 +325,59 @@ export function attachGlobalKeyboardNav(options: GlobalKeyboardNavOptions): () =
       return;
     }
 
-    // Ctrl+P / Cmd+P -> print active report / bill
-    if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'p') {
-      e.preventDefault();
-      if (options.onPrint) options.onPrint();
-      else window.print();
+    if (e.ctrlKey || e.altKey || e.metaKey) {
       return;
     }
 
-    // Escape -> close modal / go Home / safe Exit
-    if (e.key === 'Escape' && options.onEscape) {
-      if (options.onEscape()) e.preventDefault();
-      return;
-    }
+    const target = e.target instanceof HTMLElement ? e.target : null;
 
-    // F1-F10 quick screen navigation
-    if (!e.ctrlKey && !e.altKey && !e.metaKey && /^F([1-9]|10)$/.test(e.key) && options.onFunctionKey) {
-      const handled = options.onFunctionKey(e.key);
-      if (handled !== false) e.preventDefault();
-      return;
-    }
-
-    // Alt + letter shortcuts (leaves Alt+M/R/P/K free for TopHeader menus later)
-    if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && options.onAltKey && e.key.length === 1) {
-      if (options.onAltKey(e.key.toLowerCase())) e.preventDefault();
-      return;
-    }
-
-    // Global Enter / Shift+Enter inside forms / modals / main
     if (
       e.key === 'Enter' &&
-      !e.ctrlKey &&
-      !e.altKey &&
-      !e.metaKey &&
       target &&
       isEditableElement(target) &&
       target.dataset.enterCustom !== 'true'
     ) {
       const tag = target.tagName;
-      if (tag === 'TEXTAREA' && (e.shiftKey || target.dataset.allowNewline === 'true')) return;
-      if (target instanceof HTMLInputElement && target.type === 'password' && !e.shiftKey) return;
-
+      if (tag === 'TEXTAREA' && (e.shiftKey || target.dataset.allowNewline === 'true')) {
+        return;
+      }
+      if (target instanceof HTMLInputElement && target.type === 'password' && !e.shiftKey) {
+        return;
+      }
       const scope =
         target.closest('form') ??
         getOpenModalRoot() ??
         document.querySelector<HTMLElement>('main');
-      if (scope && moveFieldFocus(target, scope, e.shiftKey ? -1 : 1)) {
+      if (scope && moveFieldFocus(target, scope, e.shiftKey ? -1 : 1, !e.shiftKey)) {
         e.preventDefault();
       }
       return;
     }
 
-    handleTableOrNavKeys(e, target);
+    if (
+      (e.key === 'ArrowDown' || e.key === 'ArrowUp') &&
+      target &&
+      isArrowNavInput(target)
+    ) {
+      const scope =
+        target.closest('form') ??
+        getOpenModalRoot() ??
+        document.querySelector<HTMLElement>('main');
+      if (scope) {
+        const moved = moveFieldFocus(
+          target,
+          scope,
+          e.key === 'ArrowDown' ? 1 : -1,
+          false
+        );
+        if (moved || target.type === 'number') {
+          e.preventDefault();
+          return;
+        }
+      }
+    }
+
+    handleTableOrNavOrScrollKeys(e, target);
   };
 
   window.addEventListener('click', onClickRow);
