@@ -44,6 +44,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
     { screen: 'payment-entry', label: 'Payment Entry' },
     { screen: 'customer-bill', label: 'Customer Bill (Codewise)' },
     { screen: 'payment-slip', label: 'Monthly Bulk Payment Slips' },
+    { screen: 'kilofat-ledger', label: 'Kilofat Ledger' },
     { screen: 'customer-entry', label: 'Customer Entry' },
     { screen: 'trader-entry', label: 'Trader Entry (Main Shell)' },
     { screen: 'home', label: 'Home Dashboard' },
