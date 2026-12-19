@@ -16,6 +16,7 @@ export type ShellScreen =
   | 'customer-bill'
   | 'payment-slip'
   | 'report'
+  | 'kilofat-ledger'
   | 'settings';
 
 export type PaymentMode =
@@ -188,6 +189,36 @@ export interface TunkCategorySummary {
   cust: number;
 }
 
+export interface KilofatRowItem {
+  id: string;
+  date: string; // YYYY-MM-DD
+  label: string; // e.g. "Tanker (18/12)", "Stock 1", "Pani Mix Can"
+  litre: number; // Actual napayi hui matra (L/Kg)
+  fat: number; // Actual Fat % (machine reading)
+  lr?: number; // Optional CLR reading (pani-mix check ke liye)
+  snf?: number; // Optional SNF %
+  remark?: string; // e.g. "pipeline wash pani"
+}
+
+export interface KilofatLedgerPeriod {
+  id: string;
+  fromDate: string; // YYYY-MM-DD
+  fromShift: Shift; // 'Morning' | 'Evening'
+  toDate: string; // YYYY-MM-DD
+  toShift: Shift; // 'Morning' | 'Evening'
+  openingStock: KilofatRowItem[];
+  tankers: KilofatRowItem[];
+  closingStock: KilofatRowItem[];
+  purchaseLitre: number; // MilkEntry purchase se auto snapshot
+  purchaseKFat: number;
+  saleLitre: number; // MilkEntry sale se auto snapshot
+  saleKFat: number;
+  nonFatSpLitre?: number; // SP / bina-fat doodh alag dikhane ke liye
+  note?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface DairyBackupPayload {
   version: number;
   exportedAt: string;
@@ -198,5 +229,6 @@ export interface DairyBackupPayload {
   cashAdvances: CashAdvance[];
   payments: PaymentRecord[];
   smsLogs?: SmsLogRecord[];
+  kilofatLedgers?: KilofatLedgerPeriod[];
   settings: DairySettings;
 }
