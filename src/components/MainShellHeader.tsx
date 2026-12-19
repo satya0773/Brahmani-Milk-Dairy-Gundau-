@@ -1,148 +1,291 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
-  BarChart3, ChevronDown, Database, Home, IndianRupee, LogOut,
-  Settings, ShoppingCart, Milk, FileText, Droplets,
+  Home,
+  Database,
+  ShoppingCart,
+  Store,
+  Wallet,
+  FileBarChart2,
+  LayoutGrid,
+  Settings,
+  LogOut,
+  ArrowLeft,
 } from 'lucide-react';
 import type { ShellScreen } from '../types/dairy';
-import { HEADER_MENU_GROUPS, type HeaderMenuGroup } from './TopHeader';
 
 interface MainShellHeaderProps {
   dairyName: string;
-  activeScreen?: ShellScreen;
-  onNavigate?: (screen: ShellScreen) => void;
+  activeScreen: ShellScreen;
+  onNavigate: (screen: ShellScreen) => void;
   onExit: () => void;
   onExitApp?: () => void;
-  onMinimize?: () => void;
-  onToggleFullscreen?: () => void;
 }
 
-const GROUP_ICON: Record<HeaderMenuGroup['id'], React.ComponentType<{className?: string}>> = {
-  master: Database,
-  purchase: Milk,
-  sell: ShoppingCart,
-  payment: IndianRupee,
-  report: BarChart3,
-  calculation: FileText,
-};
+interface SubMenuItem {
+  label: string;
+  screen: ShellScreen;
+}
+
+interface NavItemConfig {
+  id: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  screen?: ShellScreen;
+  isExit?: boolean;
+  matchScreens?: ShellScreen[];
+  dropdown?: SubMenuItem[];
+}
+
+const NAV_ITEMS: NavItemConfig[] = [
+  { id: 'home', label: 'Home', icon: Home, screen: 'home' },
+  {
+    id: 'master',
+    label: 'Master',
+    icon: Database,
+    matchScreens: [
+      'customer-entry',
+      'trader-entry',
+      'rate-setup',
+      'milk-purchase',
+      'milk-sale',
+      'cash-advance',
+    ],
+    dropdown: [
+      { label: 'Customer Entry', screen: 'customer-entry' },
+      { label: 'Trader Entry', screen: 'trader-entry' },
+      { label: 'Rate Setup', screen: 'rate-setup' },
+      { label: 'Milk Purchase', screen: 'milk-purchase' },
+      { label: 'Milk Sale', screen: 'milk-sale' },
+      { label: 'Cash Advance', screen: 'cash-advance' },
+    ],
+  },
+  {
+    id: 'purchase',
+    label: 'Purchase',
+    icon: ShoppingCart,
+    matchScreens: ['milk-purchase', 'purchase-summary'],
+    dropdown: [
+      { label: 'Milk Purchase', screen: 'milk-purchase' },
+      { label: 'Purchase Summary', screen: 'purchase-summary' },
+    ],
+  },
+  {
+    id: 'sell',
+    label: 'Sell',
+    icon: Store,
+    matchScreens: ['milk-sale', 'sale-report', 'milk-sale-bill', 'sale-summary'],
+    dropdown: [
+      { label: 'Milk Sale', screen: 'milk-sale' },
+      { label: 'Milk Sale Report', screen: 'sale-report' },
+      { label: 'Milk Sale Bill', screen: 'milk-sale-bill' },
+      { label: 'Sale Summary', screen: 'sale-summary' },
+    ],
+  },
+  {
+    id: 'payment',
+    label: 'Payment',
+    icon: Wallet,
+    matchScreens: [
+      'payment-entry',
+      'cash-advance',
+      'customer-bill',
+      'payment-slip',
+      'customer-payment-summary',
+    ],
+    dropdown: [
+      { label: 'Payment Entry', screen: 'payment-entry' },
+      { label: 'Cash Advance', screen: 'cash-advance' },
+      { label: 'Customer Bill', screen: 'customer-bill' },
+      { label: 'Payment Slip', screen: 'payment-slip' },
+      { label: 'Payment Summary', screen: 'customer-payment-summary' },
+    ],
+  },
+  {
+    id: 'reports',
+    label: 'Reports',
+    icon: FileBarChart2,
+    matchScreens: [
+      'report',
+      'customer-list',
+      'tunk-report',
+      'purchase-summary',
+      'sale-report',
+      'milk-sale-bill',
+      'sale-summary',
+      'customer-payment-summary',
+    ],
+    dropdown: [
+      { label: 'Reports & Billing', screen: 'report' },
+      { label: 'Customer List', screen: 'customer-list' },
+      { label: 'Tunk Report', screen: 'tunk-report' },
+      { label: 'Purchase Summary', screen: 'purchase-summary' },
+      { label: 'Sale Summary', screen: 'sale-summary' },
+    ],
+  },
+  {
+    id: 'more',
+    label: 'More',
+    icon: LayoutGrid,
+    matchScreens: ['kilofat-ledger', 'sp-ledger', 'sms-setting'],
+    dropdown: [
+      { label: 'Kilofat Ledger', screen: 'kilofat-ledger' },
+      { label: 'SP Ledger', screen: 'sp-ledger' },
+      { label: 'SMS Setting', screen: 'sms-setting' },
+    ],
+  },
+  {
+    id: 'settings',
+    label: 'Settings',
+    icon: Settings,
+    screen: 'settings',
+    matchScreens: ['settings'],
+  },
+  {
+    id: 'exit',
+    label: 'Exit',
+    icon: LogOut,
+    isExit: true,
+  },
+];
 
 export const MainShellHeader: React.FC<MainShellHeaderProps> = ({
-  dairyName, activeScreen, onNavigate, onExit, onExitApp,
+  dairyName,
+  activeScreen,
+  onNavigate,
+  onExit,
+  onExitApp,
 }) => {
-  const [openMenuId, setOpenMenuId] = useState<HeaderMenuGroup['id'] | null>(null);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const navRef = useRef<HTMLDivElement>(null);
 
+  const isOptionOpen = activeScreen !== 'home';
+
   useEffect(() => {
-    const outside = (event: MouseEvent) => {
-      if (navRef.current && !navRef.current.contains(event.target as Node)) setOpenMenuId(null);
+    const handleClickOutside = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenMenuId(null);
+      }
     };
-    const key = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpenMenuId(null);
-    };
-    document.addEventListener('mousedown', outside);
-    document.addEventListener('keydown', key);
-    return () => {
-      document.removeEventListener('mousedown', outside);
-      document.removeEventListener('keydown', key);
-    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const navigate = (screen: ShellScreen) => {
-    setOpenMenuId(null);
-    onNavigate?.(screen);
+  const isItemActive = (item: NavItemConfig): boolean => {
+    if (item.screen && activeScreen === item.screen) return true;
+    if (item.matchScreens && item.matchScreens.includes(activeScreen)) return true;
+    return false;
   };
-  const exit = () => {
-    setOpenMenuId(null);
-    (onExitApp ?? onExit)();
+
+  const handleTopClick = (item: NavItemConfig) => {
+    if (item.isExit) {
+      setOpenMenuId(null);
+      if (onExitApp) onExitApp();
+      else onExit();
+      return;
+    }
+    if (item.dropdown && item.dropdown.length > 0) {
+      setOpenMenuId((prev) => (prev === item.id ? null : item.id));
+      return;
+    }
+    if (item.screen) {
+      setOpenMenuId(null);
+      onNavigate(item.screen);
+    }
   };
-  const dateText = new Date().toLocaleDateString('en-IN', {
-    day: '2-digit', month: 'short', year: 'numeric',
-  });
 
   return (
-    <header className="ssr-main-header relative z-30 shrink-0 no-print">
-      <div className="ssr-brand-row flex items-center justify-between gap-3 px-4 py-2.5">
-        <button
-          type="button"
-          onClick={() => navigate('home')}
-          aria-label="Go to dashboard"
-          className="flex min-w-0 items-center gap-2.5 text-left"
-        >
-          <span className="ssr-brand-mark flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/25">
-            <Droplets className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <span className="min-w-0">
-            <span className="block truncate text-[16px] font-bold leading-tight tracking-tight sm:text-[18px]">
-              {dairyName || 'Brahmani Milk Dairy'}
-            </span>
-            <span className="mt-0.5 block text-[10px] font-medium tracking-[0.14em] text-blue-100/90">
-              DAIRY MANAGEMENT
-            </span>
-          </span>
-        </button>
-        <div className="hidden shrink-0 items-center gap-3 text-[12px] font-medium text-blue-100 sm:flex">
-          <span>{dateText}</span>
-          <span className="h-4 border-l border-white/25" />
-          <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1">Admin</span>
+    <header
+      ref={navRef}
+      className="no-print relative z-40 w-full bg-white border-b-2 border-[#0b3a78] shadow-sm shrink-0"
+    >
+      <div className="w-full px-4 py-1.5 bg-gradient-to-r from-[#0b2f63] via-[#0b3a78] to-[#1555a6] text-white flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          {isOptionOpen && (
+            <button
+              type="button"
+              onClick={() => {
+                setOpenMenuId(null);
+                onNavigate('home');
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-white/15 hover:bg-white/25 text-white text-[13px] font-bold whitespace-nowrap cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Menu</span>
+            </button>
+          )}
+          <div className="font-bold text-[15px] tracking-wide truncate">
+            {dairyName || 'Brahmani Milk Dairy, Gundau'}
+          </div>
+        </div>
+        <div className="text-[12px] text-[#dbeafe] font-medium whitespace-nowrap">
+          ब्राह्मणी मिल्क डेयरी, गुंदाऊ
         </div>
       </div>
 
-      <nav
-        ref={navRef}
-        aria-label="Main Dairy Menu"
-        className="ssr-main-nav flex items-center gap-1 overflow-x-auto px-3 py-2"
-      >
-        <button
-          type="button"
-          onClick={() => navigate('home')}
-          aria-current={activeScreen === 'home' ? 'page' : undefined}
-          className={`ssr-nav-button ${activeScreen === 'home' ? 'is-active' : ''}`}
+      {!isOptionOpen && (
+        <nav
+          aria-label="Main Navigation"
+          className="w-full grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 divide-x divide-y lg:divide-y-0 divide-[#cbd5e1] bg-[#f8fafc]"
         >
-          <Home className="h-4 w-4" />Home
-        </button>
-        {HEADER_MENU_GROUPS.map((group) => {
-          const Icon = GROUP_ICON[group.id];
-          const open = openMenuId === group.id;
-          const active = group.items.some(item => item.screen === activeScreen);
-          return (
-            <div key={group.id} className="relative shrink-0">
-              <button
-                type="button"
-                aria-expanded={open}
-                onClick={() => setOpenMenuId(current => current === group.id ? null : group.id)}
-                className={`ssr-nav-button ${open || active ? 'is-active' : ''}`}
-              >
-                <Icon className="h-4 w-4" />{group.label}
-                <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
-              </button>
-              {open && (
-                <div className="ssr-menu-popover absolute left-0 top-[calc(100%+7px)] z-50 max-h-[70vh] min-w-[220px] overflow-y-auto rounded-lg py-1">
-                  {group.items.map(item => (
-                    <button
-                      key={item.screen}
-                      type="button"
-                      onClick={() => navigate(item.screen)}
-                      className={`ssr-menu-item block w-full px-4 py-2.5 text-left text-[13px] ${activeScreen === item.screen ? 'is-current' : ''}`}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          );
-        })}
-        <button
-          type="button"
-          onClick={() => navigate('settings')}
-          aria-current={activeScreen === 'settings' ? 'page' : undefined}
-          className={`ssr-nav-button ${activeScreen === 'settings' ? 'is-active' : ''}`}
-        >
-          <Settings className="h-4 w-4" />Settings
-        </button>
-        <button type="button" onClick={exit} className="ssr-nav-button ssr-exit-button">
-          <LogOut className="h-4 w-4" />Exit
-        </button>
-      </nav>
+          {NAV_ITEMS.map((item) => {
+            const IconComponent = item.icon;
+            const active = isItemActive(item) || openMenuId === item.id;
+
+            return (
+              <div key={item.id} className="relative w-full">
+                <button
+                  type="button"
+                  onClick={() => handleTopClick(item)}
+                  className={`group w-full h-[52px] px-2 flex items-center justify-center gap-2 text-[14px] font-bold whitespace-nowrap transition cursor-pointer select-none ${
+                    item.isExit
+                      ? 'bg-[#fef2f2] text-[#b91c1c] hover:bg-[#dc2626] hover:text-white'
+                      : active
+                        ? 'bg-[#0b3a78] text-white'
+                        : 'bg-[#f8fafc] text-[#0f172a] hover:bg-[#e0ecff] hover:text-[#0b3a78]'
+                  }`}
+                >
+                  <IconComponent
+                    className={`w-5 h-5 shrink-0 transition-transform group-hover:scale-105 ${
+                      item.isExit
+                        ? 'text-[#b91c1c] group-hover:text-white'
+                        : active
+                          ? 'text-white'
+                          : 'text-[#0b3a78]'
+                    }`}
+                  />
+                  <span className="truncate">{item.label}</span>
+                </button>
+
+                {item.dropdown && openMenuId === item.id && (
+                  <div
+                    className={`absolute top-full z-50 min-w-[215px] bg-[#1c1c1c] border border-[#525252] shadow-2xl ${
+                      item.id === 'more' || item.id === 'reports' ? 'right-0' : 'left-0'
+                    }`}
+                  >
+                    {item.dropdown.map((sub) => (
+                      <button
+                        key={`${item.id}-${sub.screen}`}
+                        type="button"
+                        onClick={() => {
+                          setOpenMenuId(null);
+                          onNavigate(sub.screen);
+                        }}
+                        className={`w-full px-4 py-2.5 text-left text-[15px] font-medium border-b border-[#3a3a3a] last:border-b-0 whitespace-nowrap transition-colors cursor-pointer ${
+                          activeScreen === sub.screen
+                            ? 'bg-[#0066cc] text-white font-semibold'
+                            : 'bg-[#1c1c1c] text-white hover:bg-[#0066cc] hover:text-white'
+                        }`}
+                      >
+                        {sub.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
+      )}
     </header>
   );
 };
