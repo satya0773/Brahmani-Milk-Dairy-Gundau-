@@ -423,18 +423,18 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
       : commonDraft.spFixedRate;
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-white border border-[#a8cfc4] rounded-[8px] shadow-xs overflow-hidden">
+    <div className="flex-1 min-h-0 flex flex-col bg-white border border-[#c8d8eb] rounded-[8px] shadow-xs overflow-hidden">
       {/* Header */}
-      <div className="bg-[#0f5c4c] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div className="bg-[#0b3a78] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
-          <Settings2 className="w-5 h-5 text-[#86efac] shrink-0" />
+          <Settings2 className="w-5 h-5 text-[#93c5fd] shrink-0" />
           <h2 className="font-bold text-[16px] tracking-tight whitespace-nowrap">
             Rate Setup — Common &amp; Customer-Wise
           </h2>
         </div>
 
         <div className="flex items-center gap-2 text-[12px] font-semibold">
-          <span className="px-2.5 py-0.5 rounded-[4px] bg-white/15 border border-white/25 text-[#d1fae5] whitespace-nowrap">
+          <span className="px-2.5 py-0.5 rounded-[4px] bg-white/15 border border-white/25 text-[#dbeafe] whitespace-nowrap">
             Common: {rateStats.commonCount}
           </span>
           <span className="px-2.5 py-0.5 rounded-[4px] bg-[#6b21a8]/80 border border-[#d8b4fe]/50 text-white whitespace-nowrap">
@@ -444,7 +444,7 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
       </div>
 
       {/* Body */}
-      <div className="flex-1 min-h-0 p-3 sm:p-3.5 bg-[#f4faf8] flex flex-col gap-3 overflow-y-auto lg:overflow-hidden">
+      <div className="flex-1 min-h-0 p-3 sm:p-3.5 bg-[#f7faff] flex flex-col gap-3 overflow-y-auto lg:overflow-hidden">
         {/* Top Main Mode Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -453,8 +453,8 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
               onClick={() => setMainTab('common')}
               className={`px-3.5 h-[34px] rounded-[6px] border font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
                 mainTab === 'common'
-                  ? 'bg-[#0f5c4c] text-white border-[#094538] shadow-xs'
-                  : 'bg-white text-[#0b3d33] border-[#b4d4ca] hover:bg-[#e6f5f0]'
+                  ? 'bg-[#0b3a78] text-white border-[#17365f] shadow-xs'
+                  : 'bg-white text-[#102f5c] border-[#c8d8eb] hover:bg-[#edf4fd]'
               }`}
             >
               <Globe className="w-4 h-4 shrink-0" />
@@ -466,8 +466,8 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
               onClick={() => setMainTab('customer-wise')}
               className={`px-3.5 h-[34px] rounded-[6px] border font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
                 mainTab === 'customer-wise'
-                  ? 'bg-[#0f5c4c] text-white border-[#094538] shadow-xs'
-                  : 'bg-white text-[#0b3d33] border-[#b4d4ca] hover:bg-[#e6f5f0]'
+                  ? 'bg-[#0b3a78] text-white border-[#17365f] shadow-xs'
+                  : 'bg-white text-[#102f5c] border-[#c8d8eb] hover:bg-[#edf4fd]'
               }`}
             >
               <UserCog className="w-4 h-4 shrink-0" />
@@ -479,8 +479,8 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
               onClick={() => setMainTab('chart')}
               className={`px-3.5 h-[34px] rounded-[6px] border font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
                 mainTab === 'chart'
-                  ? 'bg-[#0f5c4c] text-white border-[#094538] shadow-xs'
-                  : 'bg-white text-[#0b3d33] border-[#b4d4ca] hover:bg-[#e6f5f0]'
+                  ? 'bg-[#0b3a78] text-white border-[#17365f] shadow-xs'
+                  : 'bg-white text-[#102f5c] border-[#c8d8eb] hover:bg-[#edf4fd]'
               }`}
             >
               <Table2 className="w-4 h-4 shrink-0" />
@@ -488,7 +488,7 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
             </button>
           </div>
 
-          <span className="text-[12px] font-medium text-[#0b4a3d] bg-[#e6f5f0] border border-[#b4d4ca] px-2.5 py-1 rounded-[5px]">
+          <span className="text-[12px] font-medium text-[#0b4a3d] bg-[#edf4fd] border border-[#c8d8eb] px-2.5 py-1 rounded-[5px]">
             Priority 1: Customer Custom Rate → Priority 2: Common Global Rate
           </span>
         </div>
@@ -496,9 +496,9 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
         {/* ==================== TAB A: COMMON / BULK RATE SETUP ==================== */}
         {mainTab === 'common' && (
           <div className="flex-1 min-h-0 flex flex-col gap-3 overflow-y-auto dairy-scroll pr-0.5">
-            <div className="bg-[#edf7f4] border border-[#b4d4ca] rounded-[7px] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#0b3d33]">
+            <div className="bg-[#edf7f4] border border-[#c8d8eb] rounded-[7px] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#102f5c]">
               <div>
-                <strong className="text-[#094538]">
+                <strong className="text-[#17365f]">
                   Common / Global Rate (Sabke Liye Ek Saath):
                 </strong>{' '}
                 Automatically applies to all{' '}
@@ -523,8 +523,8 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
               className="grid grid-cols-1 lg:grid-cols-3 gap-3"
             >
               {/* Buffalo Milk Card */}
-              <section className="bg-white border border-[#b4d4ca] rounded-[7px] overflow-hidden flex flex-col">
-                <div className="bg-[#126b58] text-white px-3.5 py-2 font-bold text-[14px] flex items-center justify-between">
+              <section className="bg-white border border-[#c8d8eb] rounded-[7px] overflow-hidden flex flex-col">
+                <div className="bg-[#0b3a78] text-white px-3.5 py-2 font-bold text-[14px] flex items-center justify-between">
                   <span>Buffalow Milk (B)</span>
                   <span className="text-[11.5px] font-semibold bg-white/15 px-2 py-0.5 rounded-[4px]">
                     {commonDraft.buffaloRateType === 'fat'
@@ -534,7 +534,7 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
                 </div>
                 <div className="p-3.5 flex flex-col gap-3 flex-1">
                   <div>
-                    <label className="block text-[12px] font-semibold text-[#0b3d33] mb-1">
+                    <label className="block text-[12px] font-semibold text-[#102f5c] mb-1">
                       Calculation Mode
                     </label>
                     <select
@@ -553,7 +553,7 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-[12px] font-semibold text-[#0b3d33] mb-1">
+                    <label className="block text-[12px] font-semibold text-[#102f5c] mb-1">
                       Fat Rate (₹ per 1% Fat or ₹/Kg Fat)
                     </label>
                     <input
@@ -569,14 +569,14 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
                       }
                       className={`erp-input w-full h-[34px] px-2.5 text-right text-[14px] font-bold tabular-num ${
                         commonDraft.buffaloRateType === 'fat'
-                          ? 'ring-1 ring-[#0f5c4c]'
+                          ? 'ring-1 ring-[#0b3a78]'
                           : 'opacity-70'
                       }`}
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[12px] font-semibold text-[#0b3d33] mb-1">
+                    <label className="block text-[12px] font-semibold text-[#102f5c] mb-1">
                       Fixed Per-Litre Rate (₹ / Litre)
                     </label>
                     <input
@@ -592,13 +592,13 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
                       }
                       className={`erp-input w-full h-[34px] px-2.5 text-right text-[14px] font-bold tabular-num ${
                         commonDraft.buffaloRateType === 'fixed'
-                          ? 'ring-1 ring-[#0f5c4c]'
+                          ? 'ring-1 ring-[#0b3a78]'
                           : 'opacity-70'
                       }`}
                     />
                   </div>
 
-                  <div className="mt-auto bg-[#ecfdf5] border border-[#a7f3d0] rounded-[5px] px-3 py-2 text-[12.5px] text-[#065f46] font-semibold flex items-center justify-between">
+                  <div className="mt-auto bg-[#eaf2ff] border border-[#bfdbfe] rounded-[5px] px-3 py-2 text-[12.5px] text-[#164785] font-semibold flex items-center justify-between">
                     <span>Preview (6.0 Fat):</span>
                     <span className="font-bold text-[13.5px] tabular-num">
                       ₹{buffaloSample.toFixed(2)} / L
@@ -608,8 +608,8 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
               </section>
 
               {/* Cow Milk Card */}
-              <section className="bg-white border border-[#b4d4ca] rounded-[7px] overflow-hidden flex flex-col">
-                <div className="bg-[#126b58] text-white px-3.5 py-2 font-bold text-[14px] flex items-center justify-between">
+              <section className="bg-white border border-[#c8d8eb] rounded-[7px] overflow-hidden flex flex-col">
+                <div className="bg-[#0b3a78] text-white px-3.5 py-2 font-bold text-[14px] flex items-center justify-between">
                   <span>Cow Milk (C)</span>
                   <span className="text-[11.5px] font-semibold bg-white/15 px-2 py-0.5 rounded-[4px]">
                     {commonDraft.cowRateType === 'fat'
@@ -619,7 +619,7 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
                 </div>
                 <div className="p-3.5 flex flex-col gap-3 flex-1">
                   <div>
-                    <label className="block text-[12px] font-semibold text-[#0b3d33] mb-1">
+                    <label className="block text-[12px] font-semibold text-[#102f5c] mb-1">
                       Calculation Mode
                     </label>
                     <select
@@ -638,7 +638,7 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-[12px] font-semibold text-[#0b3d33] mb-1">
+                    <label className="block text-[12px] font-semibold text-[#102f5c] mb-1">
                       Fat Rate (₹ per 1% Fat or ₹/Kg Fat)
                     </label>
                     <input
@@ -654,14 +654,14 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
                       }
                       className={`erp-input w-full h-[34px] px-2.5 text-right text-[14px] font-bold tabular-num ${
                         commonDraft.cowRateType === 'fat'
-                          ? 'ring-1 ring-[#0f5c4c]'
+                          ? 'ring-1 ring-[#0b3a78]'
                           : 'opacity-70'
                       }`}
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[12px] font-semibold text-[#0b3d33] mb-1">
+                    <label className="block text-[12px] font-semibold text-[#102f5c] mb-1">
                       Fixed Per-Litre Rate (₹ / Litre)
                     </label>
                     <input
@@ -677,13 +677,13 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
                       }
                       className={`erp-input w-full h-[34px] px-2.5 text-right text-[14px] font-bold tabular-num ${
                         commonDraft.cowRateType === 'fixed'
-                          ? 'ring-1 ring-[#0f5c4c]'
+                          ? 'ring-1 ring-[#0b3a78]'
                           : 'opacity-70'
                       }`}
                     />
                   </div>
 
-                  <div className="mt-auto bg-[#ecfdf5] border border-[#a7f3d0] rounded-[5px] px-3 py-2 text-[12.5px] text-[#065f46] font-semibold flex items-center justify-between">
+                  <div className="mt-auto bg-[#eaf2ff] border border-[#bfdbfe] rounded-[5px] px-3 py-2 text-[12.5px] text-[#164785] font-semibold flex items-center justify-between">
                     <span>Preview (4.0 Fat):</span>
                     <span className="font-bold text-[13.5px] tabular-num">
                       ₹{cowSample.toFixed(2)} / L
@@ -693,8 +693,8 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
               </section>
 
               {/* Special Milk (SP) Card — CLR × CLR Rate */}
-              <section className="bg-white border border-[#b4d4ca] rounded-[7px] overflow-hidden flex flex-col">
-                <div className="bg-[#0f5c4c] text-white px-3.5 py-2 font-bold text-[14px] flex items-center justify-between">
+              <section className="bg-white border border-[#c8d8eb] rounded-[7px] overflow-hidden flex flex-col">
+                <div className="bg-[#0b3a78] text-white px-3.5 py-2 font-bold text-[14px] flex items-center justify-between">
                   <span>Special Milk (SP)</span>
                   <span className="text-[11.5px] font-semibold bg-white/15 px-2 py-0.5 rounded-[4px]">
                     {spMode === 'clr' ? 'CLR × CLR Rate' : 'Fixed / Litre'}
@@ -702,7 +702,7 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
                 </div>
                 <div className="p-3.5 flex flex-col gap-3 flex-1">
                   <div>
-                    <label className="block text-[12px] font-semibold text-[#0b3d33] mb-1">
+                    <label className="block text-[12px] font-semibold text-[#102f5c] mb-1">
                       Calculation Mode
                     </label>
                     <select
@@ -721,7 +721,7 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-[12px] font-semibold text-[#0b3d33] mb-1">
+                    <label className="block text-[12px] font-semibold text-[#102f5c] mb-1">
                       CLR Rate (₹ per 1 CLR / L.R.)
                     </label>
                     <input
@@ -737,14 +737,14 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
                       }
                       className={`erp-input w-full h-[34px] px-2.5 text-right text-[14px] font-bold tabular-num ${
                         spMode === 'clr'
-                          ? 'ring-1 ring-[#0f5c4c]'
+                          ? 'ring-1 ring-[#0b3a78]'
                           : 'opacity-70'
                       }`}
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[12px] font-semibold text-[#0b3d33] mb-1">
+                    <label className="block text-[12px] font-semibold text-[#102f5c] mb-1">
                       Fallback Fixed Rate (₹ / Litre)
                     </label>
                     <input
@@ -760,13 +760,13 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
                       }
                       className={`erp-input w-full h-[34px] px-2.5 text-right text-[14px] font-bold tabular-num ${
                         spMode === 'fixed'
-                          ? 'ring-1 ring-[#0f5c4c]'
+                          ? 'ring-1 ring-[#0b3a78]'
                           : 'opacity-70'
                       }`}
                     />
                   </div>
 
-                  <div className="mt-auto bg-[#ecfdf5] border border-[#a7f3d0] rounded-[5px] px-3 py-2 text-[12.5px] text-[#065f46] font-semibold flex items-center justify-between">
+                  <div className="mt-auto bg-[#eaf2ff] border border-[#bfdbfe] rounded-[5px] px-3 py-2 text-[12.5px] text-[#164785] font-semibold flex items-center justify-between">
                     <span>
                       {spMode === 'clr'
                         ? `Preview (30 CLR × ${spClrVal.toFixed(2)}):`
@@ -781,7 +781,7 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
             </div>
 
             {/* Common Rate Save & Bulk Sync Footer */}
-            <div className="bg-white border border-[#b4d4ca] rounded-[7px] p-3 flex flex-wrap items-center justify-between gap-2.5">
+            <div className="bg-white border border-[#c8d8eb] rounded-[7px] p-3 flex flex-wrap items-center justify-between gap-2.5">
               <div className="text-[12.5px] text-slate-600">
                 {commonDraft.updatedAt
                   ? `Last updated: ${new Date(commonDraft.updatedAt).toLocaleString()}`
@@ -800,7 +800,7 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
                 <button
                   type="button"
                   onClick={handleBulkUpdateClick}
-                  className="h-[36px] px-3.5 rounded-[6px] border border-[#0f5c4c] bg-[#ecfdf5] hover:bg-[#d1fae5] text-[#094538] text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="h-[36px] px-3.5 rounded-[6px] border border-[#0b3a78] bg-[#eaf2ff] hover:bg-[#dbeafe] text-[#17365f] text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <RefreshCw className="w-4 h-4" />
                   <span>Sync All Common Parties</span>
@@ -814,7 +814,7 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
         {mainTab === 'customer-wise' && (
           <div className="flex-1 min-h-0 flex flex-col gap-2.5 overflow-hidden">
             {/* Search & Filter Toolbar */}
-            <div className="bg-white border border-[#b4d4ca] rounded-[7px] p-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div className="bg-white border border-[#c8d8eb] rounded-[7px] p-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
               <div className="relative flex-1 min-w-[200px] max-w-md">
                 <Search className="w-4 h-4 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                 <input
@@ -842,8 +842,8 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
                     onClick={() => setPartyFilter(key)}
                     className={`px-2.5 h-[30px] rounded-[5px] border cursor-pointer transition-colors ${
                       partyFilter === key
-                        ? 'bg-[#0f5c4c] text-white border-[#094538]'
-                        : 'bg-[#f4faf8] text-[#0b3d33] border-[#b4d4ca] hover:bg-[#e6f5f0]'
+                        ? 'bg-[#0b3a78] text-white border-[#17365f]'
+                        : 'bg-[#f7faff] text-[#102f5c] border-[#c8d8eb] hover:bg-[#edf4fd]'
                     }`}
                   >
                     {label}
@@ -853,26 +853,26 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
             </div>
 
             {/* Customer-Wise Rate Table */}
-            <div className="flex-1 min-h-0 bg-white border border-[#b4d4ca] rounded-[7px] overflow-auto dairy-scroll">
+            <div className="flex-1 min-h-0 bg-white border border-[#c8d8eb] rounded-[7px] overflow-auto dairy-scroll">
               <table className="w-full border-collapse text-[13px] min-w-[780px]">
-                <thead className="sticky top-0 z-10 bg-[#0f5c4c] text-white">
+                <thead className="sticky top-0 z-10 bg-[#0b3a78] text-white">
                   <tr>
-                    <th className="py-2 px-2.5 text-center border-r border-[#237563] w-[8%]">
+                    <th className="py-2 px-2.5 text-center border-r border-[#1555a6] w-[8%]">
                       Code
                     </th>
-                    <th className="py-2 px-3 text-left border-r border-[#237563] w-[24%]">
+                    <th className="py-2 px-3 text-left border-r border-[#1555a6] w-[24%]">
                       Party / Trader Name
                     </th>
-                    <th className="py-2 px-2 text-center border-r border-[#237563] w-[8%]">
+                    <th className="py-2 px-2 text-center border-r border-[#1555a6] w-[8%]">
                       Milk
                     </th>
-                    <th className="py-2 px-2.5 text-left border-r border-[#237563] w-[15%]">
+                    <th className="py-2 px-2.5 text-left border-r border-[#1555a6] w-[15%]">
                       Rate Mode
                     </th>
-                    <th className="py-2 px-2.5 text-left border-r border-[#237563] w-[17%]">
+                    <th className="py-2 px-2.5 text-left border-r border-[#1555a6] w-[17%]">
                       Rate Type
                     </th>
-                    <th className="py-2 px-2.5 text-right border-r border-[#237563] w-[13%]">
+                    <th className="py-2 px-2.5 text-right border-r border-[#1555a6] w-[13%]">
                       Custom Rate
                     </th>
                     <th className="py-2 px-2.5 text-center w-[15%]">Action</th>
@@ -931,7 +931,7 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
                               className={`erp-input w-full h-[30px] px-2 text-[12.5px] font-bold ${
                                 isCustom
                                   ? 'text-[#6b21a8] bg-[#faf5ff]'
-                                  : 'text-[#065f46] bg-[#ecfdf5]'
+                                  : 'text-[#164785] bg-[#eaf2ff]'
                               }`}
                             >
                               <option value="common">Common Rate</option>
@@ -986,7 +986,7 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => handleSaveRowRate(row)}
-                                  className="px-2.5 h-[28px] rounded-[4px] bg-[#0f5c4c] hover:bg-[#0b463a] text-white text-[12px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                                  className="px-2.5 h-[28px] rounded-[4px] bg-[#0b3a78] hover:bg-[#0b463a] text-white text-[12px] font-bold inline-flex items-center gap-1 cursor-pointer"
                                 >
                                   <Save className="w-3.5 h-3.5" />
                                   <span>Save</span>
@@ -1027,7 +1027,7 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
         {mainTab === 'chart' && (
           <div className="flex-1 min-h-0 flex flex-col gap-2.5 overflow-hidden">
             {/* Mode Toggle & Sub-tabs */}
-            <div className="bg-white border border-[#b4d4ca] rounded-[7px] p-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div className="bg-white border border-[#c8d8eb] rounded-[7px] p-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-1.5">
                 {(['B', 'C', 'SP'] as const).map((tab) => (
                   <button
@@ -1036,8 +1036,8 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
                     onClick={() => switchChartTab(tab)}
                     className={`px-3 h-[31px] rounded-[5px] border text-[12.5px] font-bold cursor-pointer ${
                       chartTab === tab
-                        ? 'bg-[#126b58] text-white border-[#0c4d3f]'
-                        : 'bg-[#f4faf8] text-[#0b3d33] border-[#b4d4ca] hover:bg-[#e6f5f0]'
+                        ? 'bg-[#0b3a78] text-white border-[#0c4d3f]'
+                        : 'bg-[#f7faff] text-[#102f5c] border-[#c8d8eb] hover:bg-[#edf4fd]'
                     }`}
                   >
                     {tab === 'B'
@@ -1055,7 +1055,7 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
                     type="checkbox"
                     checked={!draft.manualRate}
                     onChange={(e) => handleToggleRateMode(!e.target.checked)}
-                    className="w-4 h-4 accent-[#0f5c4c]"
+                    className="w-4 h-4 accent-[#0b3a78]"
                   />
                   <span>Use Fat × S.N.F. Auto Chart for Common Parties</span>
                 </label>
@@ -1074,8 +1074,8 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
             </div>
 
             {chartTab === 'SP' ? (
-              <div className="bg-white border border-[#b4d4ca] rounded-[7px] p-5 flex flex-col items-start gap-3">
-                <div className="text-[15px] font-bold text-[#0f5c4c]">
+              <div className="bg-white border border-[#c8d8eb] rounded-[7px] p-5 flex flex-col items-start gap-3">
+                <div className="text-[15px] font-bold text-[#0b3a78]">
                   Special Milk (SP) Uses CLR × CLR Rate Formula
                 </div>
                 <p className="text-[13.5px] text-slate-700">
@@ -1095,7 +1095,7 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
             ) : (
               <>
                 {/* Auto Matrix Generator Strip */}
-                <div className="bg-white border border-[#b4d4ca] rounded-[7px] p-2.5 flex flex-wrap items-end gap-2 shrink-0">
+                <div className="bg-white border border-[#c8d8eb] rounded-[7px] p-2.5 flex flex-wrap items-end gap-2 shrink-0">
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-600">
                       Base Rate (₹)
@@ -1159,7 +1159,7 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
                   <button
                     type="button"
                     onClick={handleAutoGenerate}
-                    className="h-[30px] px-3 rounded-[5px] border border-[#0f5c4c] bg-[#ecfdf5] hover:bg-[#d1fae5] text-[#094538] text-[12.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    className="h-[30px] px-3 rounded-[5px] border border-[#0b3a78] bg-[#eaf2ff] hover:bg-[#dbeafe] text-[#17365f] text-[12.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>Auto-Fill Matrix</span>
@@ -1167,17 +1167,17 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
                 </div>
 
                 {/* Editable Fat × SNF Matrix */}
-                <div className="flex-1 min-h-0 bg-white border border-[#b4d4ca] rounded-[7px] overflow-auto dairy-scroll">
+                <div className="flex-1 min-h-0 bg-white border border-[#c8d8eb] rounded-[7px] overflow-auto dairy-scroll">
                   <table className="w-full border-collapse text-[13px] min-w-[460px]">
-                    <thead className="sticky top-0 z-10 bg-[#0f5c4c] text-white">
+                    <thead className="sticky top-0 z-10 bg-[#0b3a78] text-white">
                       <tr>
-                        <th className="py-2 px-3 text-left border-r border-[#237563]">
+                        <th className="py-2 px-3 text-left border-r border-[#1555a6]">
                           Fat \ S.N.F.
                         </th>
                         {currentMatrix.snfSteps.map((snf) => (
                           <th
                             key={snf}
-                            className="py-2 px-3 text-right border-r border-[#237563] last:border-r-0 tabular-num"
+                            className="py-2 px-3 text-right border-r border-[#1555a6] last:border-r-0 tabular-num"
                           >
                             {snf.toFixed(1)}
                           </th>
@@ -1192,7 +1192,7 @@ export const RateChartView: React.FC<RateChartViewProps> = ({
                             rIdx % 2 === 0 ? 'bg-white' : 'bg-[#f7fcfa]'
                           }`}
                         >
-                          <td className="py-1.5 px-3 font-bold text-[#0f5c4c] bg-[#eef7f4] border-r border-[#cde2dc] tabular-num">
+                          <td className="py-1.5 px-3 font-bold text-[#0b3a78] bg-[#eef7f4] border-r border-[#cde2dc] tabular-num">
                             {fat.toFixed(1)}
                           </td>
                           {currentMatrix.snfSteps.map((snf) => {

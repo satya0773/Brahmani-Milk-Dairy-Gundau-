@@ -73,7 +73,6 @@ import { FooterBar } from './components/FooterBar';
 import { HomeDashboardView } from './components/HomeDashboardView';
 import { KilofatLedgerScreen } from './components/KilofatLedgerScreen';
 import { MainShellHeader } from './components/MainShellHeader';
-import { MainSidebar } from './components/MainSidebar';
 import { PaymentEntryView } from './components/PaymentEntryView';
 import { PaymentSlipView } from './components/PaymentSlipView';
 import { RateChartView } from './components/RateChartView';
@@ -218,18 +217,18 @@ function AppLockScreen(props: {
   return (
     <div className="erp-shell-bg min-h-screen w-full flex items-center justify-center p-4">
       <div className="w-full max-w-sm rounded-xl bg-white border border-[#9fd3c3] shadow-2xl overflow-hidden">
-        <div className="bg-gradient-to-r from-[#0b4f41] to-[#157560] text-white px-5 py-4 flex items-center gap-2.5">
-          <Lock className="w-5 h-5 text-[#86efac]" />
+        <div className="bg-gradient-to-r from-[#0b2f63] to-[#1555a6] text-white px-5 py-4 flex items-center gap-2.5">
+          <Lock className="w-5 h-5 text-[#93c5fd]" />
           <div>
             <h1 className="font-bold text-[16px] leading-tight">
               {dairyName || 'Brahmani Milk Dairy'}
             </h1>
-            <p className="text-[12px] text-[#d1fae5]">App Lock — Enter PIN</p>
+            <p className="text-[12px] text-[#dbeafe]">App Lock — Enter PIN</p>
           </div>
         </div>
         <form onSubmit={onSubmit} className="p-5 space-y-3.5">
           <div>
-            <label className="block text-[12.5px] font-semibold text-[#0b3d33] mb-1">
+            <label className="block text-[12.5px] font-semibold text-[#102f5c] mb-1">
               4–6 Digit App Lock PIN
             </label>
             <input
@@ -251,7 +250,7 @@ function AppLockScreen(props: {
           <button
             type="submit"
             disabled={unlockBusy}
-            className="w-full h-[38px] rounded-[6px] bg-[#0f5c4c] hover:bg-[#0b473b] text-white font-bold cursor-pointer disabled:opacity-60"
+            className="w-full h-[38px] rounded-[6px] bg-[#0b3a78] hover:bg-[#0b473b] text-white font-bold cursor-pointer disabled:opacity-60"
           >
             {unlockBusy ? 'Checking...' : 'Unlock Software'}
           </button>
@@ -283,7 +282,7 @@ function ExitConfirmModal(props: {
         className="w-full max-w-sm rounded-xl bg-white shadow-2xl border border-[#b9ddd4] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="bg-[#0f5c4c] text-white px-4 py-3 flex items-center justify-between">
+        <div className="bg-[#0b3a78] text-white px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2 font-bold text-[15px]">
             <LogOut className="w-4 h-4" />
             <span>Exit Software?</span>
@@ -359,8 +358,8 @@ function SpLedgerPanel({ entries }: { entries: MilkEntry[] }) {
   }, [entries, fromDate, toDate]);
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-white border border-[#a8cfc4] rounded-[8px] shadow-xs overflow-hidden">
-      <div className="bg-[#0f5c4c] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+    <div className="flex-1 min-h-0 flex flex-col bg-white border border-[#c8d8eb] rounded-[8px] shadow-xs overflow-hidden">
+      <div className="bg-[#0b3a78] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <h2 className="font-bold text-[16px]">SP Ledger — Weighted Average Cost</h2>
         <div className="flex items-center gap-2 text-[12.5px]">
           <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="bg-white text-slate-800 rounded px-2 h-[30px]" />
@@ -374,32 +373,32 @@ function SpLedgerPanel({ entries }: { entries: MilkEntry[] }) {
         </div>
       </div>
 
-      <div className="p-3 grid grid-cols-2 lg:grid-cols-4 gap-2.5 bg-[#f4faf8] border-b border-[#c2ddd5] shrink-0 text-[12.5px]">
-        <div className="bg-white border border-[#b4d4ca] rounded p-2.5">
+      <div className="p-3 grid grid-cols-2 lg:grid-cols-4 gap-2.5 bg-[#f7faff] border-b border-[#c8d8eb] shrink-0 text-[12.5px]">
+        <div className="bg-white border border-[#c8d8eb] rounded p-2.5">
           <div className="text-slate-500">SP Purchase</div>
-          <div className="font-bold text-[#0b3d33] text-[15px]">{stats.purLitre.toFixed(1)} L · ₹{stats.purAmt.toFixed(2)}</div>
-          <div className="text-[11.5px] text-[#0f5c4c]">Avg Cost: ₹{stats.weightedPurchaseRate.toFixed(2)}/L</div>
+          <div className="font-bold text-[#102f5c] text-[15px]">{stats.purLitre.toFixed(1)} L · ₹{stats.purAmt.toFixed(2)}</div>
+          <div className="text-[11.5px] text-[#0b3a78]">Avg Cost: ₹{stats.weightedPurchaseRate.toFixed(2)}/L</div>
         </div>
-        <div className="bg-white border border-[#b4d4ca] rounded p-2.5">
+        <div className="bg-white border border-[#c8d8eb] rounded p-2.5">
           <div className="text-slate-500">SP Sale</div>
-          <div className="font-bold text-[#0b3d33] text-[15px]">{stats.saleLitre.toFixed(1)} L · ₹{stats.saleAmt.toFixed(2)}</div>
-          <div className="text-[11.5px] text-[#0f5c4c]">Avg Sale: ₹{stats.weightedSaleRate.toFixed(2)}/L</div>
+          <div className="font-bold text-[#102f5c] text-[15px]">{stats.saleLitre.toFixed(1)} L · ₹{stats.saleAmt.toFixed(2)}</div>
+          <div className="text-[11.5px] text-[#0b3a78]">Avg Sale: ₹{stats.weightedSaleRate.toFixed(2)}/L</div>
         </div>
-        <div className="bg-white border border-[#b4d4ca] rounded p-2.5">
+        <div className="bg-white border border-[#c8d8eb] rounded p-2.5">
           <div className="text-slate-500">Balance Stock</div>
-          <div className="font-bold text-[#0b3d33] text-[15px]">{stats.netStock.toFixed(1)} L</div>
+          <div className="font-bold text-[#102f5c] text-[15px]">{stats.netStock.toFixed(1)} L</div>
           <div className="text-[11.5px] text-slate-600">Value: ₹{(stats.netStock * stats.weightedPurchaseRate).toFixed(2)}</div>
         </div>
-        <div className="bg-white border border-[#b4d4ca] rounded p-2.5">
+        <div className="bg-white border border-[#c8d8eb] rounded p-2.5">
           <div className="text-slate-500">Weighted Profit / Loss</div>
-          <div className={`font-bold text-[15px] ${stats.profit >= 0 ? 'text-[#065f46]' : 'text-[#b91c1c]'}`}>₹{stats.profit.toFixed(2)}</div>
+          <div className={`font-bold text-[15px] ${stats.profit >= 0 ? 'text-[#164785]' : 'text-[#b91c1c]'}`}>₹{stats.profit.toFixed(2)}</div>
           <div className="text-[11.5px] text-slate-600">Sold × Avg Purchase Cost</div>
         </div>
       </div>
 
       <div className="dairy-scroll flex-1 overflow-auto">
         <table className="w-full border-collapse text-[13px] min-w-[700px]">
-          <thead className="sticky top-0 bg-[#e2f3ee] text-[#093d32] border-b border-[#b4d4ca]">
+          <thead className="sticky top-0 bg-[#eaf2ff] text-[#102f5c] border-b border-[#c8d8eb]">
             <tr>
               <th className="py-2 px-2.5 text-left">Date</th>
               <th className="py-2 px-2.5 text-left">Type</th>
@@ -413,10 +412,10 @@ function SpLedgerPanel({ entries }: { entries: MilkEntry[] }) {
           </thead>
           <tbody>
             {rows.map(({ entry, runningStock, runningAvgCost }, idx) => (
-              <tr key={entry.id} className={`border-b border-[#e4f0ec] ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f8fcfb]'}`}>
+              <tr key={entry.id} className={`border-b border-[#f1f6fd] ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f8fcfb]'}`}>
                 <td className="py-1.5 px-2.5 whitespace-nowrap">{formatDisplayDate(entry.date)} ({entry.shift[0]})</td>
                 <td className="py-1.5 px-2.5 font-semibold">
-                  <span className={entry.kind === 'purchase' ? 'text-[#0f5c4c]' : 'text-[#1e40af]'}>
+                  <span className={entry.kind === 'purchase' ? 'text-[#0b3a78]' : 'text-[#1e40af]'}>
                     {entry.kind === 'purchase' ? 'Purchase' : 'Sale'}
                   </span>
                 </td>
@@ -480,7 +479,7 @@ function CloudSyncModal(props: {
   return (
     <div className="no-print fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4" onClick={onClose}>
       <div className="w-full max-w-md rounded-xl bg-white shadow-2xl border border-[#b9ddd4] overflow-hidden" onClick={(e) => e.stopPropagation()}>
-        <div className="bg-gradient-to-r from-[#0b4f41] to-[#157560] text-white px-4 py-3 flex items-center justify-between">
+        <div className="bg-gradient-to-r from-[#0b2f63] to-[#1555a6] text-white px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2 font-bold text-[15px]">
             <Cloud className="w-4 h-4" />
             <span>2-PC Cloud Sync (Firebase)</span>
@@ -502,14 +501,14 @@ function CloudSyncModal(props: {
                   {loginError}
                 </div>
               )}
-              <button type="submit" disabled={cloudBusy} className="w-full py-2.5 rounded-lg bg-[#0f5c4c] hover:bg-[#0b4f41] text-white font-bold cursor-pointer disabled:opacity-60">
+              <button type="submit" disabled={cloudBusy} className="w-full py-2.5 rounded-lg bg-[#0b3a78] hover:bg-[#0b2f63] text-white font-bold cursor-pointer disabled:opacity-60">
                 {cloudBusy ? 'Login ho raha hai...' : 'Login & Start Sync'}
               </button>
             </form>
           ) : (
             <div className="space-y-3">
-              <div className="rounded-lg bg-[#f0fdf4] border border-[#bbf7d0] p-3 space-y-1">
-                <div className="font-bold text-[#065f46]">
+              <div className="rounded-lg bg-[#f0fdf4] border border-[#bfdbfe] p-3 space-y-1">
+                <div className="font-bold text-[#164785]">
                   Status: {effectiveSyncState === 'synced' ? 'Online & Synced' : effectiveSyncState === 'syncing' ? 'Syncing...' : effectiveSyncState === 'offline' ? 'Offline' : 'Error'}
                 </div>
                 <div className="text-[12px]">Account: <strong>{cloudUserEmail}</strong></div>
@@ -521,7 +520,7 @@ function CloudSyncModal(props: {
                   {syncInfo.error}
                 </div>
               )}
-              <button type="button" disabled={cloudBusy} onClick={onSyncNow} className="w-full inline-flex items-center justify-center gap-2 py-2 rounded-lg bg-[#0f5c4c] text-white font-semibold cursor-pointer disabled:opacity-60">
+              <button type="button" disabled={cloudBusy} onClick={onSyncNow} className="w-full inline-flex items-center justify-center gap-2 py-2 rounded-lg bg-[#0b3a78] text-white font-semibold cursor-pointer disabled:opacity-60">
                 <RefreshCw className={`w-4 h-4 ${cloudBusy ? 'animate-spin' : ''}`} />
                 <span>Abhi Sync Karein</span>
               </button>
@@ -530,7 +529,7 @@ function CloudSyncModal(props: {
                   <Upload className="w-3.5 h-3.5" />
                   <span>PC → Cloud</span>
                 </button>
-                <button type="button" disabled={cloudBusy} onClick={onPull} className="inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg bg-[#f0fdf4] text-[#166534] border border-[#bbf7d0] font-semibold text-[12px] cursor-pointer">
+                <button type="button" disabled={cloudBusy} onClick={onPull} className="inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg bg-[#f0fdf4] text-[#166534] border border-[#bfdbfe] font-semibold text-[12px] cursor-pointer">
                   <Download className="w-3.5 h-3.5" />
                   <span>Cloud → PC</span>
                 </button>
@@ -1576,7 +1575,7 @@ export default function App() {
         toast.tone === 'error'
           ? 'bg-[#fff0f0] text-[#991b1b] border-[#fca5a5]'
           : toast.tone === 'success'
-            ? 'bg-[#ecfdf5] text-[#065f46] border-[#6ee7b7]'
+            ? 'bg-[#eaf2ff] text-[#164785] border-[#6ee7b7]'
             : 'bg-[#eff6ff] text-[#1e40af] border-[#93c5fd]'
       }`}
     >
@@ -1655,14 +1654,8 @@ export default function App() {
         onExitApp={() => setExitModalOpen(true)}
       />
 
-      <div className="relative z-10 flex-1 min-h-0 flex flex-col lg:flex-row lg:overflow-hidden">
-        <MainSidebar
-          activeScreen={activeScreen}
-          onSelectScreen={setActiveScreen}
-          onExitClick={() => setExitModalOpen(true)}
-        />
-
-        <main className="flex-1 min-w-0 min-h-0 flex flex-col p-2 sm:p-2.5 lg:overflow-hidden">
+      <div className="relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden">
+        <main className="flex-1 min-w-0 min-h-0 flex flex-col p-3 sm:p-4 lg:overflow-hidden">
           {activeScreen === 'home' && (
             <HomeDashboardView
               activeDate={activeDate}
@@ -1792,7 +1785,7 @@ export default function App() {
         </main>
       </div>
 
-      <footer className="no-print h-[34px] bg-gradient-to-r from-[#0b4f41] via-[#0f5c4c] to-[#157560] border-t border-[#08382e] px-3 sm:px-4 flex items-center justify-between gap-3 shrink-0 select-none">
+      <footer className="no-print h-[34px] bg-gradient-to-r from-[#0b2f63] via-[#0b3a78] to-[#1555a6] border-t border-[#08382e] px-3 sm:px-4 flex items-center justify-between gap-3 shrink-0 select-none">
         <span className="font-tagline text-white font-semibold text-[15px] sm:text-[16px] tracking-wide truncate">
           Pure Milk... Healthy Life...
         </span>
@@ -1802,14 +1795,14 @@ export default function App() {
             onClick={() => setCloudModalOpen(true)}
             className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border transition cursor-pointer ${
               effectiveSyncState === 'synced'
-                ? 'bg-[#d1fae5] text-[#065f46] border-[#6ee7b7]'
+                ? 'bg-[#dbeafe] text-[#164785] border-[#6ee7b7]'
                 : effectiveSyncState === 'syncing'
                   ? 'bg-[#dbeafe] text-[#1e40af] border-[#93c5fd]'
                   : effectiveSyncState === 'offline'
                     ? 'bg-[#fef3c7] text-[#92400e] border-[#fcd34d]'
                     : effectiveSyncState === 'error'
                       ? 'bg-[#fee2e2] text-[#991b1b] border-[#fca5a5]'
-                      : 'bg-white/90 text-[#0b4f41] border-white/60 hover:bg-white'
+                      : 'bg-white/90 text-[#0b2f63] border-white/60 hover:bg-white'
             }`}
           >
             {effectiveSyncState === 'synced' && <><Cloud className="w-3.5 h-3.5" /><span>Cloud Synced{syncInfo.pendingCount > 0 ? ` (${syncInfo.pendingCount})` : ''}</span></>}

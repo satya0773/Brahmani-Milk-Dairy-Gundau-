@@ -450,14 +450,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-white border border-[#a8cfc4] rounded-[8px] shadow-xs overflow-hidden">
+    <div className="flex-1 min-h-0 flex flex-col bg-white border border-[#c8d8eb] rounded-[8px] shadow-xs overflow-hidden">
       {/* Header */}
-      <div className="bg-[#0f5c4c] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div className="bg-[#0b3a78] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
           {mode === 'sms' ? (
-            <Smartphone className="w-5 h-5 text-[#86efac] shrink-0" />
+            <Smartphone className="w-5 h-5 text-[#93c5fd] shrink-0" />
           ) : (
-            <Store className="w-5 h-5 text-[#86efac] shrink-0" />
+            <Store className="w-5 h-5 text-[#93c5fd] shrink-0" />
           )}
           <h2 className="font-bold text-[16px] tracking-tight whitespace-nowrap truncate">
             {headerTitle}
@@ -466,7 +466,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             <span
               className={`px-2 py-0.5 rounded-[4px] text-[11.5px] font-bold whitespace-nowrap ${
                 isLockEnabled
-                  ? 'bg-[#10b981]/25 text-[#d1fae5] border border-[#6ee7b7]/50'
+                  ? 'bg-[#10b981]/25 text-[#dbeafe] border border-[#6ee7b7]/50'
                   : 'bg-white/10 text-white/80 border border-white/20'
               }`}
             >
@@ -477,7 +477,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             <span
               className={`px-2 py-0.5 rounded-[4px] text-[11.5px] font-bold whitespace-nowrap ${
                 smsDraft.enabled
-                  ? 'bg-[#10b981]/25 text-[#d1fae5] border border-[#6ee7b7]/50'
+                  ? 'bg-[#10b981]/25 text-[#dbeafe] border border-[#6ee7b7]/50'
                   : 'bg-white/10 text-white/80 border border-white/20'
               }`}
             >
@@ -494,7 +494,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             onClick={
               activeTab === 'dairy' ? handleSaveDairyDetails : handleSaveGateway
             }
-            className="px-3.5 h-[32px] rounded-[5px] bg-[#ecfdf5] text-[#094538] border border-[#34d399] font-bold text-[13px] inline-flex items-center gap-1.5 hover:bg-white cursor-pointer whitespace-nowrap"
+            className="px-3.5 h-[32px] rounded-[5px] bg-[#eaf2ff] text-[#17365f] border border-[#7fa6d9] font-bold text-[13px] inline-flex items-center gap-1.5 hover:bg-white cursor-pointer whitespace-nowrap"
           >
             <Save className="w-4 h-4 shrink-0" />
             <span>
@@ -505,7 +505,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       </div>
 
       {/* Body */}
-      <div className="flex-1 min-h-0 p-3 sm:p-3.5 bg-[#f4faf8] flex flex-col gap-3 overflow-y-auto lg:overflow-hidden">
+      <div className="flex-1 min-h-0 p-3 sm:p-3.5 bg-[#f7faff] flex flex-col gap-3 overflow-y-auto lg:overflow-hidden">
         {/* Sub-Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -516,8 +516,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   onClick={() => setActiveTab('dairy')}
                   className={`px-3.5 h-[34px] rounded-[6px] border font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
                     activeTab === 'dairy'
-                      ? 'bg-[#0f5c4c] text-white border-[#094538]'
-                      : 'bg-white text-[#0b3d33] border-[#b4d4ca] hover:bg-[#e6f5f0]'
+                      ? 'bg-[#0b3a78] text-white border-[#17365f]'
+                      : 'bg-white text-[#102f5c] border-[#c8d8eb] hover:bg-[#edf4fd]'
                   }`}
                 >
                   <Store className="w-4 h-4 shrink-0" />
@@ -528,8 +528,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   onClick={() => setActiveTab('security')}
                   className={`px-3.5 h-[34px] rounded-[6px] border font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
                     activeTab === 'security'
-                      ? 'bg-[#0f5c4c] text-white border-[#094538]'
-                      : 'bg-white text-[#0b3d33] border-[#b4d4ca] hover:bg-[#e6f5f0]'
+                      ? 'bg-[#0b3a78] text-white border-[#17365f]'
+                      : 'bg-white text-[#102f5c] border-[#c8d8eb] hover:bg-[#edf4fd]'
                   }`}
                 >
                   <Lock className="w-4 h-4 shrink-0" />
@@ -545,8 +545,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   onClick={() => setActiveTab('gateway')}
                   className={`px-3.5 h-[34px] rounded-[6px] border font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
                     activeTab === 'gateway'
-                      ? 'bg-[#0f5c4c] text-white border-[#094538]'
-                      : 'bg-white text-[#0b3d33] border-[#b4d4ca] hover:bg-[#e6f5f0]'
+                      ? 'bg-[#0b3a78] text-white border-[#17365f]'
+                      : 'bg-white text-[#102f5c] border-[#c8d8eb] hover:bg-[#edf4fd]'
                   }`}
                 >
                   <Wifi className="w-4 h-4 shrink-0" />
@@ -557,8 +557,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   onClick={() => setActiveTab('templates')}
                   className={`px-3.5 h-[34px] rounded-[6px] border font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
                     activeTab === 'templates'
-                      ? 'bg-[#0f5c4c] text-white border-[#094538]'
-                      : 'bg-white text-[#0b3d33] border-[#b4d4ca] hover:bg-[#e6f5f0]'
+                      ? 'bg-[#0b3a78] text-white border-[#17365f]'
+                      : 'bg-white text-[#102f5c] border-[#c8d8eb] hover:bg-[#edf4fd]'
                   }`}
                 >
                   <FileText className="w-4 h-4 shrink-0" />
@@ -569,8 +569,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   onClick={() => setActiveTab('logs')}
                   className={`px-3.5 h-[34px] rounded-[6px] border font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
                     activeTab === 'logs'
-                      ? 'bg-[#0f5c4c] text-white border-[#094538]'
-                      : 'bg-white text-[#0b3d33] border-[#b4d4ca] hover:bg-[#e6f5f0]'
+                      ? 'bg-[#0b3a78] text-white border-[#17365f]'
+                      : 'bg-white text-[#102f5c] border-[#c8d8eb] hover:bg-[#edf4fd]'
                   }`}
                 >
                   <History className="w-4 h-4 shrink-0" />
@@ -582,7 +582,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
           {showSmsTabs && (
             <div className="text-[12px] font-medium text-slate-600 flex items-center gap-2">
-              <span className="text-[#0f5c4c] font-semibold">
+              <span className="text-[#0b3a78] font-semibold">
                 Sent: {logStats.sent}
               </span>
               <span>·</span>
@@ -595,8 +595,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         {/* ==================== TAB: DAIRY DETAILS ==================== */}
         {activeTab === 'dairy' && (
           <div className="flex-1 min-h-0 overflow-y-auto dairy-scroll pr-0.5 flex flex-col gap-3">
-            <section className="bg-white border border-[#b4d4ca] rounded-[7px] overflow-hidden max-w-2xl">
-              <div className="bg-[#126b58] text-white px-3.5 py-2 font-bold text-[13.5px]">
+            <section className="bg-white border border-[#c8d8eb] rounded-[7px] overflow-hidden max-w-2xl">
+              <div className="bg-[#0b3a78] text-white px-3.5 py-2 font-bold text-[13.5px]">
                 Dairy Name &amp; Business Details
               </div>
               <div
@@ -607,7 +607,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 className="p-4 space-y-3"
               >
                 <div>
-                  <label className="block text-[12.5px] font-semibold text-[#0b3d33] mb-1">
+                  <label className="block text-[12.5px] font-semibold text-[#102f5c] mb-1">
                     Dairy Name *
                   </label>
                   <input
@@ -630,7 +630,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[12.5px] font-semibold text-[#0b3d33] mb-1">
+                    <label className="block text-[12.5px] font-semibold text-[#102f5c] mb-1">
                       City / Village
                     </label>
                     <input
@@ -647,7 +647,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-[12.5px] font-semibold text-[#0b3d33] mb-1">
+                    <label className="block text-[12.5px] font-semibold text-[#102f5c] mb-1">
                       Dairy Mobile Number
                     </label>
                     <input
@@ -666,7 +666,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-[12.5px] font-semibold text-[#0b3d33] mb-1">
+                  <label className="block text-[12.5px] font-semibold text-[#102f5c] mb-1">
                     Address
                   </label>
                   <textarea
@@ -698,7 +698,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                       onClick={onExportBackup}
                       className="erp-btn-secondary px-4 h-[36px] rounded-[6px] font-semibold text-[13px] inline-flex items-center gap-2 cursor-pointer"
                     >
-                      <Download className="w-4 h-4 text-[#0f5c4c]" />
+                      <Download className="w-4 h-4 text-[#0b3a78]" />
                       <span>Download JSON Backup</span>
                     </button>
                   )}
@@ -711,13 +711,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         {/* ==================== TAB: APP LOCK & FORMAT SOFTWARE ==================== */}
         {activeTab === 'security' && (
           <div className="flex-1 min-h-0 overflow-y-auto dairy-scroll pr-0.5 grid grid-cols-1 lg:grid-cols-2 gap-3 content-start">
-            <section className="bg-white border border-[#b4d4ca] rounded-[7px] overflow-hidden">
-              <div className="bg-[#126b58] text-white px-3.5 py-2 font-bold text-[13.5px] flex items-center justify-between gap-2">
+            <section className="bg-white border border-[#c8d8eb] rounded-[7px] overflow-hidden">
+              <div className="bg-[#0b3a78] text-white px-3.5 py-2 font-bold text-[13.5px] flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5">
                   <KeyRound className="w-4 h-4" />
                   <span>App Lock PIN (4–6 Digits)</span>
                 </span>
-                <span className="text-[11.5px] font-semibold text-[#bbf7d0]">
+                <span className="text-[11.5px] font-semibold text-[#bfdbfe]">
                   {isLockEnabled ? 'Active' : 'Not Set'}
                 </span>
               </div>
@@ -731,7 +731,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
                 {isLockEnabled && (
                   <div>
-                    <label className="block text-[12.5px] font-semibold text-[#0b3d33] mb-1">
+                    <label className="block text-[12.5px] font-semibold text-[#102f5c] mb-1">
                       Current PIN
                     </label>
                     <div className="flex items-center gap-1.5">
@@ -764,7 +764,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[12.5px] font-semibold text-[#0b3d33] mb-1">
+                    <label className="block text-[12.5px] font-semibold text-[#102f5c] mb-1">
                       {isLockEnabled ? 'New PIN' : 'Set PIN (4–6 Digits)'}
                     </label>
                     <input
@@ -780,7 +780,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-[12.5px] font-semibold text-[#0b3d33] mb-1">
+                    <label className="block text-[12.5px] font-semibold text-[#102f5c] mb-1">
                       Confirm PIN
                     </label>
                     <input
@@ -828,7 +828,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                       onClick={onLockNow}
                       className="erp-btn-secondary px-3.5 h-[36px] rounded-[6px] font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer ml-auto"
                     >
-                      <Lock className="w-4 h-4 text-[#0f5c4c]" />
+                      <Lock className="w-4 h-4 text-[#0b3a78]" />
                       <span>Lock Now</span>
                     </button>
                   )}
@@ -856,7 +856,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     onClick={onExportBackup}
                     className="erp-btn-secondary px-3.5 h-[34px] rounded-[6px] font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Download className="w-4 h-4 text-[#0f5c4c]" />
+                    <Download className="w-4 h-4 text-[#0b3a78]" />
                     <span>Pehle JSON Backup Download Karein</span>
                   </button>
                 )}
@@ -918,19 +918,19 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         {/* ==================== TAB: PHONE WI-FI GATEWAY SETUP ==================== */}
         {activeTab === 'gateway' && (
           <div className="flex-1 min-h-0 overflow-y-auto dairy-scroll pr-0.5 flex flex-col gap-3">
-            <section className="bg-white border border-[#b4d4ca] rounded-[7px] p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <section className="bg-white border border-[#c8d8eb] rounded-[7px] p-3.5 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <div
                   className={`w-10 h-10 rounded-[7px] flex items-center justify-center shrink-0 border ${
                     smsDraft.enabled
-                      ? 'bg-[#ecfdf5] text-[#0f5c4c] border-[#6ee7b7]'
+                      ? 'bg-[#eaf2ff] text-[#0b3a78] border-[#6ee7b7]'
                       : 'bg-slate-100 text-slate-500 border-slate-300'
                   }`}
                 >
                   <MessageSquare className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <div className="font-bold text-[14.5px] text-[#0b3d33]">
+                  <div className="font-bold text-[14.5px] text-[#102f5c]">
                     PC-to-Android Phone Auto SMS (Local Wi-Fi / Hotspot)
                   </div>
                   <div className="text-[12.5px] text-slate-600">
@@ -945,7 +945,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 onClick={handleToggleMasterSms}
                 className={`px-4 h-[36px] rounded-[6px] font-bold text-[13px] cursor-pointer whitespace-nowrap border transition-colors ${
                   smsDraft.enabled
-                    ? 'bg-[#0f5c4c] hover:bg-[#0b473b] text-white border-[#08382e]'
+                    ? 'bg-[#0b3a78] hover:bg-[#0b473b] text-white border-[#08382e]'
                     : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-300'
                 }`}
               >
@@ -954,8 +954,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             </section>
 
             <div className="grid grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-3">
-              <section className="bg-white border border-[#b4d4ca] rounded-[7px] overflow-hidden flex flex-col">
-                <div className="bg-[#126b58] text-white px-3.5 py-2 font-bold text-[13.5px]">
+              <section className="bg-white border border-[#c8d8eb] rounded-[7px] overflow-hidden flex flex-col">
+                <div className="bg-[#0b3a78] text-white px-3.5 py-2 font-bold text-[13.5px]">
                   Local Android SMS Gateway Connection
                 </div>
                 <div
@@ -966,7 +966,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   className="p-3.5 space-y-3"
                 >
                   <div>
-                    <label className="block text-[12.5px] font-semibold text-[#0b3d33] mb-1">
+                    <label className="block text-[12.5px] font-semibold text-[#102f5c] mb-1">
                       Phone Gateway URL
                     </label>
                     <input
@@ -985,7 +985,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-[12.5px] font-semibold text-[#0b3d33] mb-1">
+                    <label className="block text-[12.5px] font-semibold text-[#102f5c] mb-1">
                       Authorization Token / Password (Optional)
                     </label>
                     <div className="flex items-center gap-1.5">
@@ -1017,7 +1017,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-[12.5px] font-semibold text-[#0b3d33] mb-1">
+                    <label className="block text-[12.5px] font-semibold text-[#102f5c] mb-1">
                       Gateway Request Format
                     </label>
                     <select
@@ -1040,8 +1040,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   </div>
 
                   {smsDraft.requestFormat === 'traccar-json' ? (
-                    <div className="bg-[#f1faf6] border border-[#c2ddd5] rounded-[5px] p-2.5 text-[12px] text-[#0b3d33] font-mono leading-relaxed">
-                      <div className="font-sans font-bold text-[#0f5c4c] mb-0.5">
+                    <div className="bg-[#f1faf6] border border-[#c8d8eb] rounded-[5px] p-2.5 text-[12px] text-[#102f5c] font-mono leading-relaxed">
+                      <div className="font-sans font-bold text-[#0b3a78] mb-0.5">
                         JSON POST Payload Sent to Phone:
                       </div>
                       {`POST ${smsDraft.gatewayUrl || 'http://192.168.43.1:8082'}`}
@@ -1097,8 +1097,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               </section>
 
               <div className="flex flex-col gap-3">
-                <section className="bg-white border border-[#b4d4ca] rounded-[7px] overflow-hidden">
-                  <div className="bg-[#126b58] text-white px-3.5 py-2 font-bold text-[13.5px]">
+                <section className="bg-white border border-[#c8d8eb] rounded-[7px] overflow-hidden">
+                  <div className="bg-[#0b3a78] text-white px-3.5 py-2 font-bold text-[13.5px]">
                     Auto-Send Triggers (Background)
                   </div>
                   <div className="p-3.5 space-y-2.5 text-[13.5px]">
@@ -1112,7 +1112,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                             autoSendPurchase: e.target.checked,
                           })
                         }
-                        className="w-4 h-4 accent-[#0f5c4c] cursor-pointer"
+                        className="w-4 h-4 accent-[#0b3a78] cursor-pointer"
                       />
                       <span className="font-medium text-slate-900">
                         Send SMS on Milk Purchase Save
@@ -1128,7 +1128,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                             autoSendSale: e.target.checked,
                           })
                         }
-                        className="w-4 h-4 accent-[#0f5c4c] cursor-pointer"
+                        className="w-4 h-4 accent-[#0b3a78] cursor-pointer"
                       />
                       <span className="font-medium text-slate-900">
                         Send SMS on Milk Sale Save
@@ -1144,7 +1144,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                             autoSendPayment: e.target.checked,
                           })
                         }
-                        className="w-4 h-4 accent-[#0f5c4c] cursor-pointer"
+                        className="w-4 h-4 accent-[#0b3a78] cursor-pointer"
                       />
                       <span className="font-medium text-slate-900">
                         Send SMS on Payment Save
@@ -1153,8 +1153,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   </div>
                 </section>
 
-                <section className="bg-white border border-[#b4d4ca] rounded-[7px] overflow-hidden flex-1">
-                  <div className="bg-[#1565c0] text-white px-3.5 py-2 font-bold text-[13.5px]">
+                <section className="bg-white border border-[#c8d8eb] rounded-[7px] overflow-hidden flex-1">
+                  <div className="bg-[#1d5da8] text-white px-3.5 py-2 font-bold text-[13.5px]">
                     Verify Phone Connection — Send Test SMS
                   </div>
                   <div className="p-3.5 space-y-2.5">
@@ -1197,9 +1197,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         {/* ==================== TAB: EDITABLE SMS TEMPLATES ==================== */}
         {activeTab === 'templates' && (
           <div className="flex-1 min-h-0 flex flex-col gap-3 overflow-y-auto dairy-scroll pr-0.5">
-            <section className="bg-white border border-[#b4d4ca] rounded-[7px] p-3 shrink-0">
+            <section className="bg-white border border-[#c8d8eb] rounded-[7px] p-3 shrink-0">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <span className="text-[12.5px] font-bold text-[#0b3d33]">
+                <span className="text-[12.5px] font-bold text-[#102f5c]">
                   Click a placeholder to insert into the selected template:
                 </span>
                 <button
@@ -1207,7 +1207,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   onClick={handleResetTemplates}
                   className="erp-btn-secondary px-2.5 h-[28px] rounded-[4px] text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                 >
-                  <RotateCcw className="w-3 h-3 text-[#0f5c4c]" />
+                  <RotateCcw className="w-3 h-3 text-[#0b3a78]" />
                   <span>Reset Defaults</span>
                 </button>
               </div>
@@ -1217,7 +1217,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     key={placeholder}
                     type="button"
                     onClick={() => handleInsertPlaceholder(placeholder)}
-                    className="px-2 py-0.5 rounded-[4px] bg-[#edf7f4] hover:bg-[#d1fae5] text-[#0f5c4c] border border-[#a7f3d0] font-mono text-[11.5px] font-semibold cursor-pointer"
+                    className="px-2 py-0.5 rounded-[4px] bg-[#edf7f4] hover:bg-[#dbeafe] text-[#0b3a78] border border-[#bfdbfe] font-mono text-[11.5px] font-semibold cursor-pointer"
                   >
                     {placeholder}
                   </button>
@@ -1245,12 +1245,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     key={key}
                     className={`bg-white border rounded-[7px] p-3 flex flex-col gap-2 ${
                       isFocused
-                        ? 'border-[#0f5c4c] ring-1 ring-[#0f5c4c]/30'
-                        : 'border-[#c2ddd5]'
+                        ? 'border-[#0b3a78] ring-1 ring-[#0b3a78]/30'
+                        : 'border-[#c8d8eb]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <label className="font-bold text-[13.5px] text-[#0b3d33]">
+                      <label className="font-bold text-[13.5px] text-[#102f5c]">
                         {title}
                       </label>
                       <span className="text-[11px] text-slate-500 tabular-num">
@@ -1273,7 +1273,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                       className="erp-input p-2 text-[12.5px] leading-snug resize-none"
                     />
                     <div className="bg-[#f8faf9] border border-[#dcece6] rounded-[4px] px-2.5 py-1.5 text-[11.5px] text-slate-700 leading-snug">
-                      <strong className="text-[#0f5c4c]">Preview: </strong>
+                      <strong className="text-[#0b3a78]">Preview: </strong>
                       {preview}
                     </div>
                   </section>
@@ -1286,7 +1286,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         {/* ==================== TAB: RECENT SMS LOG ==================== */}
         {activeTab === 'logs' && (
           <div className="flex-1 min-h-0 flex flex-col gap-2.5 lg:overflow-hidden">
-            <div className="bg-white border border-[#c2ddd5] rounded-[7px] px-3 py-2 flex flex-wrap items-center gap-2 shrink-0">
+            <div className="bg-white border border-[#c8d8eb] rounded-[7px] px-3 py-2 flex flex-wrap items-center gap-2 shrink-0">
               <div className="relative flex-1 min-w-[180px]">
                 <Search className="w-4 h-4 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
@@ -1324,31 +1324,31 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               )}
             </div>
 
-            <section className="flex-1 min-h-[240px] lg:min-h-0 flex flex-col bg-white border border-[#b4d4ca] rounded-[7px] overflow-hidden">
-              <div className="bg-[#126b58] px-3.5 py-2 text-white font-bold text-[13.5px] flex items-center justify-between gap-2 shrink-0">
+            <section className="flex-1 min-h-[240px] lg:min-h-0 flex flex-col bg-white border border-[#c8d8eb] rounded-[7px] overflow-hidden">
+              <div className="bg-[#0b3a78] px-3.5 py-2 text-white font-bold text-[13.5px] flex items-center justify-between gap-2 shrink-0">
                 <span>Recent SMS Log</span>
-                <span className="text-[12px] font-normal text-[#bbf7d0]">
+                <span className="text-[12px] font-normal text-[#bfdbfe]">
                   Saved offline &amp; included in JSON Backup
                 </span>
               </div>
 
               <div className="dairy-scroll flex-1 overflow-auto">
                 <table className="w-full border-collapse text-[13px] min-w-[760px]">
-                  <thead className="sticky top-0 z-10 bg-[#e2f3ee] text-[#093d32] border-b border-[#b4d4ca]">
+                  <thead className="sticky top-0 z-10 bg-[#eaf2ff] text-[#102f5c] border-b border-[#c8d8eb]">
                     <tr>
-                      <th className="py-2 px-2.5 text-left font-bold border-r border-[#c8e0d8] w-[15%]">
+                      <th className="py-2 px-2.5 text-left font-bold border-r border-[#c8d8eb] w-[15%]">
                         Time
                       </th>
-                      <th className="py-2 px-2.5 text-left font-bold border-r border-[#c8e0d8] w-[17%]">
+                      <th className="py-2 px-2.5 text-left font-bold border-r border-[#c8d8eb] w-[17%]">
                         Party Name
                       </th>
-                      <th className="py-2 px-2.5 text-left font-bold border-r border-[#c8e0d8] w-[14%]">
+                      <th className="py-2 px-2.5 text-left font-bold border-r border-[#c8d8eb] w-[14%]">
                         Mobile Number
                       </th>
-                      <th className="py-2 px-3 text-left font-bold border-r border-[#c8e0d8] w-[36%]">
+                      <th className="py-2 px-3 text-left font-bold border-r border-[#c8d8eb] w-[36%]">
                         Message
                       </th>
-                      <th className="py-2 px-2.5 text-center font-bold border-r border-[#c8e0d8] w-[10%]">
+                      <th className="py-2 px-2.5 text-center font-bold border-r border-[#c8d8eb] w-[10%]">
                         Status
                       </th>
                       <th className="py-2 px-2 text-center font-bold w-[8%]">
@@ -1360,14 +1360,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     {sortedLogs.map((log, idx) => (
                       <tr
                         key={log.id}
-                        className={`border-b border-[#e4f0ec] align-top ${
+                        className={`border-b border-[#f1f6fd] align-top ${
                           idx % 2 === 0 ? 'bg-white' : 'bg-[#f8fcfb]'
                         }`}
                       >
-                        <td className="py-2 px-2.5 text-[12px] text-slate-600 tabular-num border-r border-[#ebf4f1] whitespace-nowrap">
+                        <td className="py-2 px-2.5 text-[12px] text-slate-600 tabular-num border-r border-[#f7faff] whitespace-nowrap">
                           {formatLogTimestamp(log.timestamp)}
                         </td>
-                        <td className="py-2 px-2.5 border-r border-[#ebf4f1]">
+                        <td className="py-2 px-2.5 border-r border-[#f7faff]">
                           <div className="font-semibold text-slate-900">
                             {log.partyName}
                           </div>
@@ -1377,10 +1377,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                             </div>
                           )}
                         </td>
-                        <td className="py-2 px-2.5 font-mono text-[12.5px] tabular-num text-slate-800 border-r border-[#ebf4f1] whitespace-nowrap">
+                        <td className="py-2 px-2.5 font-mono text-[12.5px] tabular-num text-slate-800 border-r border-[#f7faff] whitespace-nowrap">
                           {log.mobile}
                         </td>
-                        <td className="py-2 px-3 text-[12.5px] text-slate-800 border-r border-[#ebf4f1] leading-snug">
+                        <td className="py-2 px-3 text-[12.5px] text-slate-800 border-r border-[#f7faff] leading-snug">
                           <div>{log.message}</div>
                           {log.status === 'Failed' && log.errorDetail && (
                             <div className="text-[11px] text-[#b91c1c] mt-0.5 font-medium">
@@ -1388,9 +1388,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                             </div>
                           )}
                         </td>
-                        <td className="py-2 px-2 text-center border-r border-[#ebf4f1] whitespace-nowrap">
+                        <td className="py-2 px-2 text-center border-r border-[#f7faff] whitespace-nowrap">
                           {log.status === 'Sent' ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-[#ecfdf5] text-[#065f46] border border-[#6ee7b7] text-[11.5px] font-bold">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-[#eaf2ff] text-[#164785] border border-[#6ee7b7] text-[11.5px] font-bold">
                               <CheckCircle2 className="w-3 h-3" />
                               <span>Sent</span>
                             </span>
@@ -1414,7 +1414,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                                   setRetryingId(null);
                                 }
                               }}
-                              className="px-2.5 h-[26px] rounded-[4px] bg-[#1565c0] hover:bg-[#0d47a1] text-white font-semibold text-[11.5px] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap disabled:opacity-60"
+                              className="px-2.5 h-[26px] rounded-[4px] bg-[#1d5da8] hover:bg-[#0d47a1] text-white font-semibold text-[11.5px] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap disabled:opacity-60"
                             >
                               <RefreshCw
                                 className={`w-3 h-3 ${

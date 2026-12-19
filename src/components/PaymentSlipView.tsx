@@ -313,7 +313,7 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
   return (
     <div className="flex-1 min-h-0 flex flex-col bg-white border border-[#b5d6cc] rounded-[8px] shadow-xs lg:overflow-hidden">
       {/* Crisp Full-Width ERP Module Header */}
-      <div className="no-print bg-[#0f5c4c] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shrink-0 border-b border-[#0a4438]">
+      <div className="no-print bg-[#0b3a78] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shrink-0 border-b border-[#0a4438]">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-7 h-7 rounded-[5px] bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
             <FileSpreadsheet className="w-4 h-4 text-white" />
@@ -361,7 +361,7 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
       {/* Structured Filter & Action Toolbar */}
       <div className="no-print bg-[#f4fbf8] border-b border-[#cde3dc] px-3.5 py-2.5 flex flex-wrap items-end gap-2.5 shrink-0">
         <div>
-          <label className="block text-[11.5px] font-bold text-[#0f473b] mb-0.5">
+          <label className="block text-[11.5px] font-bold text-[#17365f] mb-0.5">
             Month &amp; Year
           </label>
           <select
@@ -378,7 +378,7 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
         </div>
 
         <div>
-          <label className="block text-[11.5px] font-bold text-[#0f473b] mb-0.5">
+          <label className="block text-[11.5px] font-bold text-[#17365f] mb-0.5">
             From Date
           </label>
           <input
@@ -393,7 +393,7 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
         </div>
 
         <div>
-          <label className="block text-[11.5px] font-bold text-[#0f473b] mb-0.5">
+          <label className="block text-[11.5px] font-bold text-[#17365f] mb-0.5">
             To Date
           </label>
           <input
@@ -408,7 +408,7 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
         </div>
 
         <div>
-          <label className="block text-[11.5px] font-bold text-[#0f473b] mb-0.5">
+          <label className="block text-[11.5px] font-bold text-[#17365f] mb-0.5">
             Bill Type
           </label>
           <select
@@ -422,7 +422,7 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
         </div>
 
         <div>
-          <label className="block text-[11.5px] font-bold text-[#0f473b] mb-0.5">
+          <label className="block text-[11.5px] font-bold text-[#17365f] mb-0.5">
             Payments Scope
           </label>
           <select
@@ -438,7 +438,7 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
         </div>
 
         <div>
-          <label className="block text-[11.5px] font-bold text-[#0f473b] mb-0.5">
+          <label className="block text-[11.5px] font-bold text-[#17365f] mb-0.5">
             Area Filter
           </label>
           <select
@@ -457,7 +457,7 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
 
         {viewMode === 'bulk-slips' && (
           <div>
-            <label className="block text-[11.5px] font-bold text-[#0f473b] mb-0.5">
+            <label className="block text-[11.5px] font-bold text-[#17365f] mb-0.5">
               A4 Layout
             </label>
             <select
@@ -489,7 +489,7 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
               onClick={handleSendAllSlipsSms}
               className="erp-btn-secondary h-[34px] px-3.5 rounded-[5px] text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap disabled:opacity-60"
             >
-              <MessageSquare className="w-3.5 h-3.5 text-[#0f5c4c]" />
+              <MessageSquare className="w-3.5 h-3.5 text-[#0b3a78]" />
               <span>
                 {sendingBulk ? 'Sending SMS...' : 'Send Bill SMS'}
               </span>
@@ -541,12 +541,12 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
               return (
                 <article
                   key={slip.partyCode}
-                  className={`bulk-slip-card bg-white border border-[#0f5c4c] rounded-[6px] p-3.5 text-slate-900 shadow-xs ${
+                  className={`bulk-slip-card bg-white border border-[#0b3a78] rounded-[6px] p-3.5 text-slate-900 shadow-xs ${
                     isPageEnd ? 'bulk-slip-page-break' : ''
                   }`}
                 >
                   {/* Slip Header */}
-                  <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#0f5c4c] pb-2 mb-2.5">
+                  <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#0b3a78] pb-2 mb-2.5">
                     <div>
                       <h3 className="font-bold text-[16px] text-[#0b4a3d] tracking-tight">
                         {dairyName}
@@ -574,7 +574,7 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
                           onClick={() => handleSendSingleSlipSms(slip)}
                           className="no-print erp-btn-secondary h-[30px] px-2.5 rounded-[5px] text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap disabled:opacity-60"
                         >
-                          <MessageSquare className="w-3.5 h-3.5 text-[#0f5c4c]" />
+                          <MessageSquare className="w-3.5 h-3.5 text-[#0b3a78]" />
                           <span>
                             {sendingCode === slip.partyCode
                               ? 'Sending...'
@@ -614,7 +614,7 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
                     <div className="overflow-x-auto">
                       <table className="w-full border-collapse text-[12.5px] border border-[#b5d2c9] tabular-num">
                         <thead>
-                          <tr className="bg-[#e3f4ee] text-[#094538] border-b border-[#b5d2c9]">
+                          <tr className="bg-[#e3f4ee] text-[#17365f] border-b border-[#b5d2c9]">
                             <th className="py-1.5 px-2.5 text-left border-r border-[#b5d2c9] font-bold">
                               Milk Category
                             </th>
@@ -630,42 +630,42 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
                           </tr>
                         </thead>
                         <tbody>
-                          <tr className="border-b border-[#e2efea]">
-                            <td className="py-1 px-2.5 font-medium border-r border-[#e2efea]">
+                          <tr className="border-b border-[#f1f6fd]">
+                            <td className="py-1 px-2.5 font-medium border-r border-[#f1f6fd]">
                               Buffalow (B)
                             </td>
-                            <td className="py-1 px-2.5 text-right border-r border-[#e2efea]">
+                            <td className="py-1 px-2.5 text-right border-r border-[#f1f6fd]">
                               {slip.buffLitre.toFixed(1)}
                             </td>
-                            <td className="py-1 px-2.5 text-right border-r border-[#e2efea]">
+                            <td className="py-1 px-2.5 text-right border-r border-[#f1f6fd]">
                               {slip.buffKFat.toFixed(2)}
                             </td>
                             <td className="py-1 px-2.5 text-right">
                               {slip.buffAmount.toFixed(2)}
                             </td>
                           </tr>
-                          <tr className="border-b border-[#e2efea]">
-                            <td className="py-1 px-2.5 font-medium border-r border-[#e2efea]">
+                          <tr className="border-b border-[#f1f6fd]">
+                            <td className="py-1 px-2.5 font-medium border-r border-[#f1f6fd]">
                               Cow (C)
                             </td>
-                            <td className="py-1 px-2.5 text-right border-r border-[#e2efea]">
+                            <td className="py-1 px-2.5 text-right border-r border-[#f1f6fd]">
                               {slip.cowLitre.toFixed(1)}
                             </td>
-                            <td className="py-1 px-2.5 text-right border-r border-[#e2efea]">
+                            <td className="py-1 px-2.5 text-right border-r border-[#f1f6fd]">
                               {slip.cowKFat.toFixed(2)}
                             </td>
                             <td className="py-1 px-2.5 text-right">
                               {slip.cowAmount.toFixed(2)}
                             </td>
                           </tr>
-                          <tr className="border-b border-[#e2efea]">
-                            <td className="py-1 px-2.5 font-medium border-r border-[#e2efea]">
+                          <tr className="border-b border-[#f1f6fd]">
+                            <td className="py-1 px-2.5 font-medium border-r border-[#f1f6fd]">
                               Special (SP)
                             </td>
-                            <td className="py-1 px-2.5 text-right border-r border-[#e2efea]">
+                            <td className="py-1 px-2.5 text-right border-r border-[#f1f6fd]">
                               {slip.spLitre.toFixed(1)}
                             </td>
-                            <td className="py-1 px-2.5 text-right border-r border-[#e2efea]">
+                            <td className="py-1 px-2.5 text-right border-r border-[#f1f6fd]">
                               0.00
                             </td>
                             <td className="py-1 px-2.5 text-right">
@@ -726,7 +726,7 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
                         </div>
                       </div>
 
-                      <div className="mt-2.5 pt-2 border-t border-[#0f5c4c] flex justify-between items-center gap-2 text-[14px] font-extrabold text-[#0026b8]">
+                      <div className="mt-2.5 pt-2 border-t border-[#0b3a78] flex justify-between items-center gap-2 text-[14px] font-extrabold text-[#0026b8]">
                         <span>Net Payable / Remaining Balance:</span>
                         <span className="whitespace-nowrap">
                           ₹ {slip.netPayable.toFixed(2)}
@@ -840,7 +840,7 @@ export const PaymentSlipView: React.FC<PaymentSlipViewProps> = ({
                             type="button"
                             disabled={sendingCode === slip.partyCode}
                             onClick={() => handleSendSingleSlipSms(slip)}
-                            className="px-2 h-[22px] rounded-[3px] bg-[#edf7f4] hover:bg-[#d1fae5] text-[#0f5c4c] border border-[#a7f3d0] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap disabled:opacity-50"
+                            className="px-2 h-[22px] rounded-[3px] bg-[#edf7f4] hover:bg-[#dbeafe] text-[#0b3a78] border border-[#bfdbfe] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap disabled:opacity-50"
                           >
                             <MessageSquare className="w-3 h-3" />
                             <span>

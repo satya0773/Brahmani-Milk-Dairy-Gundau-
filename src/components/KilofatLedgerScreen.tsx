@@ -271,8 +271,8 @@ function buildCardCanvas(
   ctx.clip();
 
   const hGrad = ctx.createLinearGradient(cardX, pad, cardX + cardW, pad + headerH);
-  hGrad.addColorStop(0, '#0a4539');
-  hGrad.addColorStop(0.6, '#0f6a56');
+  hGrad.addColorStop(0, '#082650');
+  hGrad.addColorStop(0.6, '#0b3a78');
   hGrad.addColorStop(1, '#148068');
   ctx.fillStyle = hGrad;
   ctx.fillRect(cardX, pad, cardW, headerH);
@@ -286,7 +286,7 @@ function buildCardCanvas(
   ctx.strokeStyle = 'rgba(255,255,255,0.28)';
   ctx.lineWidth = 1;
   ctx.stroke();
-  ctx.fillStyle = '#d1fae5';
+  ctx.fillStyle = '#dbeafe';
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
   ctx.fillText(badgeText, innerX + 12, pad + 36);
@@ -300,7 +300,7 @@ function buildCardCanvas(
   drawRoundedRect(ctx, innerX, pad + 96, datePillW, 30, 10);
   ctx.fillStyle = '#ffffff';
   ctx.fill();
-  ctx.fillStyle = '#0a4539';
+  ctx.fillStyle = '#082650';
   ctx.fillText(periodText, innerX + 14, pad + 111);
 
   const iconBoxX = cardX + cardW - 24 - 56;
@@ -316,7 +316,7 @@ function buildCardCanvas(
   ctx.bezierCurveTo(iconBoxX + 41, iconBoxY + 29, iconBoxX + 42, iconBoxY + 41, iconBoxX + 28, iconBoxY + 42);
   ctx.bezierCurveTo(iconBoxX + 14, iconBoxY + 41, iconBoxX + 15, iconBoxY + 29, iconBoxX + 28, iconBoxY + 14);
   ctx.closePath();
-  ctx.fillStyle = '#d1fae5';
+  ctx.fillStyle = '#dbeafe';
   ctx.fill();
 
   let curY = pad + headerH + 22;
@@ -346,13 +346,13 @@ function buildCardCanvas(
       main: fmtKf(summary.bachatKf),
       sub: 'किलोफेंट',
       foot: `${fmtNum(summary.dora, 2)} डोरा`,
-      bg: isGain ? '#ecfdf5' : '#fef2f2',
-      border: isGain ? '#a7f3d0' : '#fecaca',
+      bg: isGain ? '#eaf2ff' : '#fef2f2',
+      border: isGain ? '#bfdbfe' : '#fecaca',
       accent: isGain ? '#059669' : '#dc2626',
-      labelColor: isGain ? '#065f46' : '#991b1b',
-      mainColor: isGain ? '#064e3b' : '#7f1d1d',
+      labelColor: isGain ? '#164785' : '#991b1b',
+      mainColor: isGain ? '#17365f' : '#7f1d1d',
       subColor: isGain ? '#047857' : '#b91c1c',
-      footColor: isGain ? '#065f46' : '#991b1b',
+      footColor: isGain ? '#164785' : '#991b1b',
     },
   ];
 
@@ -407,7 +407,7 @@ function buildCardCanvas(
 
   curY += 20;
   drawRoundedRect(ctx, innerX, curY + 4, 4, 15, 2);
-  ctx.fillStyle = '#0f6a56';
+  ctx.fillStyle = '#0b3a78';
   ctx.fill();
   ctx.font = `700 13.5px ${FONT_STACK}`;
   ctx.fillStyle = '#334155';
@@ -489,7 +489,7 @@ function buildCardCanvas(
 
     ctx.textAlign = 'left';
     ctx.font = `${row.isSubtotal ? '700' : '600'} 13.5px ${FONT_STACK}`;
-    ctx.fillStyle = row.isSubtotal ? '#0a4539' : '#0f172a';
+    ctx.fillStyle = row.isSubtotal ? '#082650' : '#0f172a';
     ctx.fillText(row.label, textStartX, midY);
 
     if (row.subLabel) {
@@ -500,7 +500,7 @@ function buildCardCanvas(
 
     ctx.textAlign = 'right';
     ctx.font = `${row.isSubtotal ? '700' : '600'} 14px ${FONT_STACK}`;
-    ctx.fillStyle = row.isSubtotal ? '#0a4539' : '#1e293b';
+    ctx.fillStyle = row.isSubtotal ? '#082650' : '#1e293b';
     ctx.fillText(fmtNum(row.litre), colLitreRight, ry + rh / 2);
 
     if (row.hasFatBadge) {
@@ -525,7 +525,7 @@ function buildCardCanvas(
 
     ctx.textAlign = 'right';
     ctx.font = `700 14px ${FONT_STACK}`;
-    ctx.fillStyle = row.isSubtotal || row.isHighlightIn ? '#0a4539' : '#1e293b';
+    ctx.fillStyle = row.isSubtotal || row.isHighlightIn ? '#082650' : '#1e293b';
     ctx.fillText(fmtKf(row.kf), colKfRight, ry + rh / 2);
 
     ry += rh;
@@ -537,11 +537,11 @@ function buildCardCanvas(
   ctx.save();
   drawRoundedRect(ctx, innerX, curY, innerW, savBoxH, 14);
   const sGrad = ctx.createLinearGradient(innerX, curY, innerX + innerW, curY + savBoxH);
-  sGrad.addColorStop(0, isGain ? '#ecfdf5' : '#fef2f2');
-  sGrad.addColorStop(1, isGain ? '#d1fae5' : '#fee2e2');
+  sGrad.addColorStop(0, isGain ? '#eaf2ff' : '#fef2f2');
+  sGrad.addColorStop(1, isGain ? '#dbeafe' : '#fee2e2');
   ctx.fillStyle = sGrad;
   ctx.fill();
-  ctx.strokeStyle = isGain ? '#34d399' : '#f87171';
+  ctx.strokeStyle = isGain ? '#7fa6d9' : '#f87171';
   ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.clip();
@@ -552,7 +552,7 @@ function buildCardCanvas(
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.font = `700 17px ${FONT_STACK}`;
-  ctx.fillStyle = isGain ? '#064e3b' : '#7f1d1d';
+  ctx.fillStyle = isGain ? '#17365f' : '#7f1d1d';
   ctx.fillText(isGain ? 'कुल बचत' : 'कुल घटत', innerX + 22, curY + 26);
 
   ctx.font = `600 12px ${FONT_STACK}`;
@@ -565,12 +565,12 @@ function buildCardCanvas(
 
   const qtySign = summary.diffLitre > 0 ? '+' : '';
   ctx.font = `600 11px ${FONT_STACK}`;
-  ctx.fillStyle = isGain ? '#065f46' : '#991b1b';
+  ctx.fillStyle = isGain ? '#164785' : '#991b1b';
   ctx.fillText(`मात्रा फ़र्क: ${qtySign}${fmtNum(summary.diffLitre)} L`, innerX + 22, curY + 73);
 
   ctx.textAlign = 'right';
   ctx.font = `800 23px ${FONT_STACK}`;
-  ctx.fillStyle = isGain ? '#064e3b' : '#7f1d1d';
+  ctx.fillStyle = isGain ? '#17365f' : '#7f1d1d';
   ctx.fillText(`${fmtKf(summary.bachatKf)} किलोफेंट`, innerX + innerW - 18, curY + 32);
 
   const doraLabel = `${fmtNum(summary.dora, 2)} डोरा`;
@@ -892,7 +892,7 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
                 createKilofatRow({ date: toDate, label: `${defaultPrefix} ${prev.length + 1}` }),
               ])
             }
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[12px] font-semibold bg-[#0f6a56] text-white hover:bg-[#0a4539] cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[12px] font-semibold bg-[#0b3a78] text-white hover:bg-[#082650] cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>जोड़ें</span>
@@ -978,7 +978,7 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
               </div>
               <div className="col-span-3 sm:col-span-1 text-right">
                 <div className="text-[10.5px] font-semibold text-slate-500">KF</div>
-                <div className="h-8 flex items-center justify-end text-[13px] font-bold text-[#0a4539]">
+                <div className="h-8 flex items-center justify-end text-[13px] font-bold text-[#082650]">
                   {fmtKf(calcKf(row.litre, row.fat))}
                 </div>
               </div>
@@ -1083,11 +1083,11 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
             <span>वापस</span>
           </button>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-[#0f6a56] text-white flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-[#0b3a78] text-white flex items-center justify-center">
               <FileText className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="font-hindi font-bold text-[17px] leading-tight text-[#0a4539]">
+              <h2 className="font-hindi font-bold text-[17px] leading-tight text-[#082650]">
                 किलोफेंट लेजर (Kilofat Ledger)
               </h2>
               <p className="text-[11.5px] text-slate-500">
@@ -1102,7 +1102,7 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
             onClick={() => setActiveTab('milaan')}
             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[13px] font-bold cursor-pointer ${
               activeTab === 'milaan'
-                ? 'bg-[#0f6a56] text-white shadow-sm'
+                ? 'bg-[#0b3a78] text-white shadow-sm'
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }`}
           >
@@ -1114,7 +1114,7 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
             onClick={() => setActiveTab('history')}
             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[13px] font-bold cursor-pointer ${
               activeTab === 'history'
-                ? 'bg-[#0f6a56] text-white shadow-sm'
+                ? 'bg-[#0b3a78] text-white shadow-sm'
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }`}
           >
@@ -1125,7 +1125,7 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
       </div>
 
       {statusMessage && (
-        <div className="no-print max-w-[1320px] mx-auto mb-3 rounded-lg bg-[#ecfdf5] border border-emerald-300 text-emerald-900 px-3.5 py-2 text-[13px] font-semibold">
+        <div className="no-print max-w-[1320px] mx-auto mb-3 rounded-lg bg-[#eaf2ff] border border-emerald-300 text-emerald-900 px-3.5 py-2 text-[13px] font-semibold">
           {statusMessage}
         </div>
       )}
@@ -1241,7 +1241,7 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => void handleSave()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0f6a56] text-white font-bold text-[13.5px] hover:bg-[#0a4539] cursor-pointer shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0b3a78] text-white font-bold text-[13.5px] hover:bg-[#082650] cursor-pointer shadow-sm"
                 >
                   <Save className="w-4 h-4" />
                   <span>{editingId ? 'अपडेट सेव करें' : 'लेजर सेव करें'}</span>
@@ -1286,17 +1286,17 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
             </div>
 
             <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-md">
-              <div className="bg-gradient-to-br from-[#0a4539] via-[#0f6a56] to-[#148068] text-white p-5">
+              <div className="bg-gradient-to-br from-[#082650] via-[#0b3a78] to-[#148068] text-white p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <div className="inline-block px-3 py-0.5 rounded-full bg-white/15 border border-white/25 text-[#d1fae5] text-[11px] font-semibold mb-2">
+                    <div className="inline-block px-3 py-0.5 rounded-full bg-white/15 border border-white/25 text-[#dbeafe] text-[11px] font-semibold mb-2">
                       {dairyName || 'ब्राह्मणी मिल्क डेयरी'} • किलोफेंट लेजर
                     </div>
                     <h3 className="font-hindi text-[21px] font-bold leading-snug">दूध खरीदी एवं बचत विवरण</h3>
-                    <div className="mt-2.5 inline-block bg-white text-[#0a4539] px-3.5 py-1 rounded-lg text-[12.5px] font-bold">{periodLabel}</div>
+                    <div className="mt-2.5 inline-block bg-white text-[#082650] px-3.5 py-1 rounded-lg text-[12.5px] font-bold">{periodLabel}</div>
                   </div>
                   <div className="w-12 h-12 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
-                    <Droplets className="w-6 h-6 text-[#d1fae5]" />
+                    <Droplets className="w-6 h-6 text-[#dbeafe]" />
                   </div>
                 </div>
               </div>
@@ -1355,10 +1355,10 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
                               {row.hasFat ? row.fat : '—'}
                             </span>
                           </td>
-                          <td className="text-right px-3 py-2 font-bold text-[#0a4539]">{fmtKf(row.kf)}</td>
+                          <td className="text-right px-3 py-2 font-bold text-[#082650]">{fmtKf(row.kf)}</td>
                         </tr>
                       ))}
-                      <tr className="bg-[#eef7f5] font-bold text-[#0a4539] border-t-2 border-emerald-300">
+                      <tr className="bg-[#eef7f5] font-bold text-[#082650] border-t-2 border-emerald-300">
                         <td className="px-3 py-2.5">{hasOpening || hasSale ? 'कुल OUT (बिक्री+टैंकर+स्टॉक)' : 'कुल (टैंकर + स्टॉक)'}</td>
                         <td className="text-right px-2 py-2.5">{fmtNum(hasOpening || hasSale ? summary.outLitre : summary.totalOutNoSaleLitre)}</td>
                         <td className="text-center px-2 py-2.5">
@@ -1460,7 +1460,7 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
                   })}
                 </tbody>
                 <tfoot>
-                  <tr className="bg-[#eef7f5] font-bold text-[#0a4539] border-t-2 border-emerald-300">
+                  <tr className="bg-[#eef7f5] font-bold text-[#082650] border-t-2 border-emerald-300">
                     <td className="px-3 py-2.5">कुल योग</td>
                     <td className="text-right px-2.5 py-2.5"><div>{fmtNum(historyTotals.purchaseLitre)}</div><div className="text-[11px]">{fmtKf(historyTotals.purchaseKFat)} KF</div></td>
                     <td className="text-right px-2.5 py-2.5"><div>{fmtNum(historyTotals.saleLitre)}</div><div className="text-[11px]">{fmtKf(historyTotals.saleKFat)} KF</div></td>

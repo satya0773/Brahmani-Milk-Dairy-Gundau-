@@ -112,7 +112,7 @@ export function LoginScreen({ dairyName, onLoginSuccess }: LoginScreenProps) {
   return (
     <div className="erp-shell-bg min-h-screen w-full flex items-center justify-center p-4">
       <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl border border-[#b9ddd4] overflow-hidden">
-        <div className="bg-gradient-to-r from-[#0b4f41] via-[#0f5c4c] to-[#157560] px-6 py-6 text-white text-center">
+        <div className="bg-gradient-to-r from-[#0b2f63] via-[#0b3a78] to-[#1555a6] px-6 py-6 text-white text-center">
           <img
             src={dairyLogo}
             alt={dairyName}
@@ -121,14 +121,14 @@ export function LoginScreen({ dairyName, onLoginSuccess }: LoginScreenProps) {
           <h1 className="text-[20px] font-bold tracking-wide leading-tight">
             {dairyName}
           </h1>
-          <p className="font-tagline text-[#d1fae5] text-[14px] mt-1">
+          <p className="font-tagline text-[#dbeafe] text-[14px] mt-1">
             Pure Milk... Healthy Life...
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4 text-[#1f2937]">
           <div className="text-center">
-            <p className="text-[14px] font-bold text-[#0b4f41]">
+            <p className="text-[14px] font-bold text-[#0b2f63]">
               Software Login
             </p>
             <p className="text-[12px] text-[#64748b] mt-0.5">
@@ -137,7 +137,7 @@ export function LoginScreen({ dairyName, onLoginSuccess }: LoginScreenProps) {
           </div>
 
           <div>
-            <label className="block text-[12px] font-semibold text-[#0b4f41] mb-1">
+            <label className="block text-[12px] font-semibold text-[#0b2f63] mb-1">
               Firebase Email ID
             </label>
             <div className="relative">
@@ -148,7 +148,7 @@ export function LoginScreen({ dairyName, onLoginSuccess }: LoginScreenProps) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@example.com"
-                className="w-full pl-9 pr-3 py-2.5 text-[13.5px] rounded-lg border border-[#cbd5e1] focus:outline-none focus:border-[#0f5c4c] focus:ring-2 focus:ring-[#0f5c4c]/15"
+                className="w-full pl-9 pr-3 py-2.5 text-[13.5px] rounded-lg border border-[#cbd5e1] focus:outline-none focus:border-[#0b3a78] focus:ring-2 focus:ring-[#0b3a78]/15"
                 required
               />
             </div>
@@ -156,14 +156,14 @@ export function LoginScreen({ dairyName, onLoginSuccess }: LoginScreenProps) {
 
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="block text-[12px] font-semibold text-[#0b4f41]">
+              <label className="block text-[12px] font-semibold text-[#0b2f63]">
                 Password
               </label>
               <button
                 type="button"
                 disabled={busy || resetBusy}
                 onClick={handleForgotPassword}
-                className="text-[11.5px] font-semibold text-[#0f5c4c] hover:underline disabled:opacity-60 cursor-pointer"
+                className="text-[11.5px] font-semibold text-[#0b3a78] hover:underline disabled:opacity-60 cursor-pointer"
               >
                 {resetBusy ? 'Bhej rahe hain...' : 'Forgot Password?'}
               </button>
@@ -176,14 +176,14 @@ export function LoginScreen({ dairyName, onLoginSuccess }: LoginScreenProps) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password dalein"
-                className="w-full pl-9 pr-10 py-2.5 text-[13.5px] rounded-lg border border-[#cbd5e1] focus:outline-none focus:border-[#0f5c4c] focus:ring-2 focus:ring-[#0f5c4c]/15"
+                className="w-full pl-9 pr-10 py-2.5 text-[13.5px] rounded-lg border border-[#cbd5e1] focus:outline-none focus:border-[#0b3a78] focus:ring-2 focus:ring-[#0b3a78]/15"
                 required
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#64748b] hover:text-[#0b4f41] cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#64748b] hover:text-[#0b2f63] cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff className="w-4 h-4" />
@@ -201,7 +201,7 @@ export function LoginScreen({ dairyName, onLoginSuccess }: LoginScreenProps) {
           )}
 
           {infoMessage && (
-            <div className="px-3 py-2 rounded-lg bg-[#ecfdf5] border border-[#6ee7b7] text-[#065f46] text-[12px] font-medium">
+            <div className="px-3 py-2 rounded-lg bg-[#eaf2ff] border border-[#6ee7b7] text-[#164785] text-[12px] font-medium">
               {infoMessage}
             </div>
           )}
@@ -209,7 +209,7 @@ export function LoginScreen({ dairyName, onLoginSuccess }: LoginScreenProps) {
           <button
             type="submit"
             disabled={busy || resetBusy}
-            className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#0f5c4c] hover:bg-[#0b4f41] text-white text-[14px] font-bold transition disabled:opacity-60 cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#0b3a78] hover:bg-[#0b2f63] text-white text-[14px] font-bold transition disabled:opacity-60 cursor-pointer"
           >
             {busy ? (
               <>

@@ -32,6 +32,8 @@ type GroupId = HeaderMenuGroup['id'];
 
 const GROUP_ICONS: Record<GroupId, IconComponent> = {
   master: Milk,
+  purchase: Milk,
+  sell: ShoppingCart,
   report: BarChart3,
   payment: Wallet,
   calculation: Droplets,
@@ -82,6 +84,8 @@ export const MainSidebar: React.FC<MainSidebarProps> = ({
     const activeGroup = findGroupForScreen(activeScreen);
     return {
       master: true,
+      purchase: true,
+      sell: true,
       report: activeGroup === 'report',
       payment: true,
       calculation: true,
@@ -174,7 +178,7 @@ export const MainSidebar: React.FC<MainSidebarProps> = ({
         ref={mobileNavRef}
         onKeyDown={handleMobileKeyDown}
         aria-label="Dairy Navigation Menu"
-        className="no-print flex lg:hidden items-center gap-1.5 px-3 py-2 bg-[#0c4d40] border-b border-[#08342b] overflow-x-auto dairy-scroll shrink-0"
+        className="no-print flex lg:hidden items-center gap-1.5 px-3 py-2 bg-[#0b326b] border-b border-[#08342b] overflow-x-auto dairy-scroll shrink-0"
       >
         {mobileItems.map(({ id, label, Icon }) => {
           const isActive = id !== 'exit' && id === activeScreen;
@@ -185,9 +189,9 @@ export const MainSidebar: React.FC<MainSidebarProps> = ({
               type="button"
               data-mobile-nav="true"
               onClick={() => (isExit ? onExitClick() : onSelectScreen(id))}
-              className={`h-[34px] px-3 rounded-[6px] inline-flex items-center gap-1.5 text-[13px] whitespace-nowrap shrink-0 cursor-pointer transition-colors border focus:outline-none focus-visible:ring-2 focus-visible:ring-[#86efac] ${
+              className={`h-[34px] px-3 rounded-[6px] inline-flex items-center gap-1.5 text-[13px] whitespace-nowrap shrink-0 cursor-pointer transition-colors border focus:outline-none focus-visible:ring-2 focus-visible:ring-[#93c5fd] ${
                 isActive
-                  ? 'bg-[#e6f7f2] text-[#094538] font-bold border-[#34d399] shadow-xs'
+                  ? 'bg-[#e6f7f2] text-[#17365f] font-bold border-[#7fa6d9] shadow-xs'
                   : isExit
                     ? 'bg-[#7f1d1d]/55 text-[#fecaca] font-semibold border-[#ef4444]/40 hover:bg-[#991b1b]/75'
                     : 'bg-white/8 text-[#e6f5f1] font-medium border-white/10 hover:bg-white/15'
@@ -212,9 +216,9 @@ export const MainSidebar: React.FC<MainSidebarProps> = ({
           type="button"
           data-nav-btn="true"
           onClick={() => onSelectScreen('home')}
-          className={`w-full h-[36px] px-3 rounded-[6px] flex items-center gap-2.5 text-left text-[13.5px] whitespace-nowrap shrink-0 cursor-pointer transition-all border focus:outline-none focus-visible:ring-2 focus-visible:ring-[#86efac] ${
+          className={`w-full h-[36px] px-3 rounded-[6px] flex items-center gap-2.5 text-left text-[13.5px] whitespace-nowrap shrink-0 cursor-pointer transition-all border focus:outline-none focus-visible:ring-2 focus-visible:ring-[#93c5fd] ${
             activeScreen === 'home'
-              ? 'bg-[#eaf8f4] text-[#094538] font-bold border-[#34d399] shadow-xs'
+              ? 'bg-[#eaf8f4] text-[#17365f] font-bold border-[#7fa6d9] shadow-xs'
               : 'bg-transparent text-[#e2f5ef] font-medium border-transparent hover:bg-white/10 hover:border-white/15 hover:text-white'
           }`}
         >
@@ -241,10 +245,10 @@ export const MainSidebar: React.FC<MainSidebarProps> = ({
                 data-nav-btn="true"
                 aria-expanded={isOpen}
                 onClick={() => toggleGroup(group.id)}
-                className={`w-full h-[32px] px-2.5 rounded-[5px] flex items-center justify-between gap-2 text-left text-[12.5px] font-bold tracking-wide uppercase cursor-pointer transition-colors border focus:outline-none focus-visible:ring-2 focus-visible:ring-[#86efac] ${
+                className={`w-full h-[32px] px-2.5 rounded-[5px] flex items-center justify-between gap-2 text-left text-[12.5px] font-bold tracking-wide uppercase cursor-pointer transition-colors border focus:outline-none focus-visible:ring-2 focus-visible:ring-[#93c5fd] ${
                   hasActiveChild
-                    ? 'bg-white/15 text-[#d1fae5] border-white/20'
-                    : 'bg-white/5 text-[#a7f3d0] border-transparent hover:bg-white/12 hover:text-white'
+                    ? 'bg-white/15 text-[#dbeafe] border-white/20'
+                    : 'bg-white/5 text-[#bfdbfe] border-transparent hover:bg-white/12 hover:text-white'
                 }`}
               >
                 <span className="flex items-center gap-2 min-w-0">
@@ -269,9 +273,9 @@ export const MainSidebar: React.FC<MainSidebarProps> = ({
                         type="button"
                         data-nav-btn="true"
                         onClick={() => onSelectScreen(item.screen)}
-                        className={`w-full h-[32px] px-2.5 rounded-[5px] flex items-center gap-2 text-left text-[13px] whitespace-nowrap shrink-0 cursor-pointer transition-all border focus:outline-none focus-visible:ring-2 focus-visible:ring-[#86efac] ${
+                        className={`w-full h-[32px] px-2.5 rounded-[5px] flex items-center gap-2 text-left text-[13px] whitespace-nowrap shrink-0 cursor-pointer transition-all border focus:outline-none focus-visible:ring-2 focus-visible:ring-[#93c5fd] ${
                           isActive
-                            ? 'bg-[#eaf8f4] text-[#094538] font-bold border-[#34d399] shadow-xs'
+                            ? 'bg-[#eaf8f4] text-[#17365f] font-bold border-[#7fa6d9] shadow-xs'
                             : 'bg-transparent text-[#e2f5ef] font-medium border-transparent hover:bg-white/10 hover:text-white'
                         }`}
                       >
@@ -296,9 +300,9 @@ export const MainSidebar: React.FC<MainSidebarProps> = ({
             type="button"
             data-nav-btn="true"
             onClick={() => onSelectScreen('settings')}
-            className={`w-full h-[35px] px-3 rounded-[6px] flex items-center gap-2.5 text-left text-[13px] whitespace-nowrap shrink-0 cursor-pointer transition-all border focus:outline-none focus-visible:ring-2 focus-visible:ring-[#86efac] ${
+            className={`w-full h-[35px] px-3 rounded-[6px] flex items-center gap-2.5 text-left text-[13px] whitespace-nowrap shrink-0 cursor-pointer transition-all border focus:outline-none focus-visible:ring-2 focus-visible:ring-[#93c5fd] ${
               activeScreen === 'settings'
-                ? 'bg-[#eaf8f4] text-[#094538] font-bold border-[#34d399] shadow-xs'
+                ? 'bg-[#eaf8f4] text-[#17365f] font-bold border-[#7fa6d9] shadow-xs'
                 : 'bg-white/8 text-[#e2f5ef] font-semibold border-white/15 hover:bg-white/15 hover:text-white'
             }`}
           >

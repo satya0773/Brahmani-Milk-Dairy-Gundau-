@@ -224,15 +224,15 @@ export const TraderEntryView: React.FC<TraderEntryViewProps> = ({
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-white border border-[#a8cfc4] rounded-[8px] shadow-xs overflow-hidden">
+    <div className="flex-1 min-h-0 flex flex-col bg-white border border-[#c8d8eb] rounded-[8px] shadow-xs overflow-hidden">
       {/* Crisp Professional Module Header */}
-      <div className="no-print bg-[#0f5c4c] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div className="no-print bg-[#0b3a78] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
-          <Handshake className="w-5 h-5 text-[#86efac] shrink-0" />
+          <Handshake className="w-5 h-5 text-[#93c5fd] shrink-0" />
           <h2 className="font-bold text-[16px] tracking-tight whitespace-nowrap">
             Trader Entry
           </h2>
-          <span className="hidden sm:inline text-[12px] text-[#bbf7d0] whitespace-nowrap">
+          <span className="hidden sm:inline text-[12px] text-[#bfdbfe] whitespace-nowrap">
             · {traders.length} Registered Traders
           </span>
         </div>
@@ -273,7 +273,7 @@ export const TraderEntryView: React.FC<TraderEntryViewProps> = ({
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 min-h-0 p-3 sm:p-3.5 bg-[#f4faf8] flex flex-col gap-3 overflow-y-auto lg:overflow-hidden">
+      <div className="flex-1 min-h-0 p-3 sm:p-3.5 bg-[#f7faff] flex flex-col gap-3 overflow-y-auto lg:overflow-hidden">
         {/* 2-Column Responsive Split */}
         <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[43%_1fr] gap-3.5 lg:overflow-hidden">
           {/* Left Form Panel */}
@@ -282,10 +282,10 @@ export const TraderEntryView: React.FC<TraderEntryViewProps> = ({
             onKeyDown={(e) =>
               handleFormEnterNavigation(e, formRef.current, saveBtnRef.current)
             }
-            className="bg-white border border-[#c2ddd5] rounded-[7px] p-3.5 flex flex-col gap-2.5 overflow-y-auto dairy-scroll"
+            className="bg-white border border-[#c8d8eb] rounded-[7px] p-3.5 flex flex-col gap-2.5 overflow-y-auto dairy-scroll"
           >
             <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] items-center gap-1 sm:gap-2.5">
-              <label className="text-[13.5px] font-semibold text-[#0b3d33]">
+              <label className="text-[13.5px] font-semibold text-[#102f5c]">
                 Trader Type :
               </label>
               <select
@@ -306,7 +306,7 @@ export const TraderEntryView: React.FC<TraderEntryViewProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] items-center gap-1 sm:gap-2.5">
-              <label className="text-[13.5px] font-semibold text-[#0b3d33]">
+              <label className="text-[13.5px] font-semibold text-[#102f5c]">
                 Trader Code :
               </label>
               <div className="flex items-center gap-2">
@@ -340,7 +340,7 @@ export const TraderEntryView: React.FC<TraderEntryViewProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] items-center gap-1 sm:gap-2.5">
-              <label className="text-[13.5px] font-semibold text-[#0b3d33]">
+              <label className="text-[13.5px] font-semibold text-[#102f5c]">
                 Trader Name :
               </label>
               <input
@@ -354,7 +354,7 @@ export const TraderEntryView: React.FC<TraderEntryViewProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] items-center gap-1 sm:gap-2.5">
-              <label className="text-[13.5px] font-semibold text-[#0b3d33]">
+              <label className="text-[13.5px] font-semibold text-[#102f5c]">
                 Mobile No. :
               </label>
               <input
@@ -367,7 +367,7 @@ export const TraderEntryView: React.FC<TraderEntryViewProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] items-start gap-1 sm:gap-2.5">
-              <label className="text-[13.5px] font-semibold text-[#0b3d33] sm:pt-1.5">
+              <label className="text-[13.5px] font-semibold text-[#102f5c] sm:pt-1.5">
                 Address :
               </label>
               <textarea
@@ -380,7 +380,7 @@ export const TraderEntryView: React.FC<TraderEntryViewProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] items-center gap-1 sm:gap-2.5">
-              <label className="text-[13.5px] font-semibold text-[#0b3d33]">
+              <label className="text-[13.5px] font-semibold text-[#102f5c]">
                 Area :
               </label>
               <select
@@ -399,7 +399,7 @@ export const TraderEntryView: React.FC<TraderEntryViewProps> = ({
 
             {/* Trader Rate Setup */}
             <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] items-center gap-1 sm:gap-2.5">
-              <label className="text-[13.5px] font-semibold text-[#0b3d33]">
+              <label className="text-[13.5px] font-semibold text-[#102f5c]">
                 Rate Mode :
               </label>
               <select
@@ -454,7 +454,7 @@ export const TraderEntryView: React.FC<TraderEntryViewProps> = ({
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] items-center gap-1 sm:gap-2.5">
-              <label className="text-[13.5px] font-semibold text-[#0b3d33]">
+              <label className="text-[13.5px] font-semibold text-[#102f5c]">
                 Remarks :
               </label>
               <input
@@ -468,33 +468,33 @@ export const TraderEntryView: React.FC<TraderEntryViewProps> = ({
           </div>
 
           {/* Right Trader List Panel */}
-          <section className="print-area flex flex-col bg-white border border-[#b4d4ca] rounded-[7px] overflow-hidden min-h-[260px] lg:min-h-0">
-            <div className="bg-[#126b58] px-3.5 py-2 flex items-center justify-between text-white shrink-0">
+          <section className="print-area flex flex-col bg-white border border-[#c8d8eb] rounded-[7px] overflow-hidden min-h-[260px] lg:min-h-0">
+            <div className="bg-[#0b3a78] px-3.5 py-2 flex items-center justify-between text-white shrink-0">
               <h3 className="font-bold text-[14.5px] whitespace-nowrap">
                 Trader List
               </h3>
-              <span className="text-[12px] text-[#bbf7d0] tabular-num whitespace-nowrap">
+              <span className="text-[12px] text-[#bfdbfe] tabular-num whitespace-nowrap">
                 Showing {filteredTraders.length} of {traders.length}
               </span>
             </div>
 
             <div className="dairy-scroll flex-1 overflow-auto">
               <table className="w-full border-collapse text-[13.5px] min-w-[540px]">
-                <thead className="sticky top-0 z-10 bg-[#e2f3ee] text-[#093d32] border-b border-[#b4d4ca]">
+                <thead className="sticky top-0 z-10 bg-[#eaf2ff] text-[#102f5c] border-b border-[#c8d8eb]">
                   <tr>
-                    <th className="py-2 px-2 text-center font-bold border-r border-[#c8e0d8] w-[8%]">
+                    <th className="py-2 px-2 text-center font-bold border-r border-[#c8d8eb] w-[8%]">
                       S.No.
                     </th>
-                    <th className="py-2 px-2.5 text-left font-bold border-r border-[#c8e0d8] w-[17%]">
+                    <th className="py-2 px-2.5 text-left font-bold border-r border-[#c8d8eb] w-[17%]">
                       Code
                     </th>
-                    <th className="py-2 px-3 text-left font-bold border-r border-[#c8e0d8] w-[26%]">
+                    <th className="py-2 px-3 text-left font-bold border-r border-[#c8d8eb] w-[26%]">
                       Name
                     </th>
-                    <th className="py-2 px-2.5 text-right font-bold border-r border-[#c8e0d8] w-[19%]">
+                    <th className="py-2 px-2.5 text-right font-bold border-r border-[#c8d8eb] w-[19%]">
                       Mobile No.
                     </th>
-                    <th className="py-2 px-2 text-center font-bold border-r border-[#c8e0d8] w-[13%]">
+                    <th className="py-2 px-2 text-center font-bold border-r border-[#c8d8eb] w-[13%]">
                       Type
                     </th>
                     <th className="py-2 px-2.5 text-right font-bold w-[17%]">
@@ -509,27 +509,27 @@ export const TraderEntryView: React.FC<TraderEntryViewProps> = ({
                       <tr
                         key={trader.id}
                         onClick={() => handleSelectRow(trader)}
-                        className={`h-[34px] border-b border-[#e4f0ec] cursor-pointer transition-colors ${
+                        className={`h-[34px] border-b border-[#f1f6fd] cursor-pointer transition-colors ${
                           isSelected
                             ? 'bg-[#fef3c7] font-semibold'
                             : idx % 2 === 0
                               ? 'bg-white hover:bg-[#edf8f5]'
-                              : 'bg-[#f7fcfb] hover:bg-[#e5f5f0]'
+                              : 'bg-[#f7faff] hover:bg-[#e5f5f0]'
                         }`}
                       >
-                        <td className="px-2 text-center tabular-num border-r border-[#ebf4f1] text-slate-600">
+                        <td className="px-2 text-center tabular-num border-r border-[#f7faff] text-slate-600">
                           {idx + 1}
                         </td>
-                        <td className="px-2.5 text-left tabular-num font-semibold text-[#0f5c4c] border-r border-[#ebf4f1]">
+                        <td className="px-2.5 text-left tabular-num font-semibold text-[#0b3a78] border-r border-[#f7faff]">
                           {trader.code}
                         </td>
-                        <td className="px-3 text-left font-medium text-slate-900 border-r border-[#ebf4f1] truncate">
+                        <td className="px-3 text-left font-medium text-slate-900 border-r border-[#f7faff] truncate">
                           {trader.name}
                         </td>
-                        <td className="px-2.5 text-right tabular-num border-r border-[#ebf4f1] text-slate-700">
+                        <td className="px-2.5 text-right tabular-num border-r border-[#f7faff] text-slate-700">
                           {trader.mobile}
                         </td>
-                        <td className="px-2 text-center text-slate-700 border-r border-[#ebf4f1]">
+                        <td className="px-2 text-center text-slate-700 border-r border-[#f7faff]">
                           {trader.traderType}
                         </td>
                         <td className="px-2.5 text-right tabular-num whitespace-nowrap">
@@ -545,7 +545,7 @@ export const TraderEntryView: React.FC<TraderEntryViewProps> = ({
                               </span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-[4px] bg-[#ecfdf5] text-[#0f5c4c] border border-[#a7f3d0] text-[11px] font-semibold">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-[4px] bg-[#eaf2ff] text-[#0b3a78] border border-[#bfdbfe] text-[11px] font-semibold">
                               Common
                             </span>
                           )}
@@ -585,7 +585,7 @@ export const TraderEntryView: React.FC<TraderEntryViewProps> = ({
             onClick={() => handleSave(true)}
             className="erp-btn-secondary px-4 h-[36px] rounded-[6px] font-semibold text-[13.5px] inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
           >
-            <Pencil className="w-4 h-4 shrink-0 text-[#0f5c4c]" />
+            <Pencil className="w-4 h-4 shrink-0 text-[#0b3a78]" />
             <span>Edit</span>
           </button>
           <button
@@ -601,7 +601,7 @@ export const TraderEntryView: React.FC<TraderEntryViewProps> = ({
             onClick={() => setSearchOpen((prev) => !prev)}
             className="erp-btn-secondary px-4 h-[36px] rounded-[6px] font-semibold text-[13.5px] inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
           >
-            <Search className="w-4 h-4 shrink-0 text-[#0f5c4c]" />
+            <Search className="w-4 h-4 shrink-0 text-[#0b3a78]" />
             <span>Search</span>
           </button>
           <button
@@ -609,7 +609,7 @@ export const TraderEntryView: React.FC<TraderEntryViewProps> = ({
             onClick={() => window.print()}
             className="erp-btn-secondary px-4 h-[36px] rounded-[6px] font-semibold text-[13.5px] inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
           >
-            <Printer className="w-4 h-4 shrink-0 text-[#0f5c4c]" />
+            <Printer className="w-4 h-4 shrink-0 text-[#0b3a78]" />
             <span>Print</span>
           </button>
           <button
@@ -617,7 +617,7 @@ export const TraderEntryView: React.FC<TraderEntryViewProps> = ({
             onClick={handleReset}
             className="erp-btn-secondary px-4 h-[36px] rounded-[6px] font-semibold text-[13.5px] inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer ml-auto"
           >
-            <RotateCcw className="w-4 h-4 shrink-0 text-[#0f5c4c]" />
+            <RotateCcw className="w-4 h-4 shrink-0 text-[#0b3a78]" />
             <span>Reset</span>
           </button>
         </div>

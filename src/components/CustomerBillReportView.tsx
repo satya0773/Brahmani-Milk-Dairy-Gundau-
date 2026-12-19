@@ -511,7 +511,7 @@ export const CustomerBillReportView: React.FC<CustomerBillReportViewProps> = ({
               }}
               className="win-classic-btn h-[32px] px-3.5 text-[13px] inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-60"
             >
-              <MessageSquare className="w-3.5 h-3.5 text-[#0f5c4c]" />
+              <MessageSquare className="w-3.5 h-3.5 text-[#0b3a78]" />
               <span>{sendingSms ? 'Sending...' : 'Send Bill SMS'}</span>
             </button>
           )}
@@ -520,7 +520,7 @@ export const CustomerBillReportView: React.FC<CustomerBillReportViewProps> = ({
             onClick={() => window.print()}
             className="win-classic-btn h-[32px] px-3.5 text-[13px] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Printer className="w-3.5 h-3.5 text-[#0f5c4c]" />
+            <Printer className="w-3.5 h-3.5 text-[#0b3a78]" />
             <span>Print (F12)</span>
           </button>
           <button

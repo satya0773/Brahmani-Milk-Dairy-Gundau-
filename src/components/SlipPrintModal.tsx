@@ -33,9 +33,9 @@ export const SlipPrintModal: React.FC<SlipPrintModalProps> = ({
       aria-label="Thermal Milk Slip Preview"
       className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4"
     >
-      <div className="bg-[#e3faec] border-2 border-[#0d6b38] rounded-md shadow-2xl w-full max-w-[380px] overflow-hidden">
+      <div className="bg-[#e3faec] border-2 border-[#1555a6] rounded-md shadow-2xl w-full max-w-[380px] overflow-hidden">
         {/* Modal Chrome Header */}
-        <div className="no-print bg-[#0d6b38] text-white px-4 py-2.5 flex items-center justify-between">
+        <div className="no-print bg-[#1555a6] text-white px-4 py-2.5 flex items-center justify-between">
           <h2 className="font-bold text-[15px]">
             Duplicate Thermal Receipt Slip
           </h2>

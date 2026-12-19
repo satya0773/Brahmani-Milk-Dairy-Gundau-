@@ -70,7 +70,7 @@ function ensureKbFocusStyles(): void {
   const style = document.createElement('style');
   style.id = STYLE_ID;
   style.textContent =
-    'tbody tr:focus { outline: 2px solid #0f5c4c; outline-offset: -2px; background-color: #e6f5f0 !important; }';
+    'tbody tr:focus { outline: 2px solid #0b3a78; outline-offset: -2px; background-color: #edf4fd !important; }';
   document.head.appendChild(style);
 }
 

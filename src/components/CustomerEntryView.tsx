@@ -322,15 +322,15 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
     handleReset();
   };
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-white border border-[#a8cfc4] rounded-[8px] shadow-xs overflow-hidden">
+    <div className="flex-1 min-h-0 flex flex-col bg-white border border-[#c8d8eb] rounded-[8px] shadow-xs overflow-hidden">
       {/* Header */}
-      <div className="no-print bg-[#0f5c4c] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div className="no-print bg-[#0b3a78] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
-          <Users className="w-5 h-5 text-[#86efac] shrink-0" />
+          <Users className="w-5 h-5 text-[#93c5fd] shrink-0" />
           <h2 className="font-bold text-[16px] tracking-tight whitespace-nowrap">
             Customer / Farmer Entry
           </h2>
-          <span className="hidden sm:inline text-[12px] text-[#bbf7d0] whitespace-nowrap">
+          <span className="hidden sm:inline text-[12px] text-[#bfdbfe] whitespace-nowrap">
             · {parties.length} Registered Accounts
           </span>
         </div>
@@ -360,7 +360,7 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
       </div>
 
       {/* Body */}
-      <div className="flex-1 min-h-0 p-3 sm:p-3.5 bg-[#f4faf8] flex flex-col gap-3 overflow-y-auto lg:overflow-hidden">
+      <div className="flex-1 min-h-0 p-3 sm:p-3.5 bg-[#f7faff] flex flex-col gap-3 overflow-y-auto lg:overflow-hidden">
         <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[44%_1fr] gap-3.5 lg:overflow-hidden">
           {/* Left Form */}
           <div
@@ -368,10 +368,10 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
             onKeyDown={(e) =>
               handleFormEnterNavigation(e, formRef.current, saveBtnRef.current)
             }
-            className="bg-white border border-[#c2ddd5] rounded-[7px] p-3.5 flex flex-col gap-2.5 overflow-y-auto dairy-scroll"
+            className="bg-white border border-[#c8d8eb] rounded-[7px] p-3.5 flex flex-col gap-2.5 overflow-y-auto dairy-scroll"
           >
             <div className="grid grid-cols-1 sm:grid-cols-[124px_1fr] items-center gap-1 sm:gap-2.5">
-              <label className="text-[13.5px] font-semibold text-[#0b3d33]">
+              <label className="text-[13.5px] font-semibold text-[#102f5c]">
                 Code :
               </label>
               <div className="flex items-center gap-2">
@@ -406,7 +406,7 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-[124px_1fr] items-center gap-1 sm:gap-2.5">
-              <label className="text-[13.5px] font-semibold text-[#0b3d33]">
+              <label className="text-[13.5px] font-semibold text-[#102f5c]">
                 Customer Name :
               </label>
               <input
@@ -420,7 +420,7 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-[124px_1fr] items-center gap-1 sm:gap-2.5">
-              <label className="text-[13.5px] font-semibold text-[#0b3d33]">
+              <label className="text-[13.5px] font-semibold text-[#102f5c]">
                 Mobile No. :
               </label>
               <input
@@ -433,7 +433,7 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-[124px_1fr] items-center gap-1 sm:gap-2.5">
-              <label className="text-[13.5px] font-semibold text-[#0b3d33]">
+              <label className="text-[13.5px] font-semibold text-[#102f5c]">
                 City / Area :
               </label>
               <input
@@ -452,7 +452,7 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-[124px_1fr] items-center gap-1 sm:gap-2.5">
-              <label className="text-[13.5px] font-semibold text-[#0b3d33]">
+              <label className="text-[13.5px] font-semibold text-[#102f5c]">
                 Account Type :
               </label>
               <select
@@ -469,7 +469,7 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-[124px_1fr] items-center gap-1 sm:gap-2.5">
-              <label className="text-[13.5px] font-semibold text-[#0b3d33]">
+              <label className="text-[13.5px] font-semibold text-[#102f5c]">
                 Default Milk :
               </label>
               <select
@@ -486,7 +486,7 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-[124px_1fr] items-center gap-1 sm:gap-2.5">
-              <label className="text-[13.5px] font-semibold text-[#0b3d33]">
+              <label className="text-[13.5px] font-semibold text-[#102f5c]">
                 Rate Mode :
               </label>
               <select
@@ -518,7 +518,7 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
                       key={slot.type}
                       className="grid grid-cols-[88px_1fr_92px] items-center gap-1.5"
                     >
-                      <span className="text-[12.5px] font-semibold text-[#0b3d33]">
+                      <span className="text-[12.5px] font-semibold text-[#102f5c]">
                         {slot.label}
                       </span>
                       <select
@@ -554,7 +554,7 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-[124px_1fr] items-center gap-1 sm:gap-2.5">
                 <span className="hidden sm:block" />
-                <div className="flex items-center justify-between gap-2 bg-[#edf7f4] border border-[#c2ddd5] rounded-[5px] px-2.5 py-1.5 text-[12px] text-[#0f5c4c]">
+                <div className="flex items-center justify-between gap-2 bg-[#edf7f4] border border-[#c8d8eb] rounded-[5px] px-2.5 py-1.5 text-[12px] text-[#0b3a78]">
                   <span className="font-medium">
                     Applies global Common Rate automatically
                   </span>
@@ -572,7 +572,7 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-[124px_1fr] items-center gap-1 sm:gap-2.5">
-              <label className="text-[13.5px] font-semibold text-[#0b3d33]">
+              <label className="text-[13.5px] font-semibold text-[#102f5c]">
                 Comm. / Bal. :
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -601,33 +601,33 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
           </div>
 
           {/* Right List */}
-          <section className="print-area flex flex-col bg-white border border-[#b4d4ca] rounded-[7px] overflow-hidden min-h-[260px] lg:min-h-0">
-            <div className="bg-[#126b58] px-3.5 py-2 flex items-center justify-between text-white shrink-0">
+          <section className="print-area flex flex-col bg-white border border-[#c8d8eb] rounded-[7px] overflow-hidden min-h-[260px] lg:min-h-0">
+            <div className="bg-[#0b3a78] px-3.5 py-2 flex items-center justify-between text-white shrink-0">
               <h3 className="font-bold text-[14.5px] whitespace-nowrap">
                 Customer / Farmer Directory
               </h3>
-              <span className="text-[12px] text-[#bbf7d0] tabular-num whitespace-nowrap">
+              <span className="text-[12px] text-[#bfdbfe] tabular-num whitespace-nowrap">
                 {filteredParties.length} Accounts
               </span>
             </div>
 
             <div className="dairy-scroll flex-1 overflow-auto">
               <table className="w-full border-collapse text-[13.5px] min-w-[560px]">
-                <thead className="sticky top-0 z-10 bg-[#e2f3ee] text-[#093d32] border-b border-[#b4d4ca]">
+                <thead className="sticky top-0 z-10 bg-[#eaf2ff] text-[#102f5c] border-b border-[#c8d8eb]">
                   <tr>
-                    <th className="py-2 px-2.5 text-center font-bold border-r border-[#c8e0d8]">
+                    <th className="py-2 px-2.5 text-center font-bold border-r border-[#c8d8eb]">
                       Code
                     </th>
-                    <th className="py-2 px-3 text-left font-bold border-r border-[#c8e0d8]">
+                    <th className="py-2 px-3 text-left font-bold border-r border-[#c8d8eb]">
                       Name
                     </th>
-                    <th className="py-2 px-2.5 text-right font-bold border-r border-[#c8e0d8]">
+                    <th className="py-2 px-2.5 text-right font-bold border-r border-[#c8d8eb]">
                       Mobile
                     </th>
-                    <th className="py-2 px-2.5 text-left font-bold border-r border-[#c8e0d8]">
+                    <th className="py-2 px-2.5 text-left font-bold border-r border-[#c8d8eb]">
                       City / Area
                     </th>
-                    <th className="py-2 px-2 text-center font-bold border-r border-[#c8e0d8]">
+                    <th className="py-2 px-2 text-center font-bold border-r border-[#c8d8eb]">
                       Type
                     </th>
                     <th className="py-2 px-2.5 text-right font-bold">
@@ -647,27 +647,27 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
                       <tr
                         key={p.id}
                         onClick={() => handleSelectRow(p)}
-                        className={`min-h-[33px] border-b border-[#e4f0ec] cursor-pointer transition-colors ${
+                        className={`min-h-[33px] border-b border-[#f1f6fd] cursor-pointer transition-colors ${
                           p.id === selectedId
                             ? 'bg-[#fef3c7] font-semibold'
                             : idx % 2 === 0
                               ? 'bg-white hover:bg-[#edf8f5]'
-                              : 'bg-[#f7fcfb] hover:bg-[#e5f5f0]'
+                              : 'bg-[#f7faff] hover:bg-[#e5f5f0]'
                         }`}
                       >
-                        <td className="py-1.5 px-2.5 text-center font-bold text-[#0f5c4c] tabular-num border-r border-[#ebf4f1]">
+                        <td className="py-1.5 px-2.5 text-center font-bold text-[#0b3a78] tabular-num border-r border-[#f7faff]">
                           {p.code}
                         </td>
-                        <td className="py-1.5 px-3 text-left font-medium text-slate-900 border-r border-[#ebf4f1]">
+                        <td className="py-1.5 px-3 text-left font-medium text-slate-900 border-r border-[#f7faff]">
                           {p.name}
                         </td>
-                        <td className="py-1.5 px-2.5 text-right tabular-num text-slate-700 border-r border-[#ebf4f1]">
+                        <td className="py-1.5 px-2.5 text-right tabular-num text-slate-700 border-r border-[#f7faff]">
                           {p.phone || '-'}
                         </td>
-                        <td className="py-1.5 px-2.5 text-left text-slate-700 border-r border-[#ebf4f1]">
+                        <td className="py-1.5 px-2.5 text-left text-slate-700 border-r border-[#f7faff]">
                           {p.city || '-'}
                         </td>
-                        <td className="py-1.5 px-2 text-center font-bold text-slate-800 border-r border-[#ebf4f1]">
+                        <td className="py-1.5 px-2 text-center font-bold text-slate-800 border-r border-[#f7faff]">
                           {p.defaultMilkType}
                         </td>
                         <td className="py-1.5 px-2.5 text-right tabular-num font-medium">
@@ -683,7 +683,7 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
                               ))}
                             </div>
                           ) : (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-[4px] bg-[#ecfdf5] text-[#0f5c4c] border border-[#a7f3d0] text-[11.5px] font-semibold">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-[4px] bg-[#eaf2ff] text-[#0b3a78] border border-[#bfdbfe] text-[11.5px] font-semibold">
                               Common
                             </span>
                           )}
@@ -713,7 +713,7 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
             onClick={() => handleSave(true)}
             className="erp-btn-secondary px-4 h-[36px] rounded-[6px] font-semibold text-[13.5px] inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
           >
-            <Pencil className="w-4 h-4 shrink-0 text-[#0f5c4c]" />
+            <Pencil className="w-4 h-4 shrink-0 text-[#0b3a78]" />
             <span>Edit</span>
           </button>
           <button
@@ -729,7 +729,7 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
             onClick={() => setSearchOpen((prev) => !prev)}
             className="erp-btn-secondary px-4 h-[36px] rounded-[6px] font-semibold text-[13.5px] inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
           >
-            <Search className="w-4 h-4 shrink-0 text-[#0f5c4c]" />
+            <Search className="w-4 h-4 shrink-0 text-[#0b3a78]" />
             <span>Search</span>
           </button>
           <button
@@ -737,7 +737,7 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
             onClick={() => window.print()}
             className="erp-btn-secondary px-4 h-[36px] rounded-[6px] font-semibold text-[13.5px] inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
           >
-            <Printer className="w-4 h-4 shrink-0 text-[#0f5c4c]" />
+            <Printer className="w-4 h-4 shrink-0 text-[#0b3a78]" />
             <span>Print</span>
           </button>
           <button
@@ -745,7 +745,7 @@ export const CustomerEntryView: React.FC<CustomerEntryViewProps> = ({
             onClick={handleReset}
             className="erp-btn-secondary px-4 h-[36px] rounded-[6px] font-semibold text-[13.5px] inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer ml-auto"
           >
-            <RotateCcw className="w-4 h-4 shrink-0 text-[#0f5c4c]" />
+            <RotateCcw className="w-4 h-4 shrink-0 text-[#0b3a78]" />
             <span>Reset</span>
           </button>
         </div>

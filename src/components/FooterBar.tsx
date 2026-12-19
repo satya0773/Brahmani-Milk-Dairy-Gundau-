@@ -12,7 +12,7 @@ export const FooterBar: React.FC<FooterBarProps> = ({
   onToggleManualRate,
 }) => {
   return (
-    <footer className="relative h-[38px] shrink-0 bg-gradient-to-r from-[#0d5c37] via-[#157a49] to-[#0f643b] border-t border-[#09472a] px-3 sm:px-4 flex items-center justify-between gap-3 select-none no-print">
+    <footer className="relative h-[38px] shrink-0 bg-gradient-to-r from-[#0b3a78] via-[#1555a6] to-[#0b326b] border-t border-[#082650] px-3 sm:px-4 flex items-center justify-between gap-3 select-none no-print">
       {/* Clickable Manual Rate / Auto Rate Chart Red Ribbon */}
       <button
         type="button"
@@ -22,7 +22,7 @@ export const FooterBar: React.FC<FooterBarProps> = ({
       >
         <span
           className={`inline-block w-2 h-2 rounded-[1px] shrink-0 ${
-            manualRate ? 'bg-white' : 'bg-[#86efac]'
+            manualRate ? 'bg-white' : 'bg-[#93c5fd]'
           }`}
           aria-hidden="true"
         />
@@ -37,7 +37,7 @@ export const FooterBar: React.FC<FooterBarProps> = ({
       </div>
 
       {/* Right Shortcut Hint */}
-      <span className="hidden md:inline text-[11.5px] text-[#bbf7d0] whitespace-nowrap shrink-0">
+      <span className="hidden md:inline text-[11.5px] text-[#bfdbfe] whitespace-nowrap shrink-0">
         Enter ↵ Next Field · Esc Cancel Edit
       </span>
     </footer>

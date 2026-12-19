@@ -429,9 +429,9 @@ function CustomerListTab(props: {
 
   return (
     <div className="flex-1 min-h-0 flex flex-col gap-2.5 lg:overflow-hidden">
-      <div className="no-print bg-white border border-[#c2ddd5] rounded-[7px] px-3 py-2.5 flex flex-wrap items-end gap-2 shrink-0">
+      <div className="no-print bg-white border border-[#c8d8eb] rounded-[7px] px-3 py-2.5 flex flex-wrap items-end gap-2 shrink-0">
         <div className="flex-1 min-w-[170px]">
-          <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">Search</label>
+          <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">Search</label>
           <div className="relative">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
             <input
@@ -444,7 +444,7 @@ function CustomerListTab(props: {
           </div>
         </div>
         <div>
-          <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">Account Type</label>
+          <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">Account Type</label>
           <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as 'All' | 'Customer' | 'Trader')} className="erp-input h-[32px] px-2 text-[13px]">
             <option value="All">All Accounts</option>
             <option value="Customer">Customers / Farmers</option>
@@ -452,7 +452,7 @@ function CustomerListTab(props: {
           </select>
         </div>
         <div>
-          <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">City / Village</label>
+          <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">City / Village</label>
           <select value={cityFilter} onChange={(e) => setCityFilter(e.target.value)} className="erp-input h-[32px] px-2 text-[13px]">
             <option value="All">All Cities</option>
             {cities.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -460,7 +460,7 @@ function CustomerListTab(props: {
         </div>
         <div className="flex items-center gap-1.5 ml-auto">
           <button type="button" onClick={handleExport} className="erp-btn-secondary px-3 h-[32px] rounded-[5px] font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer">
-            <Download className="w-3.5 h-3.5 text-[#0f5c4c]" /><span>Export CSV</span>
+            <Download className="w-3.5 h-3.5 text-[#0b3a78]" /><span>Export CSV</span>
           </button>
           <button type="button" onClick={() => window.print()} className="erp-btn-primary px-3.5 h-[32px] rounded-[5px] font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer">
             <Printer className="w-3.5 h-3.5" /><span>Print</span>
@@ -470,8 +470,8 @@ function CustomerListTab(props: {
 
       <div className="print-area flex-1 min-h-0 flex flex-col gap-2 lg:overflow-hidden">
         <div className="bg-[#fefce8] border border-[#e5d98a] rounded-[6px] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[13px] shrink-0">
-          <span className="font-bold text-[#0b3d33] inline-flex items-center gap-1.5">
-            <Users className="w-4 h-4 text-[#0f5c4c]" />
+          <span className="font-bold text-[#102f5c] inline-flex items-center gap-1.5">
+            <Users className="w-4 h-4 text-[#0b3a78]" />
             <span>Total Accounts: {filtered.length}</span>
           </span>
           <span className="font-bold text-[#1d4ed8] tabular-num">
@@ -479,32 +479,32 @@ function CustomerListTab(props: {
           </span>
         </div>
 
-        <div className="flex-1 min-h-[240px] lg:min-h-0 border border-[#b4d4ca] rounded-[7px] bg-white overflow-hidden flex flex-col">
+        <div className="flex-1 min-h-[240px] lg:min-h-0 border border-[#c8d8eb] rounded-[7px] bg-white overflow-hidden flex flex-col">
           <div className="dairy-scroll flex-1 overflow-auto">
             <table className="w-full border-collapse text-[13px] min-w-[720px]">
-              <thead className="sticky top-0 bg-[#126b58] text-white">
+              <thead className="sticky top-0 bg-[#0b3a78] text-white">
                 <tr>
-                  <th className="py-2 px-2.5 text-center border-r border-[#2a826f]">Code</th>
-                  <th className="py-2 px-3 text-left border-r border-[#2a826f]">Name</th>
-                  <th className="py-2 px-2.5 text-center border-r border-[#2a826f]">Type</th>
-                  <th className="py-2 px-2.5 text-left border-r border-[#2a826f]">City</th>
-                  <th className="py-2 px-2.5 text-center border-r border-[#2a826f]">Mobile</th>
-                  <th className="py-2 px-2 text-center border-r border-[#2a826f]">Milk</th>
-                  <th className="py-2 px-2.5 text-center border-r border-[#2a826f]">Rate Mode</th>
+                  <th className="py-2 px-2.5 text-center border-r border-[#1555a6]">Code</th>
+                  <th className="py-2 px-3 text-left border-r border-[#1555a6]">Name</th>
+                  <th className="py-2 px-2.5 text-center border-r border-[#1555a6]">Type</th>
+                  <th className="py-2 px-2.5 text-left border-r border-[#1555a6]">City</th>
+                  <th className="py-2 px-2.5 text-center border-r border-[#1555a6]">Mobile</th>
+                  <th className="py-2 px-2 text-center border-r border-[#1555a6]">Milk</th>
+                  <th className="py-2 px-2.5 text-center border-r border-[#1555a6]">Rate Mode</th>
                   <th className="py-2 px-2.5 text-right">Balance (₹)</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.map((r, idx) => (
-                  <tr key={`${r.partyType}-${r.id}`} className={`h-[30px] border-b border-[#e4f0ec] ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f7fcfb]'}`}>
-                    <td className="px-2.5 text-center font-mono font-bold text-[#0f5c4c] border-r border-[#ebf4f1]">{r.code}</td>
-                    <td className="px-3 font-medium border-r border-[#ebf4f1]">{r.name}</td>
-                    <td className="px-2.5 text-center border-r border-[#ebf4f1]">{r.partyType}</td>
-                    <td className="px-2.5 border-r border-[#ebf4f1]">{r.city || '-'}</td>
-                    <td className="px-2.5 text-center tabular-num border-r border-[#ebf4f1]">{r.phone || '-'}</td>
-                    <td className="px-2 text-center font-bold border-r border-[#ebf4f1]">{r.milkType}</td>
-                    <td className="px-2.5 text-center border-r border-[#ebf4f1]">{r.rateMode}</td>
-                    <td className={`px-2.5 text-right font-bold tabular-num ${r.balance < 0 ? 'text-[#b91c1c]' : 'text-[#0b4d26]'}`}>
+                  <tr key={`${r.partyType}-${r.id}`} className={`h-[30px] border-b border-[#f1f6fd] ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f7faff]'}`}>
+                    <td className="px-2.5 text-center font-mono font-bold text-[#0b3a78] border-r border-[#f7faff]">{r.code}</td>
+                    <td className="px-3 font-medium border-r border-[#f7faff]">{r.name}</td>
+                    <td className="px-2.5 text-center border-r border-[#f7faff]">{r.partyType}</td>
+                    <td className="px-2.5 border-r border-[#f7faff]">{r.city || '-'}</td>
+                    <td className="px-2.5 text-center tabular-num border-r border-[#f7faff]">{r.phone || '-'}</td>
+                    <td className="px-2 text-center font-bold border-r border-[#f7faff]">{r.milkType}</td>
+                    <td className="px-2.5 text-center border-r border-[#f7faff]">{r.rateMode}</td>
+                    <td className={`px-2.5 text-right font-bold tabular-num ${r.balance < 0 ? 'text-[#b91c1c]' : 'text-[#123d78]'}`}>
                       ₹{r.balance.toFixed(2)}
                     </td>
                   </tr>
@@ -617,17 +617,17 @@ function TunkReportTab(props: {
 
   return (
     <div className="flex-1 min-h-0 flex flex-col gap-2.5 lg:overflow-hidden">
-      <div className="no-print bg-white border border-[#c2ddd5] rounded-[7px] px-3 py-2.5 flex flex-wrap items-end gap-2 shrink-0">
+      <div className="no-print bg-white border border-[#c8d8eb] rounded-[7px] px-3 py-2.5 flex flex-wrap items-end gap-2 shrink-0">
         <div>
-          <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">From Date</label>
+          <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">From Date</label>
           <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="erp-input h-[32px] px-2 text-[13px]" />
         </div>
         <div>
-          <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">To Date</label>
+          <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">To Date</label>
           <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className="erp-input h-[32px] px-2 text-[13px]" />
         </div>
         <div>
-          <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">Register</label>
+          <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">Register</label>
           <select value={kindFilter} onChange={(e) => setKindFilter(e.target.value as 'all' | 'purchase' | 'sale')} className="erp-input h-[32px] px-2 text-[13px]">
             <option value="purchase">Milk Purchase</option>
             <option value="sale">Milk Sale</option>
@@ -635,7 +635,7 @@ function TunkReportTab(props: {
           </select>
         </div>
         <div>
-          <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">Shift</label>
+          <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">Shift</label>
           <select value={shiftFilter} onChange={(e) => setShiftFilter(e.target.value as 'All' | Shift)} className="erp-input h-[32px] px-2 text-[13px]">
             <option value="All">All Shifts</option>
             <option value="Morning">Morning</option>
@@ -644,7 +644,7 @@ function TunkReportTab(props: {
         </div>
         <div className="flex items-center gap-1.5 ml-auto">
           <button type="button" onClick={handleExport} className="erp-btn-secondary px-3 h-[32px] rounded-[5px] font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer">
-            <Download className="w-3.5 h-3.5 text-[#0f5c4c]" /><span>Export CSV</span>
+            <Download className="w-3.5 h-3.5 text-[#0b3a78]" /><span>Export CSV</span>
           </button>
           <button type="button" onClick={() => window.print()} className="erp-btn-primary px-3.5 h-[32px] rounded-[5px] font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer">
             <Printer className="w-3.5 h-3.5" /><span>Print</span>
@@ -655,63 +655,63 @@ function TunkReportTab(props: {
       <div className="print-area flex-1 min-h-0 flex flex-col gap-2 lg:overflow-hidden">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2 shrink-0">
           {byMilkType.map((m) => (
-            <div key={m.type} className="bg-white border border-[#b4d4ca] rounded-[6px] px-3 py-2 text-[12.5px]">
-              <div className="font-bold text-[#0f5c4c]">{m.type}</div>
+            <div key={m.type} className="bg-white border border-[#c8d8eb] rounded-[6px] px-3 py-2 text-[12.5px]">
+              <div className="font-bold text-[#0b3a78]">{m.type}</div>
               <div className="font-bold text-[15px] text-slate-900 tabular-num">{m.litre.toFixed(1)} L · ₹{m.amount.toFixed(2)}</div>
               <div className="text-[11.5px] text-slate-600 tabular-num">Slips: {m.slips} · Fat: {m.avgFat.toFixed(1)}% · Rate: ₹{m.avgRate.toFixed(2)}</div>
             </div>
           ))}
         </div>
 
-        <div className="flex-1 min-h-[220px] lg:min-h-0 border border-[#b4d4ca] rounded-[7px] bg-white overflow-hidden flex flex-col">
+        <div className="flex-1 min-h-[220px] lg:min-h-0 border border-[#c8d8eb] rounded-[7px] bg-white overflow-hidden flex flex-col">
           <div className="dairy-scroll flex-1 overflow-auto">
             <table className="w-full border-collapse text-[13px] min-w-[780px]">
-              <thead className="sticky top-0 bg-[#126b58] text-white">
+              <thead className="sticky top-0 bg-[#0b3a78] text-white">
                 <tr>
-                  <th className="py-2 px-2.5 text-center border-r border-[#2a826f]">Date</th>
-                  <th className="py-2 px-2 text-center border-r border-[#2a826f]">Shift</th>
-                  <th className="py-2 px-2 text-right border-r border-[#2a826f]">Slips</th>
-                  <th className="py-2 px-2 text-right border-r border-[#2a826f]">Buff (L)</th>
-                  <th className="py-2 px-2 text-right border-r border-[#2a826f]">Cow (L)</th>
-                  <th className="py-2 px-2 text-right border-r border-[#2a826f]">SP (L)</th>
-                  <th className="py-2 px-2.5 text-right border-r border-[#2a826f]">Total (L)</th>
-                  <th className="py-2 px-2 text-right border-r border-[#2a826f]">Avg Fat</th>
-                  <th className="py-2 px-2 text-right border-r border-[#2a826f]">K.Fat</th>
-                  <th className="py-2 px-2 text-right border-r border-[#2a826f]">Avg Rate</th>
+                  <th className="py-2 px-2.5 text-center border-r border-[#1555a6]">Date</th>
+                  <th className="py-2 px-2 text-center border-r border-[#1555a6]">Shift</th>
+                  <th className="py-2 px-2 text-right border-r border-[#1555a6]">Slips</th>
+                  <th className="py-2 px-2 text-right border-r border-[#1555a6]">Buff (L)</th>
+                  <th className="py-2 px-2 text-right border-r border-[#1555a6]">Cow (L)</th>
+                  <th className="py-2 px-2 text-right border-r border-[#1555a6]">SP (L)</th>
+                  <th className="py-2 px-2.5 text-right border-r border-[#1555a6]">Total (L)</th>
+                  <th className="py-2 px-2 text-right border-r border-[#1555a6]">Avg Fat</th>
+                  <th className="py-2 px-2 text-right border-r border-[#1555a6]">K.Fat</th>
+                  <th className="py-2 px-2 text-right border-r border-[#1555a6]">Avg Rate</th>
                   <th className="py-2 px-2.5 text-right">Amount (₹)</th>
                 </tr>
               </thead>
               <tbody>
                 {tunkRows.map((r, idx) => (
-                  <tr key={`${r.date}-${r.shift}`} className={`h-[30px] border-b border-[#e4f0ec] tabular-num ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f7fcfb]'}`}>
-                    <td className="px-2.5 text-center border-r border-[#ebf4f1]">{formatDisplayDate(r.date)}</td>
-                    <td className="px-2 text-center border-r border-[#ebf4f1]">{r.shift}</td>
-                    <td className="px-2 text-right border-r border-[#ebf4f1]">{r.slips}</td>
-                    <td className="px-2 text-right border-r border-[#ebf4f1]">{r.bL.toFixed(1)}</td>
-                    <td className="px-2 text-right border-r border-[#ebf4f1]">{r.cL.toFixed(1)}</td>
-                    <td className="px-2 text-right border-r border-[#ebf4f1]">{r.spL.toFixed(1)}</td>
-                    <td className="px-2.5 text-right font-bold border-r border-[#ebf4f1]">{r.litre.toFixed(1)}</td>
-                    <td className="px-2 text-right border-r border-[#ebf4f1]">{(r.litre > 0 ? (r.kFat * 100) / r.litre : 0).toFixed(1)}%</td>
-                    <td className="px-2 text-right border-r border-[#ebf4f1]">{r.kFat.toFixed(2)}</td>
-                    <td className="px-2 text-right border-r border-[#ebf4f1]">{(r.litre > 0 ? r.amount / r.litre : 0).toFixed(2)}</td>
-                    <td className="px-2.5 text-right font-bold text-[#0b4d26]">₹{r.amount.toFixed(2)}</td>
+                  <tr key={`${r.date}-${r.shift}`} className={`h-[30px] border-b border-[#f1f6fd] tabular-num ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f7faff]'}`}>
+                    <td className="px-2.5 text-center border-r border-[#f7faff]">{formatDisplayDate(r.date)}</td>
+                    <td className="px-2 text-center border-r border-[#f7faff]">{r.shift}</td>
+                    <td className="px-2 text-right border-r border-[#f7faff]">{r.slips}</td>
+                    <td className="px-2 text-right border-r border-[#f7faff]">{r.bL.toFixed(1)}</td>
+                    <td className="px-2 text-right border-r border-[#f7faff]">{r.cL.toFixed(1)}</td>
+                    <td className="px-2 text-right border-r border-[#f7faff]">{r.spL.toFixed(1)}</td>
+                    <td className="px-2.5 text-right font-bold border-r border-[#f7faff]">{r.litre.toFixed(1)}</td>
+                    <td className="px-2 text-right border-r border-[#f7faff]">{(r.litre > 0 ? (r.kFat * 100) / r.litre : 0).toFixed(1)}%</td>
+                    <td className="px-2 text-right border-r border-[#f7faff]">{r.kFat.toFixed(2)}</td>
+                    <td className="px-2 text-right border-r border-[#f7faff]">{(r.litre > 0 ? r.amount / r.litre : 0).toFixed(2)}</td>
+                    <td className="px-2.5 text-right font-bold text-[#123d78]">₹{r.amount.toFixed(2)}</td>
                   </tr>
                 ))}
                 {tunkRows.length === 0 && (
                   <tr><td colSpan={11} className="py-8 text-center text-slate-500">Is filter mein koi Tunk data nahi mila.</td></tr>
                 )}
               </tbody>
-              <tfoot className="sticky bottom-0 bg-[#e2f3ee] text-[#093d32] border-t-2 border-[#0f5c4c] font-bold tabular-num">
+              <tfoot className="sticky bottom-0 bg-[#eaf2ff] text-[#102f5c] border-t-2 border-[#0b3a78] font-bold tabular-num">
                 <tr>
-                  <td colSpan={2} className="py-2 px-2.5 text-right border-r border-[#c8e0d8]">Total</td>
-                  <td className="py-2 px-2 text-right border-r border-[#c8e0d8]">{totals.slips}</td>
-                  <td className="py-2 px-2 text-right border-r border-[#c8e0d8]">{totals.bL.toFixed(1)}</td>
-                  <td className="py-2 px-2 text-right border-r border-[#c8e0d8]">{totals.cL.toFixed(1)}</td>
-                  <td className="py-2 px-2 text-right border-r border-[#c8e0d8]">{totals.spL.toFixed(1)}</td>
-                  <td className="py-2 px-2.5 text-right border-r border-[#c8e0d8]">{totals.litre.toFixed(1)}</td>
-                  <td className="py-2 px-2 text-right border-r border-[#c8e0d8]">{totals.avgFat.toFixed(1)}%</td>
-                  <td className="py-2 px-2 text-right border-r border-[#c8e0d8]">{totals.kFat.toFixed(2)}</td>
-                  <td className="py-2 px-2 text-right border-r border-[#c8e0d8]">{totals.avgRate.toFixed(2)}</td>
+                  <td colSpan={2} className="py-2 px-2.5 text-right border-r border-[#c8d8eb]">Total</td>
+                  <td className="py-2 px-2 text-right border-r border-[#c8d8eb]">{totals.slips}</td>
+                  <td className="py-2 px-2 text-right border-r border-[#c8d8eb]">{totals.bL.toFixed(1)}</td>
+                  <td className="py-2 px-2 text-right border-r border-[#c8d8eb]">{totals.cL.toFixed(1)}</td>
+                  <td className="py-2 px-2 text-right border-r border-[#c8d8eb]">{totals.spL.toFixed(1)}</td>
+                  <td className="py-2 px-2.5 text-right border-r border-[#c8d8eb]">{totals.litre.toFixed(1)}</td>
+                  <td className="py-2 px-2 text-right border-r border-[#c8d8eb]">{totals.avgFat.toFixed(1)}%</td>
+                  <td className="py-2 px-2 text-right border-r border-[#c8d8eb]">{totals.kFat.toFixed(2)}</td>
+                  <td className="py-2 px-2 text-right border-r border-[#c8d8eb]">{totals.avgRate.toFixed(2)}</td>
                   <td className="py-2 px-2.5 text-right">₹{totals.amount.toFixed(2)}</td>
                 </tr>
               </tfoot>
@@ -799,17 +799,17 @@ function PartySummaryTab(props: {
 
   return (
     <div className="flex-1 min-h-0 flex flex-col gap-2.5 lg:overflow-hidden">
-      <div className="no-print bg-white border border-[#c2ddd5] rounded-[7px] px-3 py-2.5 flex flex-wrap items-end gap-2 shrink-0">
+      <div className="no-print bg-white border border-[#c8d8eb] rounded-[7px] px-3 py-2.5 flex flex-wrap items-end gap-2 shrink-0">
         <div>
-          <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">From Date</label>
+          <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">From Date</label>
           <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="erp-input h-[32px] px-2 text-[13px]" />
         </div>
         <div>
-          <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">To Date</label>
+          <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">To Date</label>
           <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className="erp-input h-[32px] px-2 text-[13px]" />
         </div>
         <div>
-          <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">Shift</label>
+          <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">Shift</label>
           <select value={shiftFilter} onChange={(e) => setShiftFilter(e.target.value as 'All' | Shift)} className="erp-input h-[32px] px-2 text-[13px]">
             <option value="All">All Shifts</option>
             <option value="Morning">Morning</option>
@@ -817,7 +817,7 @@ function PartySummaryTab(props: {
           </select>
         </div>
         <div>
-          <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">Milk Type</label>
+          <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">Milk Type</label>
           <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as 'All' | MilkType)} className="erp-input h-[32px] px-2 text-[13px]">
             <option value="All">All</option>
             <option value="B">Buffalo (B)</option>
@@ -826,12 +826,12 @@ function PartySummaryTab(props: {
           </select>
         </div>
         <div className="flex-1 min-w-[140px]">
-          <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">Party Filter</label>
+          <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">Party Filter</label>
           <input type="text" value={partyFilter} onChange={(e) => setPartyFilter(e.target.value)} placeholder="Code or name..." className="erp-input w-full h-[32px] px-2.5 text-[13px]" />
         </div>
         <div className="flex items-center gap-1.5 ml-auto">
           <button type="button" onClick={handleExport} className="erp-btn-secondary px-3 h-[32px] rounded-[5px] font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer">
-            <Download className="w-3.5 h-3.5 text-[#0f5c4c]" /><span>Export CSV</span>
+            <Download className="w-3.5 h-3.5 text-[#0b3a78]" /><span>Export CSV</span>
           </button>
           <button type="button" onClick={() => window.print()} className="erp-btn-primary px-3.5 h-[32px] rounded-[5px] font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer">
             <Printer className="w-3.5 h-3.5" /><span>Print</span>
@@ -839,55 +839,55 @@ function PartySummaryTab(props: {
         </div>
       </div>
 
-      <div className="print-area flex-1 min-h-[240px] lg:min-h-0 border border-[#b4d4ca] rounded-[7px] bg-white overflow-hidden flex flex-col">
+      <div className="print-area flex-1 min-h-[240px] lg:min-h-0 border border-[#c8d8eb] rounded-[7px] bg-white overflow-hidden flex flex-col">
         <div className="dairy-scroll flex-1 overflow-auto">
           <table className="w-full border-collapse text-[13px] min-w-[780px]">
-            <thead className="sticky top-0 bg-[#126b58] text-white">
+            <thead className="sticky top-0 bg-[#0b3a78] text-white">
               <tr>
-                <th className="py-2 px-2.5 text-center border-r border-[#2a826f]">Code</th>
-                <th className="py-2 px-3 text-left border-r border-[#2a826f]">Party Name</th>
-                <th className="py-2 px-2 text-right border-r border-[#2a826f]">Slips</th>
-                <th className="py-2 px-2 text-right border-r border-[#2a826f]">Buff (L)</th>
-                <th className="py-2 px-2 text-right border-r border-[#2a826f]">Cow (L)</th>
-                <th className="py-2 px-2 text-right border-r border-[#2a826f]">SP (L)</th>
-                <th className="py-2 px-2.5 text-right border-r border-[#2a826f]">Total (L)</th>
-                <th className="py-2 px-2 text-right border-r border-[#2a826f]">Avg Fat</th>
-                <th className="py-2 px-2 text-right border-r border-[#2a826f]">K.Fat</th>
-                <th className="py-2 px-2 text-right border-r border-[#2a826f]">Avg Rate</th>
+                <th className="py-2 px-2.5 text-center border-r border-[#1555a6]">Code</th>
+                <th className="py-2 px-3 text-left border-r border-[#1555a6]">Party Name</th>
+                <th className="py-2 px-2 text-right border-r border-[#1555a6]">Slips</th>
+                <th className="py-2 px-2 text-right border-r border-[#1555a6]">Buff (L)</th>
+                <th className="py-2 px-2 text-right border-r border-[#1555a6]">Cow (L)</th>
+                <th className="py-2 px-2 text-right border-r border-[#1555a6]">SP (L)</th>
+                <th className="py-2 px-2.5 text-right border-r border-[#1555a6]">Total (L)</th>
+                <th className="py-2 px-2 text-right border-r border-[#1555a6]">Avg Fat</th>
+                <th className="py-2 px-2 text-right border-r border-[#1555a6]">K.Fat</th>
+                <th className="py-2 px-2 text-right border-r border-[#1555a6]">Avg Rate</th>
                 <th className="py-2 px-2.5 text-right">Amount (₹)</th>
               </tr>
             </thead>
             <tbody>
               {summaryRows.map((r, idx) => (
-                <tr key={r.code} className={`h-[30px] border-b border-[#e4f0ec] tabular-num ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f7fcfb]'}`}>
-                  <td className="px-2.5 text-center font-mono font-bold text-[#0f5c4c] border-r border-[#ebf4f1]">{r.code}</td>
-                  <td className="px-3 font-medium border-r border-[#ebf4f1]">{r.partyName}</td>
-                  <td className="px-2 text-right border-r border-[#ebf4f1]">{r.slips}</td>
-                  <td className="px-2 text-right border-r border-[#ebf4f1]">{r.bL.toFixed(1)}</td>
-                  <td className="px-2 text-right border-r border-[#ebf4f1]">{r.cL.toFixed(1)}</td>
-                  <td className="px-2 text-right border-r border-[#ebf4f1]">{r.spL.toFixed(1)}</td>
-                  <td className="px-2.5 text-right font-bold border-r border-[#ebf4f1]">{r.litre.toFixed(1)}</td>
-                  <td className="px-2 text-right border-r border-[#ebf4f1]">{(r.litre > 0 ? (r.kFat * 100) / r.litre : 0).toFixed(1)}%</td>
-                  <td className="px-2 text-right border-r border-[#ebf4f1]">{r.kFat.toFixed(2)}</td>
-                  <td className="px-2 text-right border-r border-[#ebf4f1]">{(r.litre > 0 ? r.amount / r.litre : 0).toFixed(2)}</td>
-                  <td className="px-2.5 text-right font-bold text-[#0b4d26]">₹{r.amount.toFixed(2)}</td>
+                <tr key={r.code} className={`h-[30px] border-b border-[#f1f6fd] tabular-num ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f7faff]'}`}>
+                  <td className="px-2.5 text-center font-mono font-bold text-[#0b3a78] border-r border-[#f7faff]">{r.code}</td>
+                  <td className="px-3 font-medium border-r border-[#f7faff]">{r.partyName}</td>
+                  <td className="px-2 text-right border-r border-[#f7faff]">{r.slips}</td>
+                  <td className="px-2 text-right border-r border-[#f7faff]">{r.bL.toFixed(1)}</td>
+                  <td className="px-2 text-right border-r border-[#f7faff]">{r.cL.toFixed(1)}</td>
+                  <td className="px-2 text-right border-r border-[#f7faff]">{r.spL.toFixed(1)}</td>
+                  <td className="px-2.5 text-right font-bold border-r border-[#f7faff]">{r.litre.toFixed(1)}</td>
+                  <td className="px-2 text-right border-r border-[#f7faff]">{(r.litre > 0 ? (r.kFat * 100) / r.litre : 0).toFixed(1)}%</td>
+                  <td className="px-2 text-right border-r border-[#f7faff]">{r.kFat.toFixed(2)}</td>
+                  <td className="px-2 text-right border-r border-[#f7faff]">{(r.litre > 0 ? r.amount / r.litre : 0).toFixed(2)}</td>
+                  <td className="px-2.5 text-right font-bold text-[#123d78]">₹{r.amount.toFixed(2)}</td>
                 </tr>
               ))}
               {summaryRows.length === 0 && (
                 <tr><td colSpan={11} className="py-8 text-center text-slate-500">Is date range mein koi {label.toLowerCase()} data nahi mila.</td></tr>
               )}
             </tbody>
-            <tfoot className="sticky bottom-0 bg-[#e2f3ee] text-[#093d32] border-t-2 border-[#0f5c4c] font-bold tabular-num">
+            <tfoot className="sticky bottom-0 bg-[#eaf2ff] text-[#102f5c] border-t-2 border-[#0b3a78] font-bold tabular-num">
               <tr>
-                <td colSpan={2} className="py-2 px-2.5 text-right border-r border-[#c8e0d8]">Total ({summaryRows.length} parties)</td>
-                <td className="py-2 px-2 text-right border-r border-[#c8e0d8]">{totals.slips}</td>
-                <td className="py-2 px-2 text-right border-r border-[#c8e0d8]">{totals.bL.toFixed(1)}</td>
-                <td className="py-2 px-2 text-right border-r border-[#c8e0d8]">{totals.cL.toFixed(1)}</td>
-                <td className="py-2 px-2 text-right border-r border-[#c8e0d8]">{totals.spL.toFixed(1)}</td>
-                <td className="py-2 px-2.5 text-right border-r border-[#c8e0d8]">{totals.litre.toFixed(1)}</td>
-                <td className="py-2 px-2 text-right border-r border-[#c8e0d8]">{totals.avgFat.toFixed(1)}%</td>
-                <td className="py-2 px-2 text-right border-r border-[#c8e0d8]">{totals.kFat.toFixed(2)}</td>
-                <td className="py-2 px-2 text-right border-r border-[#c8e0d8]">{totals.avgRate.toFixed(2)}</td>
+                <td colSpan={2} className="py-2 px-2.5 text-right border-r border-[#c8d8eb]">Total ({summaryRows.length} parties)</td>
+                <td className="py-2 px-2 text-right border-r border-[#c8d8eb]">{totals.slips}</td>
+                <td className="py-2 px-2 text-right border-r border-[#c8d8eb]">{totals.bL.toFixed(1)}</td>
+                <td className="py-2 px-2 text-right border-r border-[#c8d8eb]">{totals.cL.toFixed(1)}</td>
+                <td className="py-2 px-2 text-right border-r border-[#c8d8eb]">{totals.spL.toFixed(1)}</td>
+                <td className="py-2 px-2.5 text-right border-r border-[#c8d8eb]">{totals.litre.toFixed(1)}</td>
+                <td className="py-2 px-2 text-right border-r border-[#c8d8eb]">{totals.avgFat.toFixed(1)}%</td>
+                <td className="py-2 px-2 text-right border-r border-[#c8d8eb]">{totals.kFat.toFixed(2)}</td>
+                <td className="py-2 px-2 text-right border-r border-[#c8d8eb]">{totals.avgRate.toFixed(2)}</td>
                 <td className="py-2 px-2.5 text-right">₹{totals.amount.toFixed(2)}</td>
               </tr>
             </tfoot>
@@ -943,9 +943,9 @@ function MilkSaleBillTab(props: {
 
   return (
     <div className="flex-1 min-h-0 flex flex-col gap-2.5 lg:overflow-hidden">
-      <div className="no-print bg-white border border-[#c2ddd5] rounded-[7px] px-3 py-2.5 flex flex-wrap items-end gap-2 shrink-0">
+      <div className="no-print bg-white border border-[#c8d8eb] rounded-[7px] px-3 py-2.5 flex flex-wrap items-end gap-2 shrink-0">
         <div className="flex-1 min-w-[200px]">
-          <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">Select Party / Trader</label>
+          <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">Select Party / Trader</label>
           <select value={party?.code ?? ''} onChange={(e) => setSelectedCode(e.target.value)} className="erp-input w-full h-[32px] px-2 text-[13px] font-medium">
             {unified.map((u) => (
               <option key={`${u.partyType}-${u.id}`} value={u.code}>
@@ -955,11 +955,11 @@ function MilkSaleBillTab(props: {
           </select>
         </div>
         <div>
-          <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">From Date</label>
+          <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">From Date</label>
           <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="erp-input h-[32px] px-2 text-[13px]" />
         </div>
         <div>
-          <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">To Date</label>
+          <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">To Date</label>
           <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className="erp-input h-[32px] px-2 text-[13px]" />
         </div>
         <div className="flex items-center gap-1.5 ml-auto">
@@ -971,7 +971,7 @@ function MilkSaleBillTab(props: {
             }}
             className="erp-btn-secondary px-3 h-[32px] rounded-[5px] font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5 text-[#0f5c4c]" /><span>CSV</span>
+            <Download className="w-3.5 h-3.5 text-[#0b3a78]" /><span>CSV</span>
           </button>
           <button type="button" onClick={() => window.print()} className="erp-btn-primary px-3.5 h-[32px] rounded-[5px] font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer">
             <Printer className="w-3.5 h-3.5" /><span>Print Bill</span>
@@ -979,10 +979,10 @@ function MilkSaleBillTab(props: {
         </div>
       </div>
 
-      <div className="print-area flex-1 min-h-0 flex flex-col bg-white border border-[#b4d4ca] rounded-[7px] overflow-hidden">
-        <div className="px-4 py-2.5 bg-[#f4faf8] border-b border-[#c2ddd5] flex flex-wrap justify-between gap-2 text-[13px]">
+      <div className="print-area flex-1 min-h-0 flex flex-col bg-white border border-[#c8d8eb] rounded-[7px] overflow-hidden">
+        <div className="px-4 py-2.5 bg-[#f7faff] border-b border-[#c8d8eb] flex flex-wrap justify-between gap-2 text-[13px]">
           <div>
-            <div className="font-bold text-[#0b3d33] text-[15px]">{dairyName} — Milk Sale Bill</div>
+            <div className="font-bold text-[#102f5c] text-[15px]">{dairyName} — Milk Sale Bill</div>
             <div className="text-slate-600 text-[12px]">
               Party: <strong>[{party?.code}] {party?.name}</strong> · {party?.city || '-'} · Mobile: {party?.phone || '-'}
             </div>
@@ -994,26 +994,26 @@ function MilkSaleBillTab(props: {
         </div>
         <div className="dairy-scroll flex-1 overflow-auto">
           <table className="w-full border-collapse text-[13px] min-w-[620px]">
-            <thead className="sticky top-0 bg-[#126b58] text-white">
+            <thead className="sticky top-0 bg-[#0b3a78] text-white">
               <tr>
-                <th className="py-1.5 px-2.5 text-center border-r border-[#2a826f]">Date</th>
-                <th className="py-1.5 px-2 text-center border-r border-[#2a826f]">Shift</th>
-                <th className="py-1.5 px-2 text-center border-r border-[#2a826f]">Type</th>
-                <th className="py-1.5 px-2.5 text-right border-r border-[#2a826f]">Litre</th>
-                <th className="py-1.5 px-2.5 text-right border-r border-[#2a826f]">Fat %</th>
-                <th className="py-1.5 px-2.5 text-right border-r border-[#2a826f]">Rate</th>
+                <th className="py-1.5 px-2.5 text-center border-r border-[#1555a6]">Date</th>
+                <th className="py-1.5 px-2 text-center border-r border-[#1555a6]">Shift</th>
+                <th className="py-1.5 px-2 text-center border-r border-[#1555a6]">Type</th>
+                <th className="py-1.5 px-2.5 text-right border-r border-[#1555a6]">Litre</th>
+                <th className="py-1.5 px-2.5 text-right border-r border-[#1555a6]">Fat %</th>
+                <th className="py-1.5 px-2.5 text-right border-r border-[#1555a6]">Rate</th>
                 <th className="py-1.5 px-2.5 text-right">Amount (₹)</th>
               </tr>
             </thead>
             <tbody>
               {saleEntries.map((e, idx) => (
-                <tr key={e.id} className={`h-[29px] border-b border-[#e4f0ec] tabular-num ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f7fcfb]'}`}>
-                  <td className="px-2.5 text-center border-r border-[#ebf4f1]">{formatDisplayDate(e.date)}</td>
-                  <td className="px-2 text-center border-r border-[#ebf4f1]">{e.shift}</td>
-                  <td className="px-2 text-center font-bold border-r border-[#ebf4f1]">{e.milkType}</td>
-                  <td className="px-2.5 text-right border-r border-[#ebf4f1]">{e.litre.toFixed(1)}</td>
-                  <td className="px-2.5 text-right border-r border-[#ebf4f1]">{e.fat.toFixed(1)}</td>
-                  <td className="px-2.5 text-right border-r border-[#ebf4f1]">{e.rate.toFixed(2)}</td>
+                <tr key={e.id} className={`h-[29px] border-b border-[#f1f6fd] tabular-num ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f7faff]'}`}>
+                  <td className="px-2.5 text-center border-r border-[#f7faff]">{formatDisplayDate(e.date)}</td>
+                  <td className="px-2 text-center border-r border-[#f7faff]">{e.shift}</td>
+                  <td className="px-2 text-center font-bold border-r border-[#f7faff]">{e.milkType}</td>
+                  <td className="px-2.5 text-right border-r border-[#f7faff]">{e.litre.toFixed(1)}</td>
+                  <td className="px-2.5 text-right border-r border-[#f7faff]">{e.fat.toFixed(1)}</td>
+                  <td className="px-2.5 text-right border-r border-[#f7faff]">{e.rate.toFixed(2)}</td>
                   <td className="px-2.5 text-right font-semibold">₹{e.amount.toFixed(2)}</td>
                 </tr>
               ))}
@@ -1123,9 +1123,9 @@ function CustomerPaymentSummaryTab(props: {
 
   return (
     <div className="flex-1 min-h-0 flex flex-col gap-2.5 lg:overflow-hidden">
-      <div className="no-print bg-white border border-[#c2ddd5] rounded-[7px] px-3 py-2.5 flex flex-wrap items-end gap-2 shrink-0">
+      <div className="no-print bg-white border border-[#c8d8eb] rounded-[7px] px-3 py-2.5 flex flex-wrap items-end gap-2 shrink-0">
         <div className="flex-1 min-w-[200px]">
-          <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">Customer</label>
+          <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">Customer</label>
           <select value={selectedCode} onChange={(e) => setSelectedCode(e.target.value)} className="erp-input w-full h-[32px] px-2 text-[13px] font-medium">
             <option value="ALL">All Customers (Summary View — click row for statement)</option>
             {sortedParties.map((p) => (
@@ -1136,11 +1136,11 @@ function CustomerPaymentSummaryTab(props: {
           </select>
         </div>
         <div>
-          <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">From Date</label>
+          <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">From Date</label>
           <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="erp-input h-[32px] px-2 text-[13px]" />
         </div>
         <div>
-          <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">To Date</label>
+          <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">To Date</label>
           <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className="erp-input h-[32px] px-2 text-[13px]" />
         </div>
         <div className="flex items-center gap-1.5 ml-auto">
@@ -1150,7 +1150,7 @@ function CustomerPaymentSummaryTab(props: {
             </button>
           )}
           <button type="button" onClick={handleExport} className="erp-btn-secondary px-3 h-[32px] rounded-[5px] font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer">
-            <Download className="w-3.5 h-3.5 text-[#0f5c4c]" /><span>Export CSV</span>
+            <Download className="w-3.5 h-3.5 text-[#0b3a78]" /><span>Export CSV</span>
           </button>
           <button type="button" onClick={() => window.print()} className="erp-btn-primary px-3.5 h-[32px] rounded-[5px] font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer">
             <Printer className="w-3.5 h-3.5" /><span>Print</span>
@@ -1159,22 +1159,22 @@ function CustomerPaymentSummaryTab(props: {
       </div>
 
       {!activeParty || !activeLedger ? (
-        <div className="print-area flex-1 min-h-[240px] lg:min-h-0 border border-[#b4d4ca] rounded-[7px] bg-white overflow-hidden flex flex-col">
-          <div className="px-3.5 py-2 bg-[#f4faf8] border-b border-[#c2ddd5] flex flex-wrap justify-between text-[12.5px] text-[#0b3d33]">
+        <div className="print-area flex-1 min-h-[240px] lg:min-h-0 border border-[#c8d8eb] rounded-[7px] bg-white overflow-hidden flex flex-col">
+          <div className="px-3.5 py-2 bg-[#f7faff] border-b border-[#c8d8eb] flex flex-wrap justify-between text-[12.5px] text-[#102f5c]">
             <strong>{dairyName} — Customer Payment Summary (10-Day Bills)</strong>
             <span className="text-slate-600">Kisi bhi customer row par click karke date-wise statement dekhein</span>
           </div>
           <div className="dairy-scroll flex-1 overflow-auto">
             <table className="w-full border-collapse text-[13px] min-w-[780px]">
-              <thead className="sticky top-0 bg-[#126b58] text-white">
+              <thead className="sticky top-0 bg-[#0b3a78] text-white">
                 <tr>
-                  <th className="py-2 px-2.5 text-center border-r border-[#2a826f]">Code</th>
-                  <th className="py-2 px-3 text-left border-r border-[#2a826f]">Customer</th>
-                  <th className="py-2 px-2.5 text-right border-r border-[#2a826f]">Prev Bal</th>
-                  <th className="py-2 px-2.5 text-right border-r border-[#2a826f]">Milk (L)</th>
-                  <th className="py-2 px-2.5 text-right border-r border-[#2a826f]">10-Day Bills (+)</th>
-                  <th className="py-2 px-2.5 text-right border-r border-[#2a826f]">Payments (-)</th>
-                  <th className="py-2 px-2.5 text-right border-r border-[#2a826f]">Cash Adv (-)</th>
+                  <th className="py-2 px-2.5 text-center border-r border-[#1555a6]">Code</th>
+                  <th className="py-2 px-3 text-left border-r border-[#1555a6]">Customer</th>
+                  <th className="py-2 px-2.5 text-right border-r border-[#1555a6]">Prev Bal</th>
+                  <th className="py-2 px-2.5 text-right border-r border-[#1555a6]">Milk (L)</th>
+                  <th className="py-2 px-2.5 text-right border-r border-[#1555a6]">10-Day Bills (+)</th>
+                  <th className="py-2 px-2.5 text-right border-r border-[#1555a6]">Payments (-)</th>
+                  <th className="py-2 px-2.5 text-right border-r border-[#1555a6]">Cash Adv (-)</th>
                   <th className="py-2 px-2.5 text-right">Closing Bal</th>
                 </tr>
               </thead>
@@ -1183,17 +1183,17 @@ function CustomerPaymentSummaryTab(props: {
                   <tr
                     key={r.party.id}
                     onClick={() => setSelectedCode(r.party.code)}
-                    className={`h-[30px] border-b border-[#e4f0ec] tabular-num cursor-pointer hover:bg-[#e6f5f0] ${
-                      idx % 2 === 0 ? 'bg-white' : 'bg-[#f7fcfb]'
+                    className={`h-[30px] border-b border-[#f1f6fd] tabular-num cursor-pointer hover:bg-[#edf4fd] ${
+                      idx % 2 === 0 ? 'bg-white' : 'bg-[#f7faff]'
                     }`}
                   >
-                    <td className="px-2.5 text-center font-mono font-bold text-[#0f5c4c] border-r border-[#ebf4f1]">{r.party.code}</td>
-                    <td className="px-3 font-medium border-r border-[#ebf4f1]">{r.party.name}</td>
-                    <td className="px-2.5 text-right border-r border-[#ebf4f1]">₹{r.opening.toFixed(2)}</td>
-                    <td className="px-2.5 text-right border-r border-[#ebf4f1]">{r.totalLitre.toFixed(1)}</td>
-                    <td className="px-2.5 text-right text-[#065f46] font-semibold border-r border-[#ebf4f1]">₹{r.totalBills.toFixed(2)}</td>
-                    <td className="px-2.5 text-right text-[#b91c1c] border-r border-[#ebf4f1]">₹{r.totalPaymentsPaid.toFixed(2)}</td>
-                    <td className="px-2.5 text-right text-[#b45309] border-r border-[#ebf4f1]">₹{r.totalAdvances.toFixed(2)}</td>
+                    <td className="px-2.5 text-center font-mono font-bold text-[#0b3a78] border-r border-[#f7faff]">{r.party.code}</td>
+                    <td className="px-3 font-medium border-r border-[#f7faff]">{r.party.name}</td>
+                    <td className="px-2.5 text-right border-r border-[#f7faff]">₹{r.opening.toFixed(2)}</td>
+                    <td className="px-2.5 text-right border-r border-[#f7faff]">{r.totalLitre.toFixed(1)}</td>
+                    <td className="px-2.5 text-right text-[#164785] font-semibold border-r border-[#f7faff]">₹{r.totalBills.toFixed(2)}</td>
+                    <td className="px-2.5 text-right text-[#b91c1c] border-r border-[#f7faff]">₹{r.totalPaymentsPaid.toFixed(2)}</td>
+                    <td className="px-2.5 text-right text-[#b45309] border-r border-[#f7faff]">₹{r.totalAdvances.toFixed(2)}</td>
                     <td className={`px-2.5 text-right font-bold ${r.closingBalance < 0 ? 'text-[#b91c1c]' : 'text-[#0026b8]'}`}>
                       ₹{r.closingBalance.toFixed(2)}
                     </td>
@@ -1203,14 +1203,14 @@ function CustomerPaymentSummaryTab(props: {
                   <tr><td colSpan={8} className="py-8 text-center text-slate-500">Koi customer record nahi mila.</td></tr>
                 )}
               </tbody>
-              <tfoot className="sticky bottom-0 bg-[#e2f3ee] text-[#093d32] border-t-2 border-[#0f5c4c] font-bold tabular-num">
+              <tfoot className="sticky bottom-0 bg-[#eaf2ff] text-[#102f5c] border-t-2 border-[#0b3a78] font-bold tabular-num">
                 <tr>
-                  <td colSpan={2} className="py-2 px-2.5 text-right border-r border-[#c8e0d8]">Total ({overviewRows.length})</td>
-                  <td className="py-2 px-2.5 text-right border-r border-[#c8e0d8]">₹{overviewTotals.opening.toFixed(2)}</td>
-                  <td className="py-2 px-2.5 text-right border-r border-[#c8e0d8]">{overviewTotals.litre.toFixed(1)}</td>
-                  <td className="py-2 px-2.5 text-right border-r border-[#c8e0d8]">₹{overviewTotals.bills.toFixed(2)}</td>
-                  <td className="py-2 px-2.5 text-right border-r border-[#c8e0d8]">₹{overviewTotals.paid.toFixed(2)}</td>
-                  <td className="py-2 px-2.5 text-right border-r border-[#c8e0d8]">₹{overviewTotals.advances.toFixed(2)}</td>
+                  <td colSpan={2} className="py-2 px-2.5 text-right border-r border-[#c8d8eb]">Total ({overviewRows.length})</td>
+                  <td className="py-2 px-2.5 text-right border-r border-[#c8d8eb]">₹{overviewTotals.opening.toFixed(2)}</td>
+                  <td className="py-2 px-2.5 text-right border-r border-[#c8d8eb]">{overviewTotals.litre.toFixed(1)}</td>
+                  <td className="py-2 px-2.5 text-right border-r border-[#c8d8eb]">₹{overviewTotals.bills.toFixed(2)}</td>
+                  <td className="py-2 px-2.5 text-right border-r border-[#c8d8eb]">₹{overviewTotals.paid.toFixed(2)}</td>
+                  <td className="py-2 px-2.5 text-right border-r border-[#c8d8eb]">₹{overviewTotals.advances.toFixed(2)}</td>
                   <td className="py-2 px-2.5 text-right">₹{overviewTotals.closing.toFixed(2)}</td>
                 </tr>
               </tfoot>
@@ -1218,10 +1218,10 @@ function CustomerPaymentSummaryTab(props: {
           </div>
         </div>
       ) : (
-        <div className="print-area flex-1 min-h-[240px] lg:min-h-0 border border-[#b4d4ca] rounded-[7px] bg-white overflow-hidden flex flex-col">
-          <div className="px-4 py-2 bg-[#f4faf8] border-b border-[#c2ddd5] flex flex-wrap justify-between gap-2 text-[13px]">
+        <div className="print-area flex-1 min-h-[240px] lg:min-h-0 border border-[#c8d8eb] rounded-[7px] bg-white overflow-hidden flex flex-col">
+          <div className="px-4 py-2 bg-[#f7faff] border-b border-[#c8d8eb] flex flex-wrap justify-between gap-2 text-[13px]">
             <div>
-              <strong className="text-[#0b3d33] text-[14.5px]">[{activeParty.code}] {activeParty.name}</strong>
+              <strong className="text-[#102f5c] text-[14.5px]">[{activeParty.code}] {activeParty.name}</strong>
               <span className="text-slate-600 text-[12px] ml-2">{activeParty.city || '-'} · {activeParty.phone || '-'}</span>
             </div>
             <div className="font-bold text-[#0026b8] tabular-num">Closing Balance: ₹{activeLedger.closingBalance.toFixed(2)}</div>
@@ -1229,18 +1229,18 @@ function CustomerPaymentSummaryTab(props: {
 
           <div className="dairy-scroll flex-1 overflow-auto">
             <table className="w-full border-collapse text-[13px] min-w-[740px]">
-              <thead className="sticky top-0 bg-[#126b58] text-white">
+              <thead className="sticky top-0 bg-[#0b3a78] text-white">
                 <tr>
-                  <th className="py-2 px-2.5 text-left border-r border-[#2a826f] w-[140px]">Date / 10-Day Cycle</th>
-                  <th className="py-2 px-2 text-center border-r border-[#2a826f] w-[100px]">Entry Type</th>
-                  <th className="py-2 px-3 text-left border-r border-[#2a826f]">Particulars</th>
-                  <th className="py-2 px-2.5 text-right border-r border-[#2a826f] w-[115px]">Debit (-)</th>
-                  <th className="py-2 px-2.5 text-right border-r border-[#2a826f] w-[115px]">Credit (+)</th>
+                  <th className="py-2 px-2.5 text-left border-r border-[#1555a6] w-[140px]">Date / 10-Day Cycle</th>
+                  <th className="py-2 px-2 text-center border-r border-[#1555a6] w-[100px]">Entry Type</th>
+                  <th className="py-2 px-3 text-left border-r border-[#1555a6]">Particulars</th>
+                  <th className="py-2 px-2.5 text-right border-r border-[#1555a6] w-[115px]">Debit (-)</th>
+                  <th className="py-2 px-2.5 text-right border-r border-[#1555a6] w-[115px]">Credit (+)</th>
                   <th className="py-2 px-2.5 text-right w-[125px]">Running Bal</th>
                 </tr>
               </thead>
               <tbody>
-                <tr className="h-[30px] border-b border-[#e4f0ec] bg-[#fefce8] font-semibold tabular-num">
+                <tr className="h-[30px] border-b border-[#f1f6fd] bg-[#fefce8] font-semibold tabular-num">
                   <td className="px-2.5 border-r border-[#e9e3be]">Opening</td>
                   <td className="px-2 text-center border-r border-[#e9e3be]">Balance</td>
                   <td className="px-3 border-r border-[#e9e3be]">Previous / Opening Balance</td>
@@ -1251,16 +1251,16 @@ function CustomerPaymentSummaryTab(props: {
                 {activeLedger.rows.map((r, idx) => (
                   <tr
                     key={r.id}
-                    className={`min-h-[30px] border-b border-[#e4f0ec] tabular-num ${
-                      r.rowType === 'bill' ? 'bg-[#ecfdf5]' : idx % 2 === 0 ? 'bg-white' : 'bg-[#f8fcfb]'
+                    className={`min-h-[30px] border-b border-[#f1f6fd] tabular-num ${
+                      r.rowType === 'bill' ? 'bg-[#eaf2ff]' : idx % 2 === 0 ? 'bg-white' : 'bg-[#f8fcfb]'
                     }`}
                   >
-                    <td className="py-1.5 px-2.5 font-medium whitespace-nowrap border-r border-[#ebf4f1]">{r.dateLabel}</td>
-                    <td className="py-1.5 px-2 text-center border-r border-[#ebf4f1]">
+                    <td className="py-1.5 px-2.5 font-medium whitespace-nowrap border-r border-[#f7faff]">{r.dateLabel}</td>
+                    <td className="py-1.5 px-2 text-center border-r border-[#f7faff]">
                       <span
                         className={`inline-block px-2 py-0.5 rounded text-[11px] font-bold ${
                           r.rowType === 'bill'
-                            ? 'bg-[#d1fae5] text-[#065f46]'
+                            ? 'bg-[#dbeafe] text-[#164785]'
                             : r.rowType === 'payment'
                               ? 'bg-[#fee2e2] text-[#991b1b]'
                               : 'bg-[#fef3c7] text-[#92400e]'
@@ -1269,11 +1269,11 @@ function CustomerPaymentSummaryTab(props: {
                         {r.rowType === 'bill' ? '10-Day Bill' : r.rowType === 'payment' ? 'Payment' : 'Advance'}
                       </span>
                     </td>
-                    <td className="py-1.5 px-3 border-r border-[#ebf4f1]">{r.particulars}</td>
-                    <td className="py-1.5 px-2.5 text-right text-[#b91c1c] font-semibold border-r border-[#ebf4f1]">
+                    <td className="py-1.5 px-3 border-r border-[#f7faff]">{r.particulars}</td>
+                    <td className="py-1.5 px-2.5 text-right text-[#b91c1c] font-semibold border-r border-[#f7faff]">
                       {r.debit > 0 ? `₹${r.debit.toFixed(2)}` : '—'}
                     </td>
-                    <td className="py-1.5 px-2.5 text-right text-[#065f46] font-semibold border-r border-[#ebf4f1]">
+                    <td className="py-1.5 px-2.5 text-right text-[#164785] font-semibold border-r border-[#f7faff]">
                       {r.credit > 0 ? `₹${r.credit.toFixed(2)}` : '—'}
                     </td>
                     <td className={`py-1.5 px-2.5 text-right font-bold ${r.balance < 0 ? 'text-[#b91c1c]' : 'text-[#0026b8]'}`}>
@@ -1290,7 +1290,7 @@ function CustomerPaymentSummaryTab(props: {
 
           <div className="bg-[#fefce8] border-t border-[#e5d98a] px-4 py-2 grid grid-cols-2 sm:grid-cols-5 gap-2 text-[12px] font-semibold tabular-num">
             <div>Prev Bal: ₹{activeLedger.opening.toFixed(2)}</div>
-            <div className="text-[#065f46]">Bills (+): ₹{activeLedger.totalBills.toFixed(2)}</div>
+            <div className="text-[#164785]">Bills (+): ₹{activeLedger.totalBills.toFixed(2)}</div>
             <div className="text-[#b91c1c]">Payments (-): ₹{activeLedger.totalPaymentsPaid.toFixed(2)}</div>
             <div className="text-[#92400e]">Advance (-): ₹{activeLedger.totalAdvances.toFixed(2)}</div>
             <div className="text-[#0026b8]">Closing: ₹{activeLedger.closingBalance.toFixed(2)}</div>
@@ -1516,10 +1516,10 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-white border border-[#a8cfc4] rounded-[8px] shadow-xs overflow-hidden">
-      <div className="no-print bg-[#0f5c4c] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+    <div className="flex-1 min-h-0 flex flex-col bg-white border border-[#c8d8eb] rounded-[8px] shadow-xs overflow-hidden">
+      <div className="no-print bg-[#0b3a78] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2">
-          <BarChart3 className="w-5 h-5 text-[#86efac] shrink-0" />
+          <BarChart3 className="w-5 h-5 text-[#93c5fd] shrink-0" />
           <h2 className="font-bold text-[16px] tracking-tight whitespace-nowrap">
             Reports, Ledger & Backup
           </h2>
@@ -1530,16 +1530,16 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
               <Droplets className="w-3.5 h-3.5 shrink-0" /><span>Kilofat Ledger</span>
             </button>
           )}
-          <button type="button" onClick={onOpenCustomerBill} className="px-3 h-[30px] rounded-[5px] bg-[#1565c0] hover:bg-[#0d47a1] text-white font-semibold text-[12.5px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+          <button type="button" onClick={onOpenCustomerBill} className="px-3 h-[30px] rounded-[5px] bg-[#1d5da8] hover:bg-[#0d47a1] text-white font-semibold text-[12.5px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
             <ReceiptText className="w-3.5 h-3.5 shrink-0" /><span>Codewise Customer Bill</span>
           </button>
-          <button type="button" onClick={onOpenPaymentSlips} className="px-3 h-[30px] rounded-[5px] bg-[#ecfdf5] text-[#094538] border border-[#34d399] font-semibold text-[12.5px] inline-flex items-center gap-1.5 hover:bg-white cursor-pointer whitespace-nowrap">
+          <button type="button" onClick={onOpenPaymentSlips} className="px-3 h-[30px] rounded-[5px] bg-[#eaf2ff] text-[#17365f] border border-[#7fa6d9] font-semibold text-[12.5px] inline-flex items-center gap-1.5 hover:bg-white cursor-pointer whitespace-nowrap">
             <Layers className="w-3.5 h-3.5 shrink-0" /><span>Monthly Bulk Slips</span>
           </button>
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 p-3 sm:p-3.5 bg-[#f4faf8] flex flex-col gap-3 overflow-y-auto lg:overflow-hidden">
+      <div className="flex-1 min-h-0 p-3 sm:p-3.5 bg-[#f7faff] flex flex-col gap-3 overflow-y-auto lg:overflow-hidden">
         <div ref={tabsRef} onKeyDown={handleTabsKeyDown} className="no-print flex items-center gap-1.5 overflow-x-auto dairy-scroll pb-1 shrink-0">
           {REPORT_TABS.map((item) => (
             <button
@@ -1548,8 +1548,8 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
               onClick={() => setTab(item.id)}
               className={`px-3 h-[32px] rounded-[5px] border font-semibold text-[12.5px] cursor-pointer whitespace-nowrap transition-colors shrink-0 ${
                 tab === item.id
-                  ? 'bg-[#0f5c4c] text-white border-[#094538]'
-                  : 'bg-white text-[#0b3d33] border-[#b4d4ca] hover:bg-[#e6f5f0]'
+                  ? 'bg-[#0b3a78] text-white border-[#17365f]'
+                  : 'bg-white text-[#102f5c] border-[#c8d8eb] hover:bg-[#edf4fd]'
               }`}
             >
               {item.label}
@@ -1572,18 +1572,18 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
 
         {(tab === 'date-report' || tab === 'sale-report') && (
           <div className="flex-1 min-h-0 flex flex-col gap-2.5 lg:overflow-hidden">
-            <div className="no-print bg-white border border-[#c2ddd5] rounded-[7px] px-3 py-2.5 flex flex-wrap items-end gap-2 shrink-0">
+            <div className="no-print bg-white border border-[#c8d8eb] rounded-[7px] px-3 py-2.5 flex flex-wrap items-end gap-2 shrink-0">
               <div>
-                <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">From Date</label>
+                <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">From Date</label>
                 <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="erp-input h-[32px] px-2 text-[13px]" />
               </div>
               <div>
-                <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">To Date</label>
+                <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">To Date</label>
                 <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className="erp-input h-[32px] px-2 text-[13px]" />
               </div>
               {tab === 'date-report' && (
                 <div>
-                  <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">Register</label>
+                  <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">Register</label>
                   <select value={kindFilter} onChange={(e) => setKindFilter(e.target.value as 'all' | 'sale' | 'purchase')} className="erp-input h-[32px] px-2 text-[13px] font-medium">
                     <option value="all">Both Purchase & Sale</option>
                     <option value="purchase">Milk Purchase</option>
@@ -1592,7 +1592,7 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
                 </div>
               )}
               <div>
-                <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">Shift</label>
+                <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">Shift</label>
                 <select value={shiftFilter} onChange={(e) => setShiftFilter(e.target.value as 'All' | Shift)} className="erp-input h-[32px] px-2 text-[13px]">
                   <option value="All">All Shifts</option>
                   <option value="Morning">Morning</option>
@@ -1600,7 +1600,7 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">Type</label>
+                <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">Type</label>
                 <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as 'All' | MilkType)} className="erp-input h-[32px] px-2 text-[13px]">
                   <option value="All">All</option>
                   <option value="B">Buffalow (B)</option>
@@ -1609,12 +1609,12 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
                 </select>
               </div>
               <div className="flex-1 min-w-[140px]">
-                <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">Party Filter</label>
+                <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">Party Filter</label>
                 <input type="text" value={partyFilter} onChange={(e) => setPartyFilter(e.target.value)} placeholder="Code or Name..." className="erp-input w-full h-[32px] px-2.5 text-[13px]" />
               </div>
               <div className="flex items-center gap-1.5 ml-auto">
                 <button type="button" onClick={() => handleExportCSV(reportEntries, tab === 'sale-report' ? 'milk-sale-report' : 'dairy-report')} className="erp-btn-secondary px-3 h-[32px] rounded-[5px] font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
-                  <Download className="w-3.5 h-3.5 text-[#0f5c4c]" /><span>Export CSV</span>
+                  <Download className="w-3.5 h-3.5 text-[#0b3a78]" /><span>Export CSV</span>
                 </button>
                 <button type="button" onClick={() => window.print()} className="erp-btn-primary px-3.5 h-[32px] rounded-[5px] font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
                   <Printer className="w-3.5 h-3.5" /><span>Print</span>
@@ -1645,37 +1645,37 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
                 </div>
               </div>
 
-              <div className="flex-1 min-h-[240px] lg:min-h-0 border border-[#b4d4ca] rounded-[7px] bg-white overflow-hidden flex flex-col">
+              <div className="flex-1 min-h-[240px] lg:min-h-0 border border-[#c8d8eb] rounded-[7px] bg-white overflow-hidden flex flex-col">
                 <div className="dairy-scroll flex-1 overflow-auto">
                   <table className="w-full border-collapse text-[13px] min-w-[820px]">
-                    <thead className="sticky top-0 bg-[#126b58] text-white">
+                    <thead className="sticky top-0 bg-[#0b3a78] text-white">
                       <tr>
-                        <th className="py-2 px-2.5 text-center border-r border-[#2a826f]">Date</th>
-                        <th className="py-2 px-2 text-center border-r border-[#2a826f]">Shift</th>
-                        <th className="py-2 px-2 text-center border-r border-[#2a826f]">Mode</th>
-                        <th className="py-2 px-2 text-center border-r border-[#2a826f]">Code</th>
-                        <th className="py-2 px-3 text-left border-r border-[#2a826f]">Customer / Farmer</th>
-                        <th className="py-2 px-2.5 text-right border-r border-[#2a826f]">Litre</th>
-                        <th className="py-2 px-2.5 text-right border-r border-[#2a826f]">Fat</th>
-                        <th className="py-2 px-2.5 text-right border-r border-[#2a826f]">K.Fat</th>
-                        <th className="py-2 px-2.5 text-right border-r border-[#2a826f]">Rate</th>
-                        <th className="py-2 px-2.5 text-right border-r border-[#2a826f]">Amount</th>
+                        <th className="py-2 px-2.5 text-center border-r border-[#1555a6]">Date</th>
+                        <th className="py-2 px-2 text-center border-r border-[#1555a6]">Shift</th>
+                        <th className="py-2 px-2 text-center border-r border-[#1555a6]">Mode</th>
+                        <th className="py-2 px-2 text-center border-r border-[#1555a6]">Code</th>
+                        <th className="py-2 px-3 text-left border-r border-[#1555a6]">Customer / Farmer</th>
+                        <th className="py-2 px-2.5 text-right border-r border-[#1555a6]">Litre</th>
+                        <th className="py-2 px-2.5 text-right border-r border-[#1555a6]">Fat</th>
+                        <th className="py-2 px-2.5 text-right border-r border-[#1555a6]">K.Fat</th>
+                        <th className="py-2 px-2.5 text-right border-r border-[#1555a6]">Rate</th>
+                        <th className="py-2 px-2.5 text-right border-r border-[#1555a6]">Amount</th>
                         <th className="py-2 px-2 text-center">Type</th>
                       </tr>
                     </thead>
                     <tbody>
                       {reportEntries.map((entry, idx) => (
-                        <tr key={entry.id} className={`h-[30px] border-b border-[#e4f0ec] ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f7fcfb]'}`}>
-                          <td className="px-2.5 text-center tabular-num border-r border-[#ebf4f1]">{formatDisplayDate(entry.date)}</td>
-                          <td className="px-2 text-center border-r border-[#ebf4f1]">{entry.shift}</td>
-                          <td className="px-2 text-center font-semibold border-r border-[#ebf4f1]">{entry.kind === 'sale' ? 'Sale' : 'Purchase'}</td>
-                          <td className="px-2 text-center tabular-num font-semibold text-[#0f5c4c] border-r border-[#ebf4f1]">{entry.code}</td>
-                          <td className="px-3 text-left font-medium border-r border-[#ebf4f1]">{entry.partyName}</td>
-                          <td className="px-2.5 text-right tabular-num border-r border-[#ebf4f1]">{entry.litre.toFixed(1)}</td>
-                          <td className="px-2.5 text-right tabular-num border-r border-[#ebf4f1]">{entry.fat.toFixed(1)}</td>
-                          <td className="px-2.5 text-right tabular-num border-r border-[#ebf4f1]">{entry.kFat.toFixed(2)}</td>
-                          <td className="px-2.5 text-right tabular-num border-r border-[#ebf4f1]">{entry.rate.toFixed(2)}</td>
-                          <td className="px-2.5 text-right tabular-num font-semibold border-r border-[#ebf4f1]">{entry.amount.toFixed(2)}</td>
+                        <tr key={entry.id} className={`h-[30px] border-b border-[#f1f6fd] ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f7faff]'}`}>
+                          <td className="px-2.5 text-center tabular-num border-r border-[#f7faff]">{formatDisplayDate(entry.date)}</td>
+                          <td className="px-2 text-center border-r border-[#f7faff]">{entry.shift}</td>
+                          <td className="px-2 text-center font-semibold border-r border-[#f7faff]">{entry.kind === 'sale' ? 'Sale' : 'Purchase'}</td>
+                          <td className="px-2 text-center tabular-num font-semibold text-[#0b3a78] border-r border-[#f7faff]">{entry.code}</td>
+                          <td className="px-3 text-left font-medium border-r border-[#f7faff]">{entry.partyName}</td>
+                          <td className="px-2.5 text-right tabular-num border-r border-[#f7faff]">{entry.litre.toFixed(1)}</td>
+                          <td className="px-2.5 text-right tabular-num border-r border-[#f7faff]">{entry.fat.toFixed(1)}</td>
+                          <td className="px-2.5 text-right tabular-num border-r border-[#f7faff]">{entry.kFat.toFixed(2)}</td>
+                          <td className="px-2.5 text-right tabular-num border-r border-[#f7faff]">{entry.rate.toFixed(2)}</td>
+                          <td className="px-2.5 text-right tabular-num font-semibold border-r border-[#f7faff]">{entry.amount.toFixed(2)}</td>
                           <td className="px-2 text-center font-bold">{entry.milkType}</td>
                         </tr>
                       ))}
@@ -1692,10 +1692,10 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
 
         {tab === 'customer-ledger' && (
           <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[1.45fr_1fr] gap-3 lg:overflow-hidden">
-            <section className="print-area flex flex-col bg-white border border-[#b4d4ca] rounded-[7px] overflow-hidden min-h-[280px] lg:min-h-0">
-              <div className="no-print bg-[#edf7f4] border-b border-[#c2ddd5] p-2.5 flex flex-wrap items-end gap-2">
+            <section className="print-area flex flex-col bg-white border border-[#c8d8eb] rounded-[7px] overflow-hidden min-h-[280px] lg:min-h-0">
+              <div className="no-print bg-[#edf7f4] border-b border-[#c8d8eb] p-2.5 flex flex-wrap items-end gap-2">
                 <div className="flex-1 min-w-[160px]">
-                  <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">Party</label>
+                  <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">Party</label>
                   <select value={selectedParty?.code ?? ''} onChange={(e) => setSelectedPartyCode(e.target.value)} className="erp-input w-full h-[32px] px-2 text-[13px] font-medium">
                     {unifiedParties.map((p) => (
                       <option key={`${p.partyType}-${p.id}`} value={p.code}>
@@ -1705,18 +1705,18 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">From</label>
+                  <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">From</label>
                   <input type="date" value={billFrom} onChange={(e) => setBillFrom(e.target.value)} className="erp-input h-[32px] px-2 text-[12.5px]" />
                 </div>
                 <div>
-                  <label className="block text-[11.5px] font-semibold text-[#0b3d33] mb-0.5">To</label>
+                  <label className="block text-[11.5px] font-semibold text-[#102f5c] mb-0.5">To</label>
                   <input type="date" value={billTo} onChange={(e) => setBillTo(e.target.value)} className="erp-input h-[32px] px-2 text-[12.5px]" />
                 </div>
               </div>
 
-              <div className="px-3.5 py-2 border-b border-[#e4f0ec] bg-[#f8fcfa] flex flex-wrap justify-between items-center gap-2 text-[13px]">
+              <div className="px-3.5 py-2 border-b border-[#f1f6fd] bg-[#f8fcfa] flex flex-wrap justify-between items-center gap-2 text-[13px]">
                 <div>
-                  <strong className="text-[#0b3d33] text-[14.5px]">[{selectedParty?.code}] {selectedParty?.name}</strong>
+                  <strong className="text-[#102f5c] text-[14.5px]">[{selectedParty?.code}] {selectedParty?.name}</strong>
                   <div className="text-slate-500 text-[12px]">
                     {selectedParty?.partyType} · {selectedParty?.city} · Mobile: {selectedParty?.phone || '-'}
                   </div>
@@ -1729,7 +1729,7 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
 
               <div className="dairy-scroll flex-1 overflow-auto">
                 <table className="w-full border-collapse text-[13px] min-w-[460px]">
-                  <thead className="sticky top-0 bg-[#126b58] text-white">
+                  <thead className="sticky top-0 bg-[#0b3a78] text-white">
                     <tr>
                       <th className="py-1.5 px-2.5 text-center">Date</th>
                       <th className="py-1.5 px-2 text-center">Mode</th>
@@ -1741,7 +1741,7 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
                   </thead>
                   <tbody>
                     {partyBillEntries.map((entry, idx) => (
-                      <tr key={entry.id} className={`h-[29px] border-b border-[#e4f0ec] tabular-num ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f7fcfb]'}`}>
+                      <tr key={entry.id} className={`h-[29px] border-b border-[#f1f6fd] tabular-num ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f7faff]'}`}>
                         <td className="px-2.5 text-center">{formatDisplayDate(entry.date)}</td>
                         <td className="px-2 text-center">{entry.kind === 'sale' ? 'Sale' : 'Purchase'}</td>
                         <td className="px-2 text-center font-bold">{entry.milkType}</td>
@@ -1763,8 +1763,8 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
             </section>
 
             <div className="no-print flex flex-col gap-3 min-h-0 lg:overflow-hidden">
-              <form onSubmit={handleRecordPayment} className="bg-white border border-[#c2ddd5] rounded-[7px] p-3.5 space-y-2.5 shrink-0">
-                <div className="font-bold text-[14px] text-[#0b3d33]">Record Settlement Payment</div>
+              <form onSubmit={handleRecordPayment} className="bg-white border border-[#c8d8eb] rounded-[7px] p-3.5 space-y-2.5 shrink-0">
+                <div className="font-bold text-[14px] text-[#102f5c]">Record Settlement Payment</div>
                 <div className="grid grid-cols-2 gap-2">
                   <input type="date" value={payDate} onChange={(e) => setPayDate(e.target.value)} className="erp-input h-[32px] px-2 text-[13px]" />
                   <select value={payDirection} onChange={(e) => setPayDirection(e.target.value as 'received' | 'paid')} className="erp-input h-[32px] px-2 text-[13px]">
@@ -1785,9 +1785,9 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
                 </div>
               </form>
 
-              <div className="flex-1 min-h-[180px] lg:min-h-0 flex flex-col bg-white border border-[#b4d4ca] rounded-[7px] overflow-hidden">
-                <div className="bg-[#126b58] px-3.5 py-1.5 text-white font-bold text-[13.5px]">Settlement History ({partyPayments.length})</div>
-                <div className="dairy-scroll flex-1 overflow-auto divide-y divide-[#e4f0ec]">
+              <div className="flex-1 min-h-[180px] lg:min-h-0 flex flex-col bg-white border border-[#c8d8eb] rounded-[7px] overflow-hidden">
+                <div className="bg-[#0b3a78] px-3.5 py-1.5 text-white font-bold text-[13.5px]">Settlement History ({partyPayments.length})</div>
+                <div className="dairy-scroll flex-1 overflow-auto divide-y divide-[#f1f6fd]">
                   {partyPayments.map((pay) => (
                     <div key={pay.id} className="px-3.5 py-2 flex items-center justify-between text-[13px]">
                       <div className="min-w-0 pr-2">
@@ -1795,7 +1795,7 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
                         <div className="text-[12px] text-slate-500 truncate">{pay.note}</div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <strong className="tabular-num text-[#0f5c4c]">₹{pay.amount.toFixed(2)}</strong>
+                        <strong className="tabular-num text-[#0b3a78]">₹{pay.amount.toFixed(2)}</strong>
                         <button type="button" onClick={() => onDeletePayment(pay.id)} aria-label="Delete payment" className="text-slate-400 hover:text-[#b91c1c] cursor-pointer">
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1813,10 +1813,10 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
 
         {tab === 'backup-restore' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 max-w-4xl">
-            <section className="bg-white border border-[#c2ddd5] rounded-[7px] p-4 flex flex-col justify-between gap-3">
+            <section className="bg-white border border-[#c8d8eb] rounded-[7px] p-4 flex flex-col justify-between gap-3">
               <div>
-                <h3 className="font-bold text-[15px] text-[#0b3d33] flex items-center gap-2">
-                  <FileJson className="w-5 h-5 text-[#0f5c4c]" /><span>Full Offline Database Export</span>
+                <h3 className="font-bold text-[15px] text-[#102f5c] flex items-center gap-2">
+                  <FileJson className="w-5 h-5 text-[#0b3a78]" /><span>Full Offline Database Export</span>
                 </h3>
                 <p className="text-[13px] text-slate-600 mt-1 leading-relaxed">
                   Export all {parties.length} customers/farmers, {traders.length} traders, {entries.length} milk entries, {payments.length} payment entries, {cashAdvances.length} cash advances, {kilofatLedgers.length} Kilofat ledgers, {smsLogs.length} SMS logs, plus Rates &amp; SMS Gateway settings to JSON or CSV.
@@ -1827,18 +1827,18 @@ export const ReportsBillingView: React.FC<ReportsBillingViewProps> = ({
                   <Download className="w-4 h-4 shrink-0" /><span>Download JSON Backup</span>
                 </button>
                 <button type="button" onClick={() => handleExportCSV(entries, 'brahmani-all-milk-entries')} className="erp-btn-secondary px-4 h-[36px] rounded-[6px] font-semibold text-[13.5px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
-                  <FileSpreadsheet className="w-4 h-4 shrink-0 text-[#0f5c4c]" /><span>Milk Entries CSV</span>
+                  <FileSpreadsheet className="w-4 h-4 shrink-0 text-[#0b3a78]" /><span>Milk Entries CSV</span>
                 </button>
                 <button type="button" onClick={handleExportPaymentsCSV} className="erp-btn-secondary px-4 h-[36px] rounded-[6px] font-semibold text-[13.5px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
-                  <FileSpreadsheet className="w-4 h-4 shrink-0 text-[#0f5c4c]" /><span>Payments CSV</span>
+                  <FileSpreadsheet className="w-4 h-4 shrink-0 text-[#0b3a78]" /><span>Payments CSV</span>
                 </button>
               </div>
             </section>
 
-            <section className="bg-white border border-[#c2ddd5] rounded-[7px] p-4 flex flex-col justify-between gap-3">
+            <section className="bg-white border border-[#c8d8eb] rounded-[7px] p-4 flex flex-col justify-between gap-3">
               <div>
-                <h3 className="font-bold text-[15px] text-[#0b3d33] flex items-center gap-2">
-                  <Upload className="w-5 h-5 text-[#0f5c4c]" /><span>Restore Backup or Reset Demo Data</span>
+                <h3 className="font-bold text-[15px] text-[#102f5c] flex items-center gap-2">
+                  <Upload className="w-5 h-5 text-[#0b3a78]" /><span>Restore Backup or Reset Demo Data</span>
                 </h3>
                 <p className="text-[13px] text-slate-600 mt-1 leading-relaxed">
                   Import a saved JSON backup file directly into your local IndexedDB database, or restore the November/December 2026 demo records.

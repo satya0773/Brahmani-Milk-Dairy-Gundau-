@@ -259,12 +259,12 @@ export const PaymentEntryView: React.FC<PaymentEntryViewProps> = ({
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-white border border-[#a8cfc4] rounded-[8px] shadow-xs lg:overflow-hidden">
+    <div className="flex-1 min-h-0 flex flex-col bg-white border border-[#c8d8eb] rounded-[8px] shadow-xs lg:overflow-hidden">
       {/* Crisp Full-Width ERP Module Header */}
-      <div className="no-print bg-[#0f5c4c] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0 border-b border-[#0a4438]">
+      <div className="no-print bg-[#0b3a78] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0 border-b border-[#0a4438]">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-7 h-7 rounded-[5px] bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
-            <Wallet className="w-4 h-4 text-[#86efac]" />
+            <Wallet className="w-4 h-4 text-[#93c5fd]" />
           </div>
           <div className="min-w-0">
             <h2 className="font-bold text-[15.5px] leading-tight tracking-tight whitespace-nowrap">
@@ -277,26 +277,26 @@ export const PaymentEntryView: React.FC<PaymentEntryViewProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 text-[12px] text-[#d1fae5] font-medium whitespace-nowrap">
+        <div className="flex items-center gap-2 text-[12px] text-[#dbeafe] font-medium whitespace-nowrap">
           <span>Enter key navigates fields → Save</span>
         </div>
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 min-h-0 p-3 sm:p-3.5 bg-[#f4faf8] flex flex-col gap-3 overflow-y-auto lg:overflow-hidden">
+      <div className="flex-1 min-h-0 p-3 sm:p-3.5 bg-[#f7faff] flex flex-col gap-3 overflow-y-auto lg:overflow-hidden">
         {/* TOP SECTION: Payment Entry Form (Left) + Live Bill Summary Box (Right) */}
         <div className="no-print grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-3 shrink-0">
           {/* Left: Entry Form Card */}
           <form
             onSubmit={handleSubmit}
-            className="bg-white border border-[#c2ddd5] rounded-[7px] p-3.5 flex flex-col gap-2.5 shadow-xs"
+            className="bg-white border border-[#c8d8eb] rounded-[7px] p-3.5 flex flex-col gap-2.5 shadow-xs"
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {/* Date (defaults to today) */}
               <div>
                 <label
                   htmlFor="pay-entry-date"
-                  className="block text-[12px] font-bold text-[#0b3d33] mb-1"
+                  className="block text-[12px] font-bold text-[#102f5c] mb-1"
                 >
                   Date
                 </label>
@@ -315,7 +315,7 @@ export const PaymentEntryView: React.FC<PaymentEntryViewProps> = ({
               <div ref={pickerRef} className="relative">
                 <label
                   htmlFor="pay-entry-code"
-                  className="block text-[12px] font-bold text-[#0b3d33] mb-1"
+                  className="block text-[12px] font-bold text-[#102f5c] mb-1"
                 >
                   Party Code (Customer / Farmer / Trader)
                 </label>
@@ -339,7 +339,7 @@ export const PaymentEntryView: React.FC<PaymentEntryViewProps> = ({
                     type="button"
                     onClick={() => setDropdownOpen((o) => !o)}
                     aria-label="Browse parties and traders"
-                    className="h-[34px] px-2.5 bg-[#edf7f4] hover:bg-[#daf0ea] border border-[#9cc2b8] rounded-r-[5px] text-[#0b3d33] flex items-center justify-center cursor-pointer shrink-0"
+                    className="h-[34px] px-2.5 bg-[#edf7f4] hover:bg-[#daf0ea] border border-[#c4d5eb] rounded-r-[5px] text-[#102f5c] flex items-center justify-center cursor-pointer shrink-0"
                   >
                     <ChevronDown className="w-4 h-4" />
                   </button>
@@ -361,8 +361,8 @@ export const PaymentEntryView: React.FC<PaymentEntryViewProps> = ({
                             matchedParty &&
                             normalizeCode(matchedParty.code) ===
                               normalizeCode(u.code)
-                              ? 'bg-[#0f5c4c] text-white font-semibold'
-                              : 'hover:bg-[#eaf7f3] text-slate-900'
+                              ? 'bg-[#0b3a78] text-white font-semibold'
+                              : 'hover:bg-[#eef5ff] text-slate-900'
                           }`}
                         >
                           <span className="truncate">
@@ -373,7 +373,7 @@ export const PaymentEntryView: React.FC<PaymentEntryViewProps> = ({
                             className={`text-[11px] px-1.5 py-0.5 rounded shrink-0 font-semibold ${
                               u.partyType === 'Trader'
                                 ? 'bg-[#fef3c7] text-[#92400e]'
-                                : 'bg-[#dcfce7] text-[#166534]'
+                                : 'bg-[#e8f1ff] text-[#166534]'
                             }`}
                           >
                             {u.partyType}
@@ -422,7 +422,7 @@ export const PaymentEntryView: React.FC<PaymentEntryViewProps> = ({
                       className={`inline-flex items-center px-2 py-0.5 rounded-[4px] text-[12px] font-bold border ${
                         matchedParty.partyType === 'Trader'
                           ? 'bg-[#fef3c7] text-[#92400e] border-[#fcd34d]'
-                          : 'bg-[#dcfce7] text-[#166534] border-[#86efac]'
+                          : 'bg-[#e8f1ff] text-[#166534] border-[#93c5fd]'
                       }`}
                     >
                       {matchedParty.partyType} ({matchedParty.subLabel})
@@ -439,7 +439,7 @@ export const PaymentEntryView: React.FC<PaymentEntryViewProps> = ({
               <div>
                 <label
                   htmlFor="pay-entry-mode"
-                  className="block text-[12px] font-bold text-[#0b3d33] mb-1"
+                  className="block text-[12px] font-bold text-[#102f5c] mb-1"
                 >
                   Payment Mode
                 </label>
@@ -463,7 +463,7 @@ export const PaymentEntryView: React.FC<PaymentEntryViewProps> = ({
                 <div className="flex items-center justify-between mb-1">
                   <label
                     htmlFor="pay-entry-amount"
-                    className="text-[12px] font-bold text-[#0b3d33]"
+                    className="text-[12px] font-bold text-[#102f5c]"
                   >
                     Payment Amount (₹)
                   </label>
@@ -490,7 +490,7 @@ export const PaymentEntryView: React.FC<PaymentEntryViewProps> = ({
                   onChange={(e) => setAmountInput(e.target.value)}
                   onKeyDown={(e) => handleEnterAdvance(e, remarkRef)}
                   placeholder="0.00"
-                  className="erp-input w-full h-[34px] px-2.5 text-[14.5px] font-bold text-right tabular-num text-[#0f5c4c]"
+                  className="erp-input w-full h-[34px] px-2.5 text-[14.5px] font-bold text-right tabular-num text-[#0b3a78]"
                 />
               </div>
             </div>
@@ -500,7 +500,7 @@ export const PaymentEntryView: React.FC<PaymentEntryViewProps> = ({
               <div>
                 <label
                   htmlFor="pay-entry-remark"
-                  className="block text-[12px] font-bold text-[#0b3d33] mb-1"
+                  className="block text-[12px] font-bold text-[#102f5c] mb-1"
                 >
                   Remark
                 </label>
@@ -520,7 +520,7 @@ export const PaymentEntryView: React.FC<PaymentEntryViewProps> = ({
                 <button
                   ref={saveBtnRef}
                   type="submit"
-                  className="erp-btn-primary h-[34px] px-4 rounded-[5px] font-semibold text-[13.5px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[#1565c0] focus:ring-offset-1"
+                  className="erp-btn-primary h-[34px] px-4 rounded-[5px] font-semibold text-[13.5px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[#1d5da8] focus:ring-offset-1"
                 >
                   <Save className="w-4 h-4 shrink-0" />
                   <span>Save Payment</span>
@@ -530,7 +530,7 @@ export const PaymentEntryView: React.FC<PaymentEntryViewProps> = ({
                   onClick={handleReset}
                   className="erp-btn-secondary h-[34px] px-3 rounded-[5px] font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                 >
-                  <RotateCcw className="w-3.5 h-3.5 shrink-0 text-[#0f5c4c]" />
+                  <RotateCcw className="w-3.5 h-3.5 shrink-0 text-[#0b3a78]" />
                   <span>Reset</span>
                 </button>
               </div>
@@ -538,8 +538,8 @@ export const PaymentEntryView: React.FC<PaymentEntryViewProps> = ({
           </form>
 
           {/* Right: Live Bill Deduction Summary Box (Before Saving) */}
-          <section className="bg-white border border-[#b4d4ca] rounded-[7px] overflow-hidden flex flex-col shadow-xs">
-            <div className="bg-gradient-to-r from-[#0d4f8b] to-[#1565c0] px-3.5 py-2 text-white flex items-center justify-between gap-2 shrink-0">
+          <section className="bg-white border border-[#c8d8eb] rounded-[7px] overflow-hidden flex flex-col shadow-xs">
+            <div className="bg-gradient-to-r from-[#0d4f8b] to-[#1d5da8] px-3.5 py-2 text-white flex items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-2 min-w-0">
                 <CreditCard className="w-4 h-4 text-[#bae6fd] shrink-0" />
                 <h3 className="font-bold text-[13.5px] truncate">
@@ -603,7 +603,7 @@ export const PaymentEntryView: React.FC<PaymentEntryViewProps> = ({
                 </div>
 
                 {parsedEnteredAmount > 0 && (
-                  <div className="flex items-center justify-between px-2.5 text-[12.5px] text-[#0f5c4c] font-semibold">
+                  <div className="flex items-center justify-between px-2.5 text-[12.5px] text-[#0b3a78] font-semibold">
                     <span>Less: Entered Payment ({mode})</span>
                     <span>- ₹ {parsedEnteredAmount.toFixed(2)}</span>
                   </div>
@@ -612,7 +612,7 @@ export const PaymentEntryView: React.FC<PaymentEntryViewProps> = ({
                 <div
                   className={`flex items-center justify-between py-2 px-2.5 rounded-[5px] border ${
                     matchedParty && newRemainingBill <= 0
-                      ? 'bg-[#ecfdf5] border-[#6ee7b7]'
+                      ? 'bg-[#eaf2ff] border-[#6ee7b7]'
                       : 'bg-[#fefce8] border-[#e5d98a]'
                   }`}
                 >
@@ -645,7 +645,7 @@ export const PaymentEntryView: React.FC<PaymentEntryViewProps> = ({
         </div>
 
         {/* BOTTOM SECTION: Recent Payments Register with Filter & Delete */}
-        <section className="print-area flex-1 min-h-[220px] lg:min-h-0 bg-white border border-[#b4d4ca] rounded-[7px] flex flex-col overflow-hidden shadow-xs">
+        <section className="print-area flex-1 min-h-[220px] lg:min-h-0 bg-white border border-[#c8d8eb] rounded-[7px] flex flex-col overflow-hidden shadow-xs">
           {/* Print Header */}
           <div className="hidden print:block text-center py-2 border-b border-slate-400">
             <div className="font-bold text-[17px]">{dairyName}</div>
@@ -654,7 +654,7 @@ export const PaymentEntryView: React.FC<PaymentEntryViewProps> = ({
             </div>
           </div>
 
-          <div className="bg-[#126b58] px-3.5 py-2 text-white flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div className="bg-[#0b3a78] px-3.5 py-2 text-white flex flex-wrap items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2.5">
               <h3 className="font-bold text-[14px] whitespace-nowrap">
                 Recent Payments ({filteredPayments.length})
@@ -702,7 +702,7 @@ export const PaymentEntryView: React.FC<PaymentEntryViewProps> = ({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="h-[28px] px-2.5 rounded-[4px] bg-white text-[#0b4a3d] hover:bg-[#ecfdf5] text-[12px] font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                className="h-[28px] px-2.5 rounded-[4px] bg-white text-[#0b4a3d] hover:bg-[#eaf2ff] text-[12px] font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>Print</span>
@@ -712,30 +712,30 @@ export const PaymentEntryView: React.FC<PaymentEntryViewProps> = ({
 
           <div className="dairy-scroll flex-1 overflow-auto">
             <table className="w-full border-collapse text-[13px] min-w-[760px]">
-              <thead className="sticky top-0 z-10 bg-[#e2f3ee] text-[#093d32] border-b border-[#b4d4ca]">
+              <thead className="sticky top-0 z-10 bg-[#eaf2ff] text-[#102f5c] border-b border-[#c8d8eb]">
                 <tr>
-                  <th className="py-2 px-2.5 text-center font-bold border-r border-[#c8e0d8] w-[5%]">
+                  <th className="py-2 px-2.5 text-center font-bold border-r border-[#c8d8eb] w-[5%]">
                     Sr.
                   </th>
-                  <th className="py-2 px-2.5 text-center font-bold border-r border-[#c8e0d8] w-[11%]">
+                  <th className="py-2 px-2.5 text-center font-bold border-r border-[#c8d8eb] w-[11%]">
                     Date
                   </th>
-                  <th className="py-2 px-2.5 text-center font-bold border-r border-[#c8e0d8] w-[9%]">
+                  <th className="py-2 px-2.5 text-center font-bold border-r border-[#c8d8eb] w-[9%]">
                     Code
                   </th>
-                  <th className="py-2 px-3 text-left font-bold border-r border-[#c8e0d8] w-[22%]">
+                  <th className="py-2 px-3 text-left font-bold border-r border-[#c8d8eb] w-[22%]">
                     Party Name
                   </th>
-                  <th className="py-2 px-2.5 text-center font-bold border-r border-[#c8e0d8] w-[13%]">
+                  <th className="py-2 px-2.5 text-center font-bold border-r border-[#c8d8eb] w-[13%]">
                     Party Type
                   </th>
-                  <th className="py-2 px-2.5 text-left font-bold border-r border-[#c8e0d8] w-[14%]">
+                  <th className="py-2 px-2.5 text-left font-bold border-r border-[#c8d8eb] w-[14%]">
                     Mode
                   </th>
-                  <th className="py-2 px-2.5 text-right font-bold border-r border-[#c8e0d8] w-[12%]">
+                  <th className="py-2 px-2.5 text-right font-bold border-r border-[#c8d8eb] w-[12%]">
                     Amount (₹)
                   </th>
-                  <th className="py-2 px-2.5 text-left font-bold border-r border-[#c8e0d8]">
+                  <th className="py-2 px-2.5 text-left font-bold border-r border-[#c8d8eb]">
                     Remark
                   </th>
                   <th className="no-print py-2 px-2 text-center font-bold w-[7%]">
@@ -750,42 +750,42 @@ export const PaymentEntryView: React.FC<PaymentEntryViewProps> = ({
                     <tr
                       key={pay.id}
                       onClick={() => setPartyCodeInput(pay.partyCode)}
-                      className={`h-[33px] border-b border-[#e4f0ec] cursor-pointer transition-colors ${
+                      className={`h-[33px] border-b border-[#f1f6fd] cursor-pointer transition-colors ${
                         idx % 2 === 0
                           ? 'bg-white hover:bg-[#edf8f5]'
-                          : 'bg-[#f7fcfb] hover:bg-[#e5f5f0]'
+                          : 'bg-[#f7faff] hover:bg-[#e5f5f0]'
                       }`}
                     >
-                      <td className="px-2.5 text-center tabular-num text-slate-600 border-r border-[#ebf4f1]">
+                      <td className="px-2.5 text-center tabular-num text-slate-600 border-r border-[#f7faff]">
                         {idx + 1}
                       </td>
-                      <td className="px-2.5 text-center tabular-num border-r border-[#ebf4f1] whitespace-nowrap">
+                      <td className="px-2.5 text-center tabular-num border-r border-[#f7faff] whitespace-nowrap">
                         {formatDisplayDate(pay.date)}
                       </td>
-                      <td className="px-2.5 text-center font-mono font-bold text-[#0033cc] border-r border-[#ebf4f1]">
+                      <td className="px-2.5 text-center font-mono font-bold text-[#0033cc] border-r border-[#f7faff]">
                         {pay.partyCode}
                       </td>
-                      <td className="px-3 text-left font-semibold text-slate-900 border-r border-[#ebf4f1]">
+                      <td className="px-3 text-left font-semibold text-slate-900 border-r border-[#f7faff]">
                         {pay.partyName}
                       </td>
-                      <td className="px-2.5 text-center border-r border-[#ebf4f1] whitespace-nowrap">
+                      <td className="px-2.5 text-center border-r border-[#f7faff] whitespace-nowrap">
                         <span
                           className={`inline-block px-2 py-0.5 rounded-[4px] text-[11.5px] font-semibold ${
                             pType === 'Trader'
                               ? 'bg-[#fef3c7] text-[#92400e]'
-                              : 'bg-[#dcfce7] text-[#166534]'
+                              : 'bg-[#e8f1ff] text-[#166534]'
                           }`}
                         >
                           {pType}
                         </span>
                       </td>
-                      <td className="px-2.5 text-left font-medium text-slate-700 border-r border-[#ebf4f1] whitespace-nowrap">
+                      <td className="px-2.5 text-left font-medium text-slate-700 border-r border-[#f7faff] whitespace-nowrap">
                         {pay.mode}
                       </td>
-                      <td className="px-2.5 text-right font-bold text-[#0f5c4c] tabular-num border-r border-[#ebf4f1]">
+                      <td className="px-2.5 text-right font-bold text-[#0b3a78] tabular-num border-r border-[#f7faff]">
                         {pay.amount.toFixed(2)}
                       </td>
-                      <td className="px-2.5 text-left text-slate-600 border-r border-[#ebf4f1] truncate max-w-[180px]">
+                      <td className="px-2.5 text-left text-slate-600 border-r border-[#f7faff] truncate max-w-[180px]">
                         {pay.note}
                       </td>
                       <td

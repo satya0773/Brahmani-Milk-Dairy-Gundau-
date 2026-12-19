@@ -10,7 +10,7 @@
     padding: 0;
     font-family: 'DM Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
     color: #0f172a;
-    background-color: #e6f4f0;
+    background-color: #f4f8fd;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -45,11 +45,11 @@
 
 /* ================= PROFESSIONAL ERP SHELL & HEADER TOKENS ================= */
 .erp-shell-bg {
-  background: linear-gradient(180deg, #e7f6f2 0%, #d8efe9 100%);
+  background: linear-gradient(180deg, #f4f8fd 0%, #e8f1fb 100%);
 }
 
 .erp-header-gradient {
-  background: linear-gradient(135deg, #0b4f41 0%, #0f5c4c 42%, #157560 76%, #19876e 100%);
+  background: linear-gradient(135deg, #0b2f63 0%, #0b3a78 42%, #1555a6 76%, #1c63b5 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.18),
     0 2px 6px rgba(6, 44, 36, 0.22);
@@ -73,13 +73,13 @@
 }
 
 .erp-sidebar-surface {
-  background: linear-gradient(180deg, #0c4d40 0%, #093e34 100%);
-  border-right: 1px solid #08342b;
+  background: linear-gradient(180deg, #0b326b 0%, #082650 100%);
+  border-right: 1px solid #082650;
 }
 
 .erp-btn-primary {
-  background: linear-gradient(180deg, #16826b 0%, #0f6653 100%);
-  border: 1px solid #0a4a3c;
+  background: linear-gradient(180deg, #1555a6 0%, #0b3a78 100%);
+  border: 1px solid #0b326b;
   color: #ffffff;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.2),
@@ -88,7 +88,7 @@
 }
 
 .erp-btn-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, #1b947a 0%, #127560 100%);
+  background: linear-gradient(180deg, #1d65b5 0%, #1555a6 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.28),
     0 2px 4px rgba(6, 44, 36, 0.22);
@@ -99,16 +99,16 @@
 }
 
 .erp-btn-secondary {
-  background: linear-gradient(180deg, #ffffff 0%, #f1f7f5 100%);
-  border: 1px solid #9cc7bc;
-  color: #0f473b;
+  background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+  border: 1px solid #c4d5eb;
+  color: #17365f;
   box-shadow: 0 1px 2px rgba(6, 44, 36, 0.08);
   transition: background 120ms ease, border-color 120ms ease, transform 90ms ease;
 }
 
 .erp-btn-secondary:hover:not(:disabled) {
-  background: #e6f5f0;
-  border-color: #147560;
+  background: #edf4fd;
+  border-color: #2563a6;
 }
 
 .erp-btn-secondary:active:not(:disabled) {
@@ -135,7 +135,7 @@
 
 .erp-input {
   background-color: #ffffff;
-  border: 1px solid #9cc2b8;
+  border: 1px solid #c4d5eb;
   border-radius: 5px;
   color: #0f172a;
   transition: border-color 120ms ease, box-shadow 120ms ease;
@@ -143,40 +143,40 @@
 
 .erp-input:focus {
   outline: none;
-  border-color: #0f6e5a;
+  border-color: #1d5da8;
   box-shadow: 0 0 0 2.5px rgba(15, 110, 90, 0.18);
 }
 
 /* ================= MILK SALE / PURCHASE MINT ERP WORKSPACE ================= */
 .dairy-canvas {
-  background: linear-gradient(180deg, #c9f2d7 0%, #b0e8c4 52%, #97dfb1 100%);
+  background: linear-gradient(180deg, #e8f1fb 0%, #d8e7f8 52%, #c8dcf4 100%);
 }
 
 .dairy-header-bar {
-  background: linear-gradient(135deg, #0d5c37 0%, #137345 50%, #198754 100%);
+  background: linear-gradient(135deg, #0b3a78 0%, #1555a6 50%, #2563a6 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.18),
     0 2px 6px rgba(6, 48, 25, 0.24);
 }
 
 .dairy-badge-title {
-  background: linear-gradient(180deg, #0b572a 0%, #073d1d 100%);
-  border: 1px solid #63d48a;
+  background: linear-gradient(180deg, #0b326b 0%, #082650 100%);
+  border: 1px solid #93b9e8;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.2),
     0 2px 5px rgba(0, 35, 14, 0.3);
 }
 
 .dairy-entry-card {
-  background: #e2f9ea;
-  border: 1px solid #64be83;
+  background: #f1f6fd;
+  border: 1px solid #8eb2df;
   box-shadow: 0 1px 3px rgba(10, 75, 38, 0.08);
 }
 
 .dairy-btn-glossy {
-  background: linear-gradient(180deg, #dbfae6 0%, #a9eab9 52%, #8edfa3 100%);
-  border: 1px solid #4fb070;
-  color: #0a2e18;
+  background: linear-gradient(180deg, #eaf2ff 0%, #d5e5f8 52%, #c1d8f2 100%);
+  border: 1px solid #7fa6d9;
+  color: #17365f;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.8),
     0 1px 2px rgba(10, 75, 35, 0.14);
@@ -185,7 +185,7 @@
 
 .dairy-btn-glossy:hover:not(:disabled) {
   filter: brightness(1.03);
-  border-color: #268247;
+  border-color: #2d65a4;
 }
 
 .dairy-btn-glossy:active:not(:disabled) {
@@ -194,7 +194,7 @@
 
 .dairy-input {
   background-color: #ffffff;
-  border: 1px solid #78b891;
+  border: 1px solid #9bb9df;
   border-radius: 4px;
   color: #0f172a;
   transition: border-color 120ms ease, box-shadow 120ms ease;
@@ -202,7 +202,7 @@
 
 .dairy-input:focus {
   outline: none;
-  border-color: #1565c0;
+  border-color: #1d5da8;
   box-shadow: 0 0 0 2px rgba(21, 101, 192, 0.18);
 }
 
@@ -287,7 +287,7 @@
 }
 
 .dairy-scroll::-webkit-scrollbar-thumb:hover {
-  background: #147560;
+  background: #2563a6;
 }
 
 /* ================= PRINT STYLES ================= */
@@ -343,4 +343,119 @@
     break-after: page !important;
     page-break-after: always !important;
   }
+}
+
+/* ================= SSR CLEAN NAVY & WHITE THEME ================= */
+:root {
+  color-scheme: light;
+  --ssr-navy: #102f5c;
+  --ssr-navy-deep: #0b2345;
+  --ssr-blue: #1d4f91;
+  --ssr-line: #dce5f0;
+  --ssr-soft: #f5f8fc;
+}
+
+.erp-shell-bg,
+.dairy-canvas {
+  background: #f7f9fc !important;
+}
+
+.ssr-main-header {
+  background: #ffffff;
+  border-bottom: 1px solid var(--ssr-line);
+  box-shadow: 0 2px 8px rgba(15, 39, 72, 0.06);
+}
+
+.ssr-brand-row {
+  min-height: 56px;
+  color: #ffffff;
+  background: var(--ssr-navy-deep);
+}
+
+.ssr-brand-mark {
+  color: #ffffff;
+  background: linear-gradient(145deg, #2d5f9f, #163b6c);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
+}
+
+.ssr-main-nav {
+  min-height: 48px;
+  white-space: nowrap;
+  background: #ffffff;
+  scrollbar-width: thin;
+  scrollbar-color: #b8c9dd transparent;
+}
+
+.ssr-nav-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid #dce5f0;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #294766;
+  font-size: 12.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.ssr-nav-button:hover {
+  border-color: #9fb6d1;
+  background: #f3f7fc;
+  color: var(--ssr-navy);
+}
+
+.ssr-nav-button.is-active {
+  border-color: var(--ssr-navy);
+  background: var(--ssr-navy);
+  color: #ffffff;
+}
+
+.ssr-nav-button.ssr-exit-button {
+  border-color: #f1caca;
+  color: #a52b2b;
+}
+
+.ssr-nav-button.ssr-exit-button:hover {
+  border-color: #dc8c8c;
+  background: #fff5f5;
+}
+
+.ssr-menu-popover {
+  border: 1px solid #d7e1ee;
+  background: #ffffff;
+  box-shadow: 0 12px 28px rgba(15, 39, 72, .16);
+}
+
+.ssr-menu-item {
+  color: #334b67;
+  font-weight: 550;
+}
+
+.ssr-menu-item:hover,
+.ssr-menu-item.is-current {
+  background: #edf3fa;
+  color: var(--ssr-navy);
+}
+
+.erp-header-gradient,
+.dairy-header-bar {
+  background: var(--ssr-navy) !important;
+}
+
+.dairy-entry-card {
+  background: #ffffff;
+  border-color: var(--ssr-line);
+  box-shadow: 0 2px 8px rgba(15, 39, 72, .05);
+}
+
+@media (max-width: 640px) {
+  .ssr-brand-row { padding-left: 12px; padding-right: 12px; }
+  .ssr-main-nav { gap: 6px; padding-left: 10px; padding-right: 10px; }
+  .ssr-nav-button { padding-left: 10px; padding-right: 10px; }
 }

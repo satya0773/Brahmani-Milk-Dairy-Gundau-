@@ -770,7 +770,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
                   type="checkbox"
                   checked={activeShift === 'Morning'}
                   onChange={() => onChangeShift('Morning')}
-                  className="w-4 h-4 accent-[#1565c0] rounded-[3px] cursor-pointer"
+                  className="w-4 h-4 accent-[#1d5da8] rounded-[3px] cursor-pointer"
                 />
                 <span>Morning</span>
               </label>
@@ -780,7 +780,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
                   type="checkbox"
                   checked={activeShift === 'Evening'}
                   onChange={() => onChangeShift('Evening')}
-                  className="w-4 h-4 accent-[#1565c0] rounded-[3px] cursor-pointer"
+                  className="w-4 h-4 accent-[#1d5da8] rounded-[3px] cursor-pointer"
                 />
                 <span>Evening</span>
               </label>
@@ -867,7 +867,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
               ) : (
                 <div
                   title={`Priority 2 Global Common Rate: ${resolvedRate.detailText}`}
-                  className="inline-flex items-center gap-1.5 bg-[#ecfdf5] text-[#065f46] border border-[#6ee7b7] px-2 py-0.5 rounded-[4px] text-[11.5px] font-bold whitespace-nowrap max-w-full"
+                  className="inline-flex items-center gap-1.5 bg-[#eaf2ff] text-[#164785] border border-[#6ee7b7] px-2 py-0.5 rounded-[4px] text-[11.5px] font-bold whitespace-nowrap max-w-full"
                 >
                   <span>Common Rate</span>
                   <span className="font-semibold text-[#047857] text-[11px] truncate">
@@ -887,7 +887,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
               Name:
             </label>
             <div ref={comboContainerRef} className="relative flex-1 min-w-0">
-              <div className="flex items-stretch h-[32px] rounded-[4px] border border-[#5ba3e0] bg-white overflow-hidden focus-within:ring-2 focus-within:ring-[#1565c0]/25">
+              <div className="flex items-stretch h-[32px] rounded-[4px] border border-[#5ba3e0] bg-white overflow-hidden focus-within:ring-2 focus-within:ring-[#1d5da8]/25">
                 <input
                   ref={nameRef}
                   id="dairy-name-input"
@@ -966,7 +966,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
                         }}
                         className={`w-full px-2.5 py-1.5 text-left flex items-center justify-between gap-2 cursor-pointer ${
                           idx === highlightedPartyIdx
-                            ? 'bg-[#dcfce7] text-[#064e3b] font-semibold'
+                            ? 'bg-[#e8f1ff] text-[#17365f] font-semibold'
                             : 'hover:bg-[#f0fdf4] text-slate-900'
                         }`}
                       >
@@ -986,7 +986,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
                             className={`px-1.5 py-0.2 rounded-[3px] font-bold ${
                               party.hasCustomRate
                                 ? 'bg-[#f3e8ff] text-[#6b21a8]'
-                                : 'bg-[#ecfdf5] text-[#0f5c4c]'
+                                : 'bg-[#eaf2ff] text-[#0b3a78]'
                             }`}
                           >
                             {party.hasCustomRate ? 'Custom' : 'Common'}
@@ -1233,7 +1233,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
                   />
                 </div>
 
-                <div className="flex items-center justify-end px-2 bg-[#f8faf9] text-[13.5px] font-bold text-[#0b4d26] tabular-num">
+                <div className="flex items-center justify-end px-2 bg-[#f8faf9] text-[13.5px] font-bold text-[#123d78] tabular-num">
                   {computedAmount > 0 ? computedAmount.toFixed(2) : ''}
                 </div>
               </div>
@@ -1251,7 +1251,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
                       ? 'bg-[#fef2f2] border-[#fca5a5] text-[#991b1b]'
                       : rateManuallyEdited
                         ? 'bg-[#fef3c7] border-[#f59e0b] text-[#92400e]'
-                        : 'bg-[#ecfdf5] border-[#6ee7b7] text-[#065f46]'
+                        : 'bg-[#eaf2ff] border-[#6ee7b7] text-[#164785]'
                   }`}
                 >
                   {isManualSpClrActive ? (
@@ -1377,13 +1377,13 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
           {/* Tunk Detail Summary Card */}
           <section
             aria-label="Shift Tunk Summary"
-            className="bg-white border border-[#a8cfc4] rounded-[7px] overflow-hidden shadow-xs"
+            className="bg-white border border-[#c8d8eb] rounded-[7px] overflow-hidden shadow-xs"
           >
-            <div className="bg-[#0f5c4c] text-white px-3 py-1.5 flex items-center justify-between gap-2">
+            <div className="bg-[#0b3a78] text-white px-3 py-1.5 flex items-center justify-between gap-2">
               <h3 className="text-[13px] font-bold tracking-tight whitespace-nowrap">
                 {kind === 'sale' ? 'Sale' : 'Purchase'} Tunk Summary
               </h3>
-              <span className="text-[11.5px] text-[#bbf7d0] font-semibold whitespace-nowrap tabular-num">
+              <span className="text-[11.5px] text-[#bfdbfe] font-semibold whitespace-nowrap tabular-num">
                 {formatDisplayDate(activeDate)} · {activeShift}
               </span>
             </div>
@@ -1422,18 +1422,18 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
               return (
                 <div className="overflow-x-auto dairy-scroll">
                   <table className="w-full border-collapse text-[12.5px]">
-                    <thead className="bg-[#e2f3ee] text-[#093d32] border-b border-[#b4d4ca]">
+                    <thead className="bg-[#eaf2ff] text-[#102f5c] border-b border-[#c8d8eb]">
                       <tr>
-                        <th className="py-1 px-2 text-left font-bold border-r border-[#c8e0d8]">
+                        <th className="py-1 px-2 text-left font-bold border-r border-[#c8d8eb]">
                           Type
                         </th>
-                        <th className="py-1 px-2 text-center font-bold border-r border-[#c8e0d8]">
+                        <th className="py-1 px-2 text-center font-bold border-r border-[#c8d8eb]">
                           Cust
                         </th>
-                        <th className="py-1 px-2 text-right font-bold border-r border-[#c8e0d8]">
+                        <th className="py-1 px-2 text-right font-bold border-r border-[#c8d8eb]">
                           Litre
                         </th>
-                        <th className="py-1 px-2 text-right font-bold border-r border-[#c8e0d8]">
+                        <th className="py-1 px-2 text-right font-bold border-r border-[#c8d8eb]">
                           K.Fat
                         </th>
                         <th className="py-1 px-2 text-right font-bold">
@@ -1445,36 +1445,36 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
                       {rows.map((r) => (
                         <tr
                           key={r.type}
-                          className="border-b border-[#e4f0ec] h-[27px]"
+                          className="border-b border-[#f1f6fd] h-[27px]"
                         >
-                          <td className="px-2 font-semibold text-[#0b3d33] border-r border-[#ebf4f1] whitespace-nowrap">
+                          <td className="px-2 font-semibold text-[#102f5c] border-r border-[#f7faff] whitespace-nowrap">
                             {r.label}
                           </td>
-                          <td className="px-2 text-center tabular-num text-slate-700 border-r border-[#ebf4f1]">
+                          <td className="px-2 text-center tabular-num text-slate-700 border-r border-[#f7faff]">
                             {r.cust || '-'}
                           </td>
-                          <td className="px-2 text-right tabular-num font-medium text-slate-900 border-r border-[#ebf4f1]">
+                          <td className="px-2 text-right tabular-num font-medium text-slate-900 border-r border-[#f7faff]">
                             {r.litre > 0 ? r.litre.toFixed(1) : '-'}
                           </td>
-                          <td className="px-2 text-right tabular-num text-slate-700 border-r border-[#ebf4f1]">
+                          <td className="px-2 text-right tabular-num text-slate-700 border-r border-[#f7faff]">
                             {r.kFat > 0 ? r.kFat.toFixed(2) : '-'}
                           </td>
-                          <td className="px-2 text-right tabular-num font-semibold text-[#0b4d26]">
+                          <td className="px-2 text-right tabular-num font-semibold text-[#123d78]">
                             {r.amount > 0 ? r.amount.toFixed(2) : '-'}
                           </td>
                         </tr>
                       ))}
                     </tbody>
                     <tfoot>
-                      <tr className="bg-[#dcfce7] text-[#064e3b] font-bold h-[29px] border-t border-[#86efac]">
-                        <td className="px-2 border-r border-[#bbf7d0]">Total</td>
-                        <td className="px-2 text-center tabular-num border-r border-[#bbf7d0]">
+                      <tr className="bg-[#e8f1ff] text-[#17365f] font-bold h-[29px] border-t border-[#93c5fd]">
+                        <td className="px-2 border-r border-[#bfdbfe]">Total</td>
+                        <td className="px-2 text-center tabular-num border-r border-[#bfdbfe]">
                           {totalCust}
                         </td>
-                        <td className="px-2 text-right tabular-num border-r border-[#bbf7d0]">
+                        <td className="px-2 text-right tabular-num border-r border-[#bfdbfe]">
                           {totalLitre.toFixed(1)}
                         </td>
-                        <td className="px-2 text-right tabular-num border-r border-[#bbf7d0]">
+                        <td className="px-2 text-right tabular-num border-r border-[#bfdbfe]">
                           {totalKFat.toFixed(2)}
                         </td>
                         <td className="px-2 text-right tabular-num">
@@ -1491,13 +1491,13 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
           {/* Recent Slips Card */}
           <section
             aria-label="Recent Slips"
-            className="bg-white border border-[#a8cfc4] rounded-[7px] overflow-hidden shadow-xs flex-1 flex flex-col"
+            className="bg-white border border-[#c8d8eb] rounded-[7px] overflow-hidden shadow-xs flex-1 flex flex-col"
           >
-            <div className="bg-[#126b58] text-white px-3 py-1.5 flex items-center justify-between gap-2">
+            <div className="bg-[#0b3a78] text-white px-3 py-1.5 flex items-center justify-between gap-2">
               <h3 className="text-[13px] font-bold tracking-tight whitespace-nowrap">
                 Recent {kind === 'sale' ? 'Sale' : 'Purchase'} Slips
               </h3>
-              <span className="text-[11px] text-[#bbf7d0] whitespace-nowrap">
+              <span className="text-[11px] text-[#bfdbfe] whitespace-nowrap">
                 Last {recentSlips.length}
               </span>
             </div>
@@ -1507,7 +1507,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
                 Abhi koi saved slip nahi hai.
               </div>
             ) : (
-              <div className="divide-y divide-[#e4f0ec]">
+              <div className="divide-y divide-[#f1f6fd]">
                 {recentSlips.map((slip) => (
                   <div
                     key={slip.id}
@@ -1515,7 +1515,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
                   >
                     <div className="min-w-0">
                       <div className="font-semibold text-slate-900 truncate">
-                        <span className="font-mono font-bold text-[#0f5c4c] mr-1.5">
+                        <span className="font-mono font-bold text-[#0b3a78] mr-1.5">
                           {slip.code}
                         </span>
                         {slip.partyName}
@@ -1526,7 +1526,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="font-bold text-[#0b4d26] tabular-num">
+                      <span className="font-bold text-[#123d78] tabular-num">
                         ₹{slip.amount.toFixed(2)}
                       </span>
                       <button
@@ -1534,7 +1534,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
                         onClick={() => onPrintSlip(slip)}
                         title="Print Slip"
                         aria-label={`Print slip for ${slip.partyName}`}
-                        className="h-[24px] w-[24px] rounded-[4px] border border-[#b4d4ca] bg-white hover:bg-[#dcfce7] text-[#0f5c4c] inline-flex items-center justify-center cursor-pointer"
+                        className="h-[24px] w-[24px] rounded-[4px] border border-[#c8d8eb] bg-white hover:bg-[#e8f1ff] text-[#0b3a78] inline-flex items-center justify-center cursor-pointer"
                       >
                         <Printer className="w-3.5 h-3.5" />
                       </button>
@@ -1550,18 +1550,18 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
       {/* LOWER SECTION: Daily Entries Table */}
       <section
         aria-label="Daily Entries Table"
-        className="flex-1 min-h-[220px] flex flex-col bg-white border border-[#a8cfc4] rounded-[7px] overflow-hidden shadow-xs"
+        className="flex-1 min-h-[220px] flex flex-col bg-white border border-[#c8d8eb] rounded-[7px] overflow-hidden shadow-xs"
       >
-        <div className="bg-[#0f5c4c] text-white px-3.5 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div className="bg-[#0b3a78] text-white px-3.5 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <h3 className="text-[13.5px] font-bold tracking-tight whitespace-nowrap">
               Daily Entries — {kind === 'sale' ? 'Milk Sale' : 'Milk Purchase'}
             </h3>
-            <span className="text-[11.5px] text-[#bbf7d0] tabular-num whitespace-nowrap">
+            <span className="text-[11.5px] text-[#bfdbfe] tabular-num whitespace-nowrap">
               ({shiftEntries.length} rows)
             </span>
           </div>
-          <span className="text-[11px] text-[#d1fae5] whitespace-nowrap">
+          <span className="text-[11px] text-[#dbeafe] whitespace-nowrap">
             Click row to Edit · Delete to Remove · Esc to Clear
           </span>
         </div>
@@ -1576,33 +1576,33 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
           return (
             <div className="dairy-scroll flex-1 overflow-auto">
               <table className="w-full border-collapse text-[13px] min-w-[780px]">
-                          <thead className="sticky top-0 z-10 bg-[#e2f3ee] text-[#093d32] border-b border-[#b4d4ca]">
+                          <thead className="sticky top-0 z-10 bg-[#eaf2ff] text-[#102f5c] border-b border-[#c8d8eb]">
             <tr>
-              <th className="py-2 px-2.5 text-center font-bold border-r border-[#c8e0d8] w-[6%]">
+              <th className="py-2 px-2.5 text-center font-bold border-r border-[#c8d8eb] w-[6%]">
                 #
               </th>
-              <th className="py-2 px-2.5 text-left font-bold border-r border-[#c8e0d8] w-[9%]">
+              <th className="py-2 px-2.5 text-left font-bold border-r border-[#c8d8eb] w-[9%]">
                 Code
               </th>
-              <th className="py-2 px-2.5 text-left font-bold border-r border-[#c8e0d8] w-[24%]">
+              <th className="py-2 px-2.5 text-left font-bold border-r border-[#c8d8eb] w-[24%]">
                 Party Name
               </th>
-              <th className="py-2 px-2 text-center font-bold border-r border-[#c8e0d8] w-[7%]">
+              <th className="py-2 px-2 text-center font-bold border-r border-[#c8d8eb] w-[7%]">
                 Type
               </th>
-              <th className="py-2 px-2.5 text-right font-bold border-r border-[#c8e0d8] w-[10%]">
+              <th className="py-2 px-2.5 text-right font-bold border-r border-[#c8d8eb] w-[10%]">
                 Litre
               </th>
-              <th className="py-2 px-2.5 text-right font-bold border-r border-[#c8e0d8] w-[8%]">
+              <th className="py-2 px-2.5 text-right font-bold border-r border-[#c8d8eb] w-[8%]">
                 Fat
               </th>
-              <th className="py-2 px-2.5 text-right font-bold border-r border-[#c8e0d8] w-[9%]">
+              <th className="py-2 px-2.5 text-right font-bold border-r border-[#c8d8eb] w-[9%]">
                 K.Fat
               </th>
-              <th className="py-2 px-2.5 text-right font-bold border-r border-[#c8e0d8] w-[9%]">
+              <th className="py-2 px-2.5 text-right font-bold border-r border-[#c8d8eb] w-[9%]">
                 Rate
               </th>
-              <th className="py-2 px-2.5 text-right font-bold border-r border-[#c8e0d8] w-[10%]">
+              <th className="py-2 px-2.5 text-right font-bold border-r border-[#c8d8eb] w-[10%]">
                 Amount
               </th>
               <th className="py-2 px-2 text-center font-bold w-[8%]">
@@ -1625,35 +1625,35 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
               shiftEntries.map((entry, idx) => (
                 <tr
                   key={entry.id}
-                  className={`border-b border-[#e4f0ec] hover:bg-[#edf8f4] ${
+                  className={`border-b border-[#f1f6fd] hover:bg-[#edf8f4] ${
                     idx % 2 === 0 ? 'bg-white' : 'bg-[#f8fcfb]'
                   }`}
                 >
-                  <td className="py-1.5 px-2.5 text-center text-slate-500 tabular-num border-r border-[#ebf4f1]">
+                  <td className="py-1.5 px-2.5 text-center text-slate-500 tabular-num border-r border-[#f7faff]">
                     {idx + 1}
                   </td>
-                  <td className="py-1.5 px-2.5 font-mono font-bold text-[#0f5c4c] border-r border-[#ebf4f1] whitespace-nowrap">
+                  <td className="py-1.5 px-2.5 font-mono font-bold text-[#0b3a78] border-r border-[#f7faff] whitespace-nowrap">
                     {entry.code}
                   </td>
-                  <td className="py-1.5 px-2.5 font-semibold text-slate-900 border-r border-[#ebf4f1]">
+                  <td className="py-1.5 px-2.5 font-semibold text-slate-900 border-r border-[#f7faff]">
                     {entry.partyName}
                   </td>
-                  <td className="py-1.5 px-2 text-center font-semibold text-slate-700 border-r border-[#ebf4f1] whitespace-nowrap">
+                  <td className="py-1.5 px-2 text-center font-semibold text-slate-700 border-r border-[#f7faff] whitespace-nowrap">
                     {entry.milkType}
                   </td>
-                  <td className="py-1.5 px-2.5 text-right tabular-num border-r border-[#ebf4f1]">
+                  <td className="py-1.5 px-2.5 text-right tabular-num border-r border-[#f7faff]">
                     {(entry.litre || 0).toFixed(1)}
                   </td>
-                  <td className="py-1.5 px-2.5 text-right tabular-num border-r border-[#ebf4f1]">
+                  <td className="py-1.5 px-2.5 text-right tabular-num border-r border-[#f7faff]">
                     {(entry.fat || 0).toFixed(1)}
                   </td>
-                  <td className="py-1.5 px-2.5 text-right tabular-num border-r border-[#ebf4f1]">
+                  <td className="py-1.5 px-2.5 text-right tabular-num border-r border-[#f7faff]">
                     {(entry.kFat || 0).toFixed(2)}
                   </td>
-                  <td className="py-1.5 px-2.5 text-right tabular-num border-r border-[#ebf4f1]">
+                  <td className="py-1.5 px-2.5 text-right tabular-num border-r border-[#f7faff]">
                     {(entry.rate || 0).toFixed(2)}
                   </td>
-                  <td className="py-1.5 px-2.5 text-right font-bold text-[#0b4d26] tabular-num border-r border-[#ebf4f1]">
+                  <td className="py-1.5 px-2.5 text-right font-bold text-[#123d78] tabular-num border-r border-[#f7faff]">
                     {(entry.amount || 0).toFixed(2)}
                   </td>
                   <td className="py-1.5 px-2 text-center whitespace-nowrap">
@@ -1666,7 +1666,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
                         }}
                         title="Print Slip"
                         aria-label={`Print slip for ${entry.partyName}`}
-                        className="h-[24px] w-[24px] rounded-[4px] border border-[#b4d4ca] bg-white hover:bg-[#dcfce7] text-[#0f5c4c] inline-flex items-center justify-center cursor-pointer"
+                        className="h-[24px] w-[24px] rounded-[4px] border border-[#c8d8eb] bg-white hover:bg-[#e8f1ff] text-[#0b3a78] inline-flex items-center justify-center cursor-pointer"
                       >
                         <Printer className="w-3.5 h-3.5" />
                       </button>
@@ -1689,27 +1689,27 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
             )}
           </tbody>
 
-          <tfoot className="sticky bottom-0 bg-[#e2f3ee] text-[#093d32] border-t-2 border-[#0f5c4c] font-bold">
+          <tfoot className="sticky bottom-0 bg-[#eaf2ff] text-[#102f5c] border-t-2 border-[#0b3a78] font-bold">
             <tr>
               <td
                 colSpan={4}
-                className="py-2 px-2.5 text-right border-r border-[#c8e0d8]"
+                className="py-2 px-2.5 text-right border-r border-[#c8d8eb]"
               >
                 Total ({shiftEntries.length} rows)
               </td>
-              <td className="py-2 px-2.5 text-right tabular-num border-r border-[#c8e0d8]">
+              <td className="py-2 px-2.5 text-right tabular-num border-r border-[#c8d8eb]">
                 {tLitre.toFixed(1)}
               </td>
-              <td className="py-2 px-2.5 text-right tabular-num border-r border-[#c8e0d8]">
+              <td className="py-2 px-2.5 text-right tabular-num border-r border-[#c8d8eb]">
                 {avgFat.toFixed(2)}
               </td>
-              <td className="py-2 px-2.5 text-right tabular-num border-r border-[#c8e0d8]">
+              <td className="py-2 px-2.5 text-right tabular-num border-r border-[#c8d8eb]">
                 {tKFat.toFixed(2)}
               </td>
-              <td className="py-2 px-2.5 text-right tabular-num border-r border-[#c8e0d8]">
+              <td className="py-2 px-2.5 text-right tabular-num border-r border-[#c8d8eb]">
                 {avgRate.toFixed(2)}
               </td>
-              <td className="py-2 px-2.5 text-right tabular-num border-r border-[#c8e0d8]">
+              <td className="py-2 px-2.5 text-right tabular-num border-r border-[#c8d8eb]">
                 ₹{tAmount.toFixed(2)}
               </td>
               <td className="py-2 px-2 text-center text-[11px] font-normal">
