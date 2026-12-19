@@ -103,6 +103,13 @@ interface CardTableRow {
   isHighlightIn?: boolean;
 }
 
+function buildRowMeta(row: KilofatRowItem): string | undefined {
+  const meta: string[] = [];
+  if (row.lr && row.lr > 0) meta.push(`CLR: ${row.lr}`);
+  if (row.remark?.trim()) meta.push(row.remark.trim());
+  return meta.length ? meta.join(' • ') : undefined;
+}
+
 function buildCardCanvas(
   dairyName: string,
   ledger: KilofatLedgerPeriod
@@ -117,18 +124,14 @@ function buildCardCanvas(
   const hasOpening = summary.opening.litre > 0 || summary.opening.kFat > 0;
   const hasSale = summary.saleLitre > 0 || summary.saleKFat > 0;
   const hasSpNote = summary.nonFatSpLitre > 0;
-
   const rows: CardTableRow[] = [];
 
   if (hasOpening) {
     ledger.openingStock.forEach((row, idx) => {
       if (!(row.litre > 0 || row.fat > 0)) return;
-      const meta: string[] = [];
-      if (row.lr && row.lr > 0) meta.push(`CLR: ${row.lr}`);
-      if (row.remark?.trim()) meta.push(row.remark.trim());
       rows.push({
         label: row.label.trim() || `ओपनिंग स्टॉक ${idx + 1}`,
-        subLabel: meta.length ? meta.join(' • ') : undefined,
+        subLabel: buildRowMeta(row),
         dotColor: '#64748b',
         litre: row.litre,
         fatText: `${fmtNum(row.fat, 3)}`,
@@ -163,14 +166,10 @@ function buildCardCanvas(
   ledger.tankers.forEach((row, idx) => {
     if (!(row.litre > 0 || row.fat > 0)) return;
     const datePart = row.date ? ` (${formatShortDate(row.date)})` : '';
-    const meta: string[] = [];
-    if (row.lr && row.lr > 0) meta.push(`CLR: ${row.lr}`);
-    if (row.remark?.trim()) meta.push(row.remark.trim());
+    const baseLabel = row.label.trim() || `टैंकर ${idx + 1}`;
     rows.push({
-      label:
-        (row.label.trim() || `टैंकर ${idx + 1}`) +
-        (row.label.includes('(') ? '' : datePart),
-      subLabel: meta.length ? meta.join(' • ') : undefined,
+      label: baseLabel + (baseLabel.includes('(') ? '' : datePart),
+      subLabel: buildRowMeta(row),
       dotColor: '#0284c7',
       litre: row.litre,
       fatText: `${fmtNum(row.fat, 3)}`,
@@ -181,12 +180,9 @@ function buildCardCanvas(
 
   ledger.closingStock.forEach((row, idx) => {
     if (!(row.litre > 0 || row.fat > 0)) return;
-    const meta: string[] = [];
-    if (row.lr && row.lr > 0) meta.push(`CLR: ${row.lr}`);
-    if (row.remark?.trim()) meta.push(row.remark.trim());
     rows.push({
       label: row.label.trim() || `स्टॉक ${idx + 1}`,
-      subLabel: meta.length ? meta.join(' • ') : undefined,
+      subLabel: buildRowMeta(row),
       dotColor: '#d97706',
       litre: row.litre,
       fatText: `${fmtNum(row.fat, 3)}`,
@@ -249,19 +245,8 @@ function buildCardCanvas(
   const footerH = 36 + noteH;
 
   const cardH =
-    headerH +
-    22 +
-    kpiH +
-    (hasSpNote ? 12 + spStripH : 0) +
-    20 +
-    sectionTitleH +
-    8 +
-    tableH +
-    18 +
-    savBoxH +
-    16 +
-    footerH +
-    12;
+    headerH + 22 + kpiH + (hasSpNote ? 12 + spStripH : 0) +
+    20 + sectionTitleH + 8 + tableH + 18 + savBoxH + 16 + footerH + 12;
 
   const logicalH = pad * 2 + cardH;
   const scale = 2;
@@ -273,12 +258,9 @@ function buildCardCanvas(
   if (!ctx) return canvas;
 
   ctx.scale(scale, scale);
-
-  // Outer canvas background
   ctx.fillStyle = '#ebf1f6';
   ctx.fillRect(0, 0, logicalW, logicalH);
 
-  // Main white card
   ctx.save();
   drawRoundedRect(ctx, cardX, pad, cardW, cardH, 20);
   ctx.fillStyle = '#ffffff';
@@ -288,7 +270,6 @@ function buildCardCanvas(
   ctx.stroke();
   ctx.clip();
 
-  // Header gradient (Brahmani Milk Dairy emerald green)
   const hGrad = ctx.createLinearGradient(cardX, pad, cardX + cardW, pad + headerH);
   hGrad.addColorStop(0, '#0a4539');
   hGrad.addColorStop(0.6, '#0f6a56');
@@ -296,7 +277,6 @@ function buildCardCanvas(
   ctx.fillStyle = hGrad;
   ctx.fillRect(cardX, pad, cardW, headerH);
 
-  // Top badge
   const badgeText = `${dairyName || 'ब्राह्मणी मिल्क डेयरी'} • किलोफेंट लेजर`;
   ctx.font = `600 11.5px ${FONT_STACK}`;
   const badgeW = Math.min(innerW - 76, ctx.measureText(badgeText).width + 24);
@@ -311,12 +291,10 @@ function buildCardCanvas(
   ctx.textAlign = 'left';
   ctx.fillText(badgeText, innerX + 12, pad + 36);
 
-  // Header title
   ctx.font = `700 24px ${FONT_STACK}`;
   ctx.fillStyle = '#ffffff';
   ctx.fillText('दूध खरीदी एवं बचत विवरण', innerX, pad + 72);
 
-  // White date pill
   ctx.font = `700 13.5px ${FONT_STACK}`;
   const datePillW = Math.min(innerW - 70, ctx.measureText(periodText).width + 28);
   drawRoundedRect(ctx, innerX, pad + 96, datePillW, 30, 10);
@@ -325,7 +303,6 @@ function buildCardCanvas(
   ctx.fillStyle = '#0a4539';
   ctx.fillText(periodText, innerX + 14, pad + 111);
 
-  // Droplet emblem on right
   const iconBoxX = cardX + cardW - 24 - 56;
   const iconBoxY = pad + 42;
   drawRoundedRect(ctx, iconBoxX, iconBoxY, 56, 56, 16);
@@ -336,27 +313,12 @@ function buildCardCanvas(
   ctx.stroke();
   ctx.beginPath();
   ctx.moveTo(iconBoxX + 28, iconBoxY + 14);
-  ctx.bezierCurveTo(
-    iconBoxX + 41,
-    iconBoxY + 29,
-    iconBoxX + 42,
-    iconBoxY + 41,
-    iconBoxX + 28,
-    iconBoxY + 42
-  );
-  ctx.bezierCurveTo(
-    iconBoxX + 14,
-    iconBoxY + 41,
-    iconBoxX + 15,
-    iconBoxY + 29,
-    iconBoxX + 28,
-    iconBoxY + 14
-  );
+  ctx.bezierCurveTo(iconBoxX + 41, iconBoxY + 29, iconBoxX + 42, iconBoxY + 41, iconBoxX + 28, iconBoxY + 42);
+  ctx.bezierCurveTo(iconBoxX + 14, iconBoxY + 41, iconBoxX + 15, iconBoxY + 29, iconBoxX + 28, iconBoxY + 14);
   ctx.closePath();
   ctx.fillStyle = '#d1fae5';
   ctx.fill();
 
-  // KPI cards row
   let curY = pad + headerH + 22;
   const kpiGap = 12;
   const kpiW = (innerW - kpiGap * 2) / 3;
@@ -368,33 +330,20 @@ function buildCardCanvas(
       main: fmtNum(summary.purchaseLitre),
       sub: `${fmtKf(summary.purchaseKFat)} किलोफेंट`,
       foot: `फैट: ${summary.purchaseLitre > 0 ? fmtNum(summary.purchaseAvgFat, 3) : '0'}%`,
-      bg: '#f8fafc',
-      border: '#d8e2ec',
-      accent: '#0f766e',
-      labelColor: '#475569',
-      mainColor: '#0f172a',
-      subColor: '#475569',
-      footColor: '#0f766e',
+      bg: '#f8fafc', border: '#d8e2ec', accent: '#0f766e',
+      labelColor: '#475569', mainColor: '#0f172a', subColor: '#475569', footColor: '#0f766e',
     },
     {
       label: hasSale ? 'कुल OUT (बिक्री+टैंकर+स्टॉक)' : 'टैंकर + स्टॉक',
       main: fmtNum(hasSale ? summary.outLitre : summary.totalOutNoSaleLitre),
       sub: `${fmtKf(hasSale ? summary.outKFat : summary.totalOutNoSaleKFat)} किलोफेंट`,
-      foot: `फैट: ${fmtNum(
-        hasSale ? summary.outAvgFat : summary.totalOutNoSaleAvgFat,
-        3
-      )}%`,
-      bg: '#f8fafc',
-      border: '#d8e2ec',
-      accent: '#0284c7',
-      labelColor: '#475569',
-      mainColor: '#0f172a',
-      subColor: '#475569',
-      footColor: '#0369a1',
+      foot: `फैट: ${fmtNum(hasSale ? summary.outAvgFat : summary.totalOutNoSaleAvgFat, 3)}%`,
+      bg: '#f8fafc', border: '#d8e2ec', accent: '#0284c7',
+      labelColor: '#475569', mainColor: '#0f172a', subColor: '#475569', footColor: '#0369a1',
     },
     {
       label: isGain ? 'बचत' : 'घटत',
-      main: `${isGain ? '' : ''}${fmtKf(summary.bachatKf)}`,
+      main: fmtKf(summary.bachatKf),
       sub: 'किलोफेंट',
       foot: `${fmtNum(summary.dora, 2)} डोरा`,
       bg: isGain ? '#ecfdf5' : '#fef2f2',
@@ -420,29 +369,23 @@ function buildCardCanvas(
     ctx.fillStyle = k.accent;
     ctx.fillRect(x, curY, kpiW, 4);
     ctx.restore();
-
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.font = `600 11px ${FONT_STACK}`;
     ctx.fillStyle = k.labelColor;
     ctx.fillText(k.label, x + 12, curY + 22);
-
     ctx.font = `700 21px ${FONT_STACK}`;
     ctx.fillStyle = k.mainColor;
     ctx.fillText(k.main, x + 12, curY + 46);
-
     ctx.font = `600 11px ${FONT_STACK}`;
     ctx.fillStyle = k.subColor;
     ctx.fillText(k.sub, x + 12, curY + 69);
-
     ctx.font = `700 11px ${FONT_STACK}`;
     ctx.fillStyle = k.footColor;
     ctx.fillText(k.foot, x + 12, curY + 85);
   });
-
   curY += kpiH;
 
-  // Optional non-fat SP warning strip
   if (hasSpNote) {
     curY += 12;
     drawRoundedRect(ctx, innerX, curY, innerW, spStripH, 9);
@@ -462,7 +405,6 @@ function buildCardCanvas(
     curY += spStripH;
   }
 
-  // Section heading
   curY += 20;
   drawRoundedRect(ctx, innerX, curY + 4, 4, 15, 2);
   ctx.fillStyle = '#0f6a56';
@@ -474,13 +416,11 @@ function buildCardCanvas(
 
   curY += sectionTitleH + 8;
 
-  // Table column X anchors
   const colLabelX = innerX + 14;
   const colLitreRight = innerX + 332;
   const colFatCenter = innerX + 382;
   const colKfRight = innerX + innerW - 14;
 
-  // Table container clip
   ctx.save();
   drawRoundedRect(ctx, innerX, curY, innerW, tableH, 14);
   ctx.fillStyle = '#ffffff';
@@ -490,7 +430,6 @@ function buildCardCanvas(
   ctx.stroke();
   ctx.clip();
 
-  // Table header
   ctx.fillStyle = '#f1f5f9';
   ctx.fillRect(innerX, curY, innerW, tableHeaderH);
   ctx.strokeStyle = '#cbd5e1';
@@ -586,8 +525,7 @@ function buildCardCanvas(
 
     ctx.textAlign = 'right';
     ctx.font = `700 14px ${FONT_STACK}`;
-    ctx.fillStyle =
-      row.isSubtotal || row.isHighlightIn ? '#0a4539' : '#1e293b';
+    ctx.fillStyle = row.isSubtotal || row.isHighlightIn ? '#0a4539' : '#1e293b';
     ctx.fillText(fmtKf(row.kf), colKfRight, ry + rh / 2);
 
     ry += rh;
@@ -595,18 +533,12 @@ function buildCardCanvas(
 
   ctx.restore();
 
-  // Savings / Loss highlight box
   curY += tableH + 18;
   ctx.save();
   drawRoundedRect(ctx, innerX, curY, innerW, savBoxH, 14);
   const sGrad = ctx.createLinearGradient(innerX, curY, innerX + innerW, curY + savBoxH);
-  if (isGain) {
-    sGrad.addColorStop(0, '#ecfdf5');
-    sGrad.addColorStop(1, '#d1fae5');
-  } else {
-    sGrad.addColorStop(0, '#fef2f2');
-    sGrad.addColorStop(1, '#fee2e2');
-  }
+  sGrad.addColorStop(0, isGain ? '#ecfdf5' : '#fef2f2');
+  sGrad.addColorStop(1, isGain ? '#d1fae5' : '#fee2e2');
   ctx.fillStyle = sGrad;
   ctx.fill();
   ctx.strokeStyle = isGain ? '#34d399' : '#f87171';
@@ -634,11 +566,7 @@ function buildCardCanvas(
   const qtySign = summary.diffLitre > 0 ? '+' : '';
   ctx.font = `600 11px ${FONT_STACK}`;
   ctx.fillStyle = isGain ? '#065f46' : '#991b1b';
-  ctx.fillText(
-    `मात्रा फ़र्क: ${qtySign}${fmtNum(summary.diffLitre)} L`,
-    innerX + 22,
-    curY + 73
-  );
+  ctx.fillText(`मात्रा फ़र्क: ${qtySign}${fmtNum(summary.diffLitre)} L`, innerX + 22, curY + 73);
 
   ctx.textAlign = 'right';
   ctx.font = `800 23px ${FONT_STACK}`;
@@ -656,7 +584,6 @@ function buildCardCanvas(
   ctx.textAlign = 'center';
   ctx.fillText(doraLabel, doraX + doraW / 2, curY + 65.5);
 
-  // Footer
   curY += savBoxH + 16;
   ctx.strokeStyle = '#e2e8f0';
   ctx.lineWidth = 1;
@@ -688,11 +615,9 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
   onBack,
 }) => {
   const defaultDate = todayIso();
-
   const [activeTab, setActiveTab] = useState<ActiveTab>('milaan');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingCreatedAt, setEditingCreatedAt] = useState<string | null>(null);
-
   const [fromDate, setFromDate] = useState<string>(defaultDate);
   const [fromShift, setFromShift] = useState<Shift>('Morning');
   const [toDate, setToDate] = useState<string>(defaultDate);
@@ -707,7 +632,6 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
   const [note, setNote] = useState<string>('');
   const [statusMessage, setStatusMessage] = useState<string>('');
   const [copiedOk, setCopiedOk] = useState<boolean>(false);
-
   const showStatus = (msg: string) => {
     setStatusMessage(msg);
     window.setTimeout(() => {
@@ -775,8 +699,7 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
         const cmp = toShiftSortKey(b.toDate, b.toShift).localeCompare(
           toShiftSortKey(a.toDate, a.toShift)
         );
-        if (cmp !== 0) return cmp;
-        return (b.updatedAt || '').localeCompare(a.updatedAt || '');
+        return cmp !== 0 ? cmp : (b.updatedAt || '').localeCompare(a.updatedAt || '');
       }),
     [ledgers]
   );
@@ -895,8 +818,7 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
       item.toDate,
       item.toShift
     );
-    const ok = window.confirm(`क्या आप "${label}" का लेजर हटाना चाहते हैं?`);
-    if (!ok) return;
+    if (!window.confirm(`क्या आप "${label}" का लेजर हटाना चाहते हैं?`)) return;
     await onDeleteLedger(item.id);
     if (editingId === item.id) {
       setEditingId(null);
@@ -908,9 +830,8 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
   const downloadLedgerPng = (target: KilofatLedgerPeriod) => {
     try {
       const canvas = buildCardCanvas(dairyName, target);
-      const dataUrl = canvas.toDataURL('image/png');
       const a = document.createElement('a');
-      a.href = dataUrl;
+      a.href = canvas.toDataURL('image/png');
       a.download = `kilofat_${target.fromDate}_to_${target.toDate}.png`;
       document.body.appendChild(a);
       a.click();
@@ -927,7 +848,11 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
       const blob = await new Promise<Blob | null>((resolve) =>
         canvas.toBlob(resolve, 'image/png')
       );
-      if (!blob || typeof ClipboardItem === 'undefined' || !navigator.clipboard?.write) {
+      if (
+        !blob ||
+        typeof ClipboardItem === 'undefined' ||
+        !navigator.clipboard?.write
+      ) {
         downloadLedgerPng(target);
         showStatus('कॉपी सपोर्ट नहीं मिला, PNG डाउनलोड कर दी गई।');
         return;
@@ -955,9 +880,7 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
         <div className="flex items-center gap-2 font-hindi font-bold text-slate-800 text-[14.5px]">
           <span className={`w-2.5 h-2.5 rounded-full ${dotClass}`} />
           <span>{title}</span>
-          <span className="text-[12px] font-semibold text-slate-500">
-            ({rows.length})
-          </span>
+          <span className="text-[12px] font-semibold text-slate-500">({rows.length})</span>
         </div>
         <div className="flex items-center gap-1.5">
           {extraButton}
@@ -966,10 +889,7 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
             onClick={() =>
               setter((prev) => [
                 ...prev,
-                createKilofatRow({
-                  date: toDate,
-                  label: `${defaultPrefix} ${prev.length + 1}`,
-                }),
+                createKilofatRow({ date: toDate, label: `${defaultPrefix} ${prev.length + 1}` }),
               ])
             }
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[12px] font-semibold bg-[#0f6a56] text-white hover:bg-[#0a4539] cursor-pointer"
@@ -979,150 +899,179 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
           </button>
         </div>
       </div>
-
       {rows.length === 0 ? (
         <div className="text-[12.5px] text-slate-400 italic py-2">
           कोई एंट्री नहीं (ज़्यादा स्टॉक/कैन हों तो "+ जोड़ें" दबाएं)।
         </div>
       ) : (
         <div className="space-y-2">
-          {rows.map((row) => {
-            const rowKf = calcKf(row.litre, row.fat);
-            return (
-              <div
-                key={row.id}
-                className="grid grid-cols-12 gap-2 items-end bg-slate-50 border border-slate-200 rounded-lg p-2"
-              >
-                <div className="col-span-6 sm:col-span-2">
-                  <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">
-                    तारीख़
-                  </label>
-                  <input
-                    type="date"
-                    value={row.date}
-                    onChange={(e) =>
-                      updateRow(setter, row.id, { date: e.target.value })
-                    }
-                    className="w-full h-8 px-2 rounded border border-slate-300 bg-white text-[12.5px]"
-                  />
-                </div>
-
-                <div className="col-span-6 sm:col-span-2">
-                  <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">
-                    नाम / लेबल
-                  </label>
-                  <input
-                    type="text"
-                    value={row.label}
-                    placeholder={defaultPrefix}
-                    onChange={(e) =>
-                      updateRow(setter, row.id, { label: e.target.value })
-                    }
-                    className="w-full h-8 px-2 rounded border border-slate-300 bg-white text-[12.5px]"
-                  />
-                </div>
-
-                <div className="col-span-4 sm:col-span-2">
-                  <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">
-                    मात्रा (L/Kg)
-                  </label>
-                  <input
-                    type="number"
-                    step="any"
-                    min="0"
-                    value={row.litre === 0 ? '' : row.litre}
-                    placeholder="0"
-                    onChange={(e) =>
-                      updateRow(setter, row.id, {
-                        litre: Number(e.target.value) || 0,
-                      })
-                    }
-                    className="w-full h-8 px-2 rounded border border-slate-300 bg-white text-[12.5px] font-semibold text-right"
-                  />
-                </div>
-
-                <div className="col-span-4 sm:col-span-1">
-                  <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">
-                    फैट %
-                  </label>
-                  <input
-                    type="number"
-                    step="any"
-                    min="0"
-                    value={row.fat === 0 ? '' : row.fat}
-                    placeholder="0"
-                    onChange={(e) =>
-                      updateRow(setter, row.id, {
-                        fat: Number(e.target.value) || 0,
-                      })
-                    }
-                    className="w-full h-8 px-2 rounded border border-slate-300 bg-white text-[12.5px] font-semibold text-right"
-                  />
-                </div>
-
-                <div className="col-span-4 sm:col-span-1">
-                  <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">
-                    CLR
-                  </label>
-                  <input
-                    type="number"
-                    step="any"
-                    min="0"
-                    value={row.lr ?? ''}
-                    placeholder="—"
-                    onChange={(e) =>
-                      updateRow(setter, row.id, {
-                        lr: e.target.value === '' ? undefined : Number(e.target.value),
-                      })
-                    }
-                    className="w-full h-8 px-2 rounded border border-slate-300 bg-white text-[12.5px] text-right"
-                  />
-                </div>
-
-                <div className="col-span-7 sm:col-span-2">
-                  <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">
-                    रिमार्क (जैसे पानी मिक्स)
-                  </label>
-                  <input
-                    type="text"
-                    value={row.remark ?? ''}
-                    placeholder="वैकल्पिक नोट"
-                    onChange={(e) =>
-                      updateRow(setter, row.id, { remark: e.target.value })
-                    }
-                    className="w-full h-8 px-2 rounded border border-slate-300 bg-white text-[12px]"
-                  />
-                </div>
-
-                <div className="col-span-3 sm:col-span-1 text-right">
-                  <div className="text-[10.5px] font-semibold text-slate-500">
-                    KF
-                  </div>
-                  <div className="h-8 flex items-center justify-end text-[13px] font-bold text-[#0a4539]">
-                    {fmtKf(rowKf)}
-                  </div>
-                </div>
-
-                <div className="col-span-2 sm:col-span-1 flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => removeRow(setter, row.id)}
-                    title="हटाएं"
-                    className="w-8 h-8 rounded border border-red-200 bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100 cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+          {rows.map((row) => (
+            <div key={row.id} className="grid grid-cols-12 gap-2 items-end bg-slate-50 border border-slate-200 rounded-lg p-2">
+              <div className="col-span-6 sm:col-span-2">
+                <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">तारीख़</label>
+                <input
+                  type="date"
+                  value={row.date}
+                  onChange={(e) => updateRow(setter, row.id, { date: e.target.value })}
+                  className="w-full h-8 px-2 rounded border border-slate-300 bg-white text-[12.5px]"
+                />
+              </div>
+              <div className="col-span-6 sm:col-span-2">
+                <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">नाम / लेबल</label>
+                <input
+                  type="text"
+                  value={row.label}
+                  placeholder={defaultPrefix}
+                  onChange={(e) => updateRow(setter, row.id, { label: e.target.value })}
+                  className="w-full h-8 px-2 rounded border border-slate-300 bg-white text-[12.5px]"
+                />
+              </div>
+              <div className="col-span-4 sm:col-span-2">
+                <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">मात्रा (L/Kg)</label>
+                <input
+                  type="number"
+                  step="any"
+                  min="0"
+                  value={row.litre === 0 ? '' : row.litre}
+                  placeholder="0"
+                  onChange={(e) => updateRow(setter, row.id, { litre: Number(e.target.value) || 0 })}
+                  className="w-full h-8 px-2 rounded border border-slate-300 bg-white text-[12.5px] font-semibold text-right"
+                />
+              </div>
+              <div className="col-span-4 sm:col-span-1">
+                <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">फैट %</label>
+                <input
+                  type="number"
+                  step="any"
+                  min="0"
+                  value={row.fat === 0 ? '' : row.fat}
+                  placeholder="0"
+                  onChange={(e) => updateRow(setter, row.id, { fat: Number(e.target.value) || 0 })}
+                  className="w-full h-8 px-2 rounded border border-slate-300 bg-white text-[12.5px] font-semibold text-right"
+                />
+              </div>
+              <div className="col-span-4 sm:col-span-1">
+                <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">CLR</label>
+                <input
+                  type="number"
+                  step="any"
+                  min="0"
+                  value={row.lr ?? ''}
+                  placeholder="—"
+                  onChange={(e) =>
+                    updateRow(setter, row.id, {
+                      lr: e.target.value === '' ? undefined : Number(e.target.value),
+                    })
+                  }
+                  className="w-full h-8 px-2 rounded border border-slate-300 bg-white text-[12.5px] text-right"
+                />
+              </div>
+              <div className="col-span-7 sm:col-span-2">
+                <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">रिमार्क (जैसे पानी मिक्स)</label>
+                <input
+                  type="text"
+                  value={row.remark ?? ''}
+                  placeholder="वैकल्पिक नोट"
+                  onChange={(e) => updateRow(setter, row.id, { remark: e.target.value })}
+                  className="w-full h-8 px-2 rounded border border-slate-300 bg-white text-[12px]"
+                />
+              </div>
+              <div className="col-span-3 sm:col-span-1 text-right">
+                <div className="text-[10.5px] font-semibold text-slate-500">KF</div>
+                <div className="h-8 flex items-center justify-end text-[13px] font-bold text-[#0a4539]">
+                  {fmtKf(calcKf(row.litre, row.fat))}
                 </div>
               </div>
-            );
-          })}
+              <div className="col-span-2 sm:col-span-1 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => removeRow(setter, row.id)}
+                  title="हटाएं"
+                  className="w-8 h-8 rounded border border-red-200 bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </div>
   );
+  const previewRows = [
+    ...(hasOpening
+      ? openingStock
+          .filter((r) => r.litre > 0 || r.fat > 0)
+          .map((row, idx) => ({
+            id: row.id,
+            label: row.label || `ओपनिंग ${idx + 1}`,
+            meta: buildRowMeta(row),
+            litre: row.litre,
+            fat: fmtNum(row.fat, 3),
+            hasFat: true,
+            kf: calcKf(row.litre, row.fat),
+            bg: '',
+          }))
+      : []),
+    {
+      id: 'purchase-row',
+      label: 'दूध खरीदी',
+      meta: undefined,
+      litre: summary.purchaseLitre,
+      fat: summary.purchaseLitre > 0 ? fmtNum(summary.purchaseAvgFat, 3) : '—',
+      hasFat: summary.purchaseLitre > 0,
+      kf: summary.purchaseKFat,
+      bg: 'bg-slate-50',
+    },
+    ...(hasSale
+      ? [
+          {
+            id: 'sale-row',
+            label: 'दूध बिक्री (Sale)',
+            meta: undefined,
+            litre: summary.saleLitre,
+            fat: fmtNum(summary.saleAvgFat, 3),
+            hasFat: true,
+            kf: summary.saleKFat,
+            bg: '',
+          },
+        ]
+      : []),
+    ...tankers
+      .filter((r) => r.litre > 0 || r.fat > 0)
+      .map((row, idx) => {
+        const base = row.label || `टैंकर ${idx + 1}`;
+        const label =
+          row.date && !base.includes('(')
+            ? `${base} (${formatShortDate(row.date)})`
+            : base;
+        return {
+          id: row.id,
+          label,
+          meta: buildRowMeta(row),
+          litre: row.litre,
+          fat: fmtNum(row.fat, 3),
+          hasFat: true,
+          kf: calcKf(row.litre, row.fat),
+          bg: '',
+        };
+      }),
+    ...closingStock
+      .filter((r) => r.litre > 0 || r.fat > 0)
+      .map((row, idx) => ({
+        id: row.id,
+        label: row.label || `स्टॉक ${idx + 1}`,
+        meta: buildRowMeta(row),
+        litre: row.litre,
+        fat: fmtNum(row.fat, 3),
+        hasFat: true,
+        kf: calcKf(row.litre, row.fat),
+        bg: '',
+      })),
+  ];
+
   return (
     <div className="flex-1 overflow-auto bg-[#ebf1f6] p-3 sm:p-4">
-      {/* Top Toolbar */}
       <div className="no-print max-w-[1320px] mx-auto mb-3 flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 shadow-sm">
         <div className="flex items-center gap-2.5">
           <button
@@ -1147,7 +1096,6 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
             </div>
           </div>
         </div>
-
         <div className="flex items-center gap-1.5">
           <button
             type="button"
@@ -1184,9 +1132,7 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
 
       {activeTab === 'milaan' ? (
         <div className="max-w-[1320px] mx-auto grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-          {/* LEFT: Entry Form */}
           <div className="no-print xl:col-span-7 space-y-3">
-            {/* Date / Shift Range Filter */}
             <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                 <div className="font-hindi font-bold text-slate-800 text-[14.5px]">
@@ -1198,90 +1144,53 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
                   </span>
                 )}
               </div>
-
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-                    कब से (From Date)
-                  </label>
-                  <input
-                    type="date"
-                    value={fromDate}
-                    onChange={(e) => setFromDate(e.target.value)}
-                    className="w-full h-9 px-2.5 rounded-lg border border-slate-300 text-[13px] font-medium"
-                  />
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">कब से (From Date)</label>
+                  <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="w-full h-9 px-2.5 rounded-lg border border-slate-300 text-[13px] font-medium" />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-                    शिफ़्ट
-                  </label>
-                  <select
-                    value={fromShift}
-                    onChange={(e) => setFromShift(e.target.value as Shift)}
-                    className="w-full h-9 px-2 rounded-lg border border-slate-300 text-[13px] font-semibold bg-white"
-                  >
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">शिफ़्ट</label>
+                  <select value={fromShift} onChange={(e) => setFromShift(e.target.value as Shift)} className="w-full h-9 px-2 rounded-lg border border-slate-300 text-[13px] font-semibold bg-white">
                     <option value="Morning">सुबह (Morning)</option>
                     <option value="Evening">शाम (Evening)</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-                    कब तक (To Date)
-                  </label>
-                  <input
-                    type="date"
-                    value={toDate}
-                    onChange={(e) => setToDate(e.target.value)}
-                    className="w-full h-9 px-2.5 rounded-lg border border-slate-300 text-[13px] font-medium"
-                  />
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">कब तक (To Date)</label>
+                  <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className="w-full h-9 px-2.5 rounded-lg border border-slate-300 text-[13px] font-medium" />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-                    शिफ़्ट
-                  </label>
-                  <select
-                    value={toShift}
-                    onChange={(e) => setToShift(e.target.value as Shift)}
-                    className="w-full h-9 px-2 rounded-lg border border-slate-300 text-[13px] font-semibold bg-white"
-                  >
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">शिफ़्ट</label>
+                  <select value={toShift} onChange={(e) => setToShift(e.target.value as Shift)} className="w-full h-9 px-2 rounded-lg border border-slate-300 text-[13px] font-semibold bg-white">
                     <option value="Morning">सुबह (Morning)</option>
                     <option value="Evening">शाम (Evening)</option>
                   </select>
                 </div>
               </div>
-
               {isRangeInverted && (
                 <div className="mt-2.5 flex items-center gap-1.5 text-[12px] font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1.5">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
                   <span>"कब से" तारीख़/शिफ़्ट, "कब तक" से पहले होनी चाहिए।</span>
                 </div>
               )}
-
-              {/* Auto-fetched badges */}
               <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 flex items-center justify-between">
                   <div>
-                    <div className="text-[11px] font-semibold text-emerald-700">
-                      दूध खरीदी ({rangeSummary.purchaseCount} एंट्री)
-                    </div>
+                    <div className="text-[11px] font-semibold text-emerald-700">दूध खरीदी ({rangeSummary.purchaseCount} एंट्री)</div>
                     <div className="text-[14px] font-bold text-emerald-950">
-                      {fmtNum(rangeSummary.purchaseLitre)} L •{' '}
-                      {fmtKf(rangeSummary.purchaseKFat)} KF
+                      {fmtNum(rangeSummary.purchaseLitre)} L • {fmtKf(rangeSummary.purchaseKFat)} KF
                     </div>
                   </div>
                   <span className="px-2 py-0.5 rounded bg-white border border-emerald-200 text-[12px] font-bold text-emerald-800">
                     {fmtNum(rangeSummary.purchaseAvgFat, 3)}%
                   </span>
                 </div>
-
                 <div className="rounded-lg bg-violet-50 border border-violet-200 px-3 py-2 flex items-center justify-between">
                   <div>
-                    <div className="text-[11px] font-semibold text-violet-700">
-                      दूध बिक्री ({rangeSummary.saleCount} एंट्री)
-                    </div>
+                    <div className="text-[11px] font-semibold text-violet-700">दूध बिक्री ({rangeSummary.saleCount} एंट्री)</div>
                     <div className="text-[14px] font-bold text-violet-950">
-                      {fmtNum(rangeSummary.saleLitre)} L •{' '}
-                      {fmtKf(rangeSummary.saleKFat)} KF
+                      {fmtNum(rangeSummary.saleLitre)} L • {fmtKf(rangeSummary.saleKFat)} KF
                     </div>
                   </div>
                   <span className="px-2 py-0.5 rounded bg-white border border-violet-200 text-[12px] font-bold text-violet-800">
@@ -1289,24 +1198,16 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
                   </span>
                 </div>
               </div>
-
-              {(rangeSummary.nonFatSpPurchaseLitre > 0 ||
-                rangeSummary.nonFatSpSaleLitre > 0) && (
+              {(rangeSummary.nonFatSpPurchaseLitre > 0 || rangeSummary.nonFatSpSaleLitre > 0) && (
                 <div className="mt-2.5 flex items-start gap-2 rounded-lg bg-amber-50 border border-amber-300 px-3 py-2 text-[12px] font-medium text-amber-900">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
                   <span>
-                    SP (बिना-फैट / CLR आधारित) दूध:{' '}
-                    <strong>
-                      खरीदी {fmtNum(rangeSummary.nonFatSpPurchaseLitre)} L, बिक्री{' '}
-                      {fmtNum(rangeSummary.nonFatSpSaleLitre)} L
-                    </strong>
-                    । इसे किलोफेंट व औसत फैट गणना से अलग रखा गया है।
+                    SP (बिना-फैट / CLR आधारित) दूध: <strong>खरीदी {fmtNum(rangeSummary.nonFatSpPurchaseLitre)} L, बिक्री {fmtNum(rangeSummary.nonFatSpSaleLitre)} L</strong>। इसे किलोफेंट व औसत फैट गणना से अलग रखा गया है।
                   </span>
                 </div>
               )}
             </div>
 
-            {/* Opening Stock */}
             {renderRowEditor(
               'ओपनिंग स्टॉक (वैकल्पिक)',
               'bg-slate-500',
@@ -1322,31 +1223,12 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
                 <span>पिछला Closing लाएं</span>
               </button>
             )}
+            {renderRowEditor('टैंकर डिस्पैच (Tanker)', 'bg-sky-600', tankers, setTankers, 'टैंकर')}
+            {renderRowEditor('क्लोजिंग स्टॉक (पानी मिक्स होने पर असली मात्रा व फैट लिखें)', 'bg-amber-500', closingStock, setClosingStock, 'स्टॉक')}
 
-            {/* Tanker Dispatch */}
-            {renderRowEditor(
-              'टैंकर डिस्पैच (Tanker)',
-              'bg-sky-600',
-              tankers,
-              setTankers,
-              'टैंकर'
-            )}
-
-            {/* Closing Stock */}
-            {renderRowEditor(
-              'क्लोजिंग स्टॉक (पानी मिक्स होने पर असली मात्रा व फैट लिखें)',
-              'bg-amber-500',
-              closingStock,
-              setClosingStock,
-              'स्टॉक'
-            )}
-
-            {/* Period Note + Save Actions */}
             <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm space-y-3">
               <div>
-                <label className="block text-[11.5px] font-semibold text-slate-600 mb-1">
-                  पूरे पीरियड का नोट (वैकल्पिक)
-                </label>
+                <label className="block text-[11.5px] font-semibold text-slate-600 mb-1">पूरे पीरियड का नोट (वैकल्पिक)</label>
                 <input
                   type="text"
                   value={note}
@@ -1355,7 +1237,6 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
                   className="w-full h-9 px-3 rounded-lg border border-slate-300 text-[13px]"
                 />
               </div>
-
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
@@ -1376,9 +1257,7 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
               </div>
             </div>
           </div>
-          {/* RIGHT: Live Preview Card + Export Buttons */}
           <div className="xl:col-span-5 space-y-3">
-            {/* Export Buttons */}
             <div className="no-print flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-xl p-2.5 shadow-sm">
               <button
                 type="button"
@@ -1393,11 +1272,7 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
                 onClick={() => void copyLedgerPng(workingLedger)}
                 className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 text-white font-bold text-[13px] hover:bg-emerald-700 cursor-pointer"
               >
-                {copiedOk ? (
-                  <Check className="w-4 h-4" />
-                ) : (
-                  <Copy className="w-4 h-4" />
-                )}
+                {copiedOk ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 <span>{copiedOk ? 'कॉपी हो गई!' : 'इमेज कॉपी'}</span>
               </button>
               <button
@@ -1410,7 +1285,6 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
               </button>
             </div>
 
-            {/* Live Card Preview (matches exported PNG) */}
             <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-md">
               <div className="bg-gradient-to-br from-[#0a4539] via-[#0f6a56] to-[#148068] text-white p-5">
                 <div className="flex items-start justify-between gap-3">
@@ -1418,12 +1292,8 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
                     <div className="inline-block px-3 py-0.5 rounded-full bg-white/15 border border-white/25 text-[#d1fae5] text-[11px] font-semibold mb-2">
                       {dairyName || 'ब्राह्मणी मिल्क डेयरी'} • किलोफेंट लेजर
                     </div>
-                    <h3 className="font-hindi text-[21px] font-bold leading-snug">
-                      दूध खरीदी एवं बचत विवरण
-                    </h3>
-                    <div className="mt-2.5 inline-block bg-white text-[#0a4539] px-3.5 py-1 rounded-lg text-[12.5px] font-bold">
-                      {periodLabel}
-                    </div>
+                    <h3 className="font-hindi text-[21px] font-bold leading-snug">दूध खरीदी एवं बचत विवरण</h3>
+                    <div className="mt-2.5 inline-block bg-white text-[#0a4539] px-3.5 py-1 rounded-lg text-[12.5px] font-bold">{periodLabel}</div>
                   </div>
                   <div className="w-12 h-12 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
                     <Droplets className="w-6 h-6 text-[#d1fae5]" />
@@ -1432,100 +1302,36 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
               </div>
 
               <div className="p-4 space-y-4">
-                {/* 3 KPI Strip */}
                 <div className="grid grid-cols-3 gap-2.5">
                   <div className="rounded-xl border border-slate-200 bg-slate-50 overflow-hidden">
                     <div className="h-1 bg-[#0f766e]" />
                     <div className="p-2.5">
-                      <div className="text-[11px] font-semibold text-slate-600">
-                        दूध खरीदी
-                      </div>
-                      <div className="text-[18px] font-extrabold text-slate-900 leading-tight mt-0.5">
-                        {fmtNum(summary.purchaseLitre)}
-                      </div>
-                      <div className="text-[11px] font-semibold text-slate-500">
-                        {fmtKf(summary.purchaseKFat)} KF
-                      </div>
-                      <div className="text-[10.5px] font-bold text-[#0f766e] mt-0.5">
-                        फैट: {fmtNum(summary.purchaseAvgFat, 3)}%
-                      </div>
+                      <div className="text-[11px] font-semibold text-slate-600">दूध खरीदी</div>
+                      <div className="text-[18px] font-extrabold text-slate-900 leading-tight mt-0.5">{fmtNum(summary.purchaseLitre)}</div>
+                      <div className="text-[11px] font-semibold text-slate-500">{fmtKf(summary.purchaseKFat)} KF</div>
+                      <div className="text-[10.5px] font-bold text-[#0f766e] mt-0.5">फैट: {fmtNum(summary.purchaseAvgFat, 3)}%</div>
                     </div>
                   </div>
-
                   <div className="rounded-xl border border-slate-200 bg-slate-50 overflow-hidden">
                     <div className="h-1 bg-[#0284c7]" />
                     <div className="p-2.5">
-                      <div className="text-[11px] font-semibold text-slate-600 truncate">
-                        {hasSale ? 'कुल OUT' : 'टैंकर + स्टॉक'}
-                      </div>
-                      <div className="text-[18px] font-extrabold text-slate-900 leading-tight mt-0.5">
-                        {fmtNum(
-                          hasSale ? summary.outLitre : summary.totalOutNoSaleLitre
-                        )}
-                      </div>
-                      <div className="text-[11px] font-semibold text-slate-500">
-                        {fmtKf(
-                          hasSale ? summary.outKFat : summary.totalOutNoSaleKFat
-                        )}{' '}
-                        KF
-                      </div>
-                      <div className="text-[10.5px] font-bold text-[#0369a1] mt-0.5">
-                        फैट:{' '}
-                        {fmtNum(
-                          hasSale
-                            ? summary.outAvgFat
-                            : summary.totalOutNoSaleAvgFat,
-                          3
-                        )}
-                        %
-                      </div>
+                      <div className="text-[11px] font-semibold text-slate-600 truncate">{hasSale ? 'कुल OUT' : 'टैंकर + स्टॉक'}</div>
+                      <div className="text-[18px] font-extrabold text-slate-900 leading-tight mt-0.5">{fmtNum(hasSale ? summary.outLitre : summary.totalOutNoSaleLitre)}</div>
+                      <div className="text-[11px] font-semibold text-slate-500">{fmtKf(hasSale ? summary.outKFat : summary.totalOutNoSaleKFat)} KF</div>
+                      <div className="text-[10.5px] font-bold text-[#0369a1] mt-0.5">फैट: {fmtNum(hasSale ? summary.outAvgFat : summary.totalOutNoSaleAvgFat, 3)}%</div>
                     </div>
                   </div>
-
-                  <div
-                    className={`rounded-xl border overflow-hidden ${
-                      isGain
-                        ? 'border-emerald-200 bg-emerald-50'
-                        : 'border-red-200 bg-red-50'
-                    }`}
-                  >
-                    <div
-                      className={`h-1 ${isGain ? 'bg-emerald-600' : 'bg-red-600'}`}
-                    />
+                  <div className={`rounded-xl border overflow-hidden ${isGain ? 'border-emerald-200 bg-emerald-50' : 'border-red-200 bg-red-50'}`}>
+                    <div className={`h-1 ${isGain ? 'bg-emerald-600' : 'bg-red-600'}`} />
                     <div className="p-2.5">
-                      <div
-                        className={`text-[11px] font-semibold ${
-                          isGain ? 'text-emerald-800' : 'text-red-800'
-                        }`}
-                      >
-                        {isGain ? 'बचत' : 'घटत'}
-                      </div>
-                      <div
-                        className={`text-[18px] font-extrabold leading-tight mt-0.5 ${
-                          isGain ? 'text-emerald-950' : 'text-red-950'
-                        }`}
-                      >
-                        {fmtKf(summary.bachatKf)}
-                      </div>
-                      <div
-                        className={`text-[11px] font-semibold ${
-                          isGain ? 'text-emerald-700' : 'text-red-700'
-                        }`}
-                      >
-                        किलोफेंट
-                      </div>
-                      <div
-                        className={`text-[10.5px] font-bold mt-0.5 ${
-                          isGain ? 'text-emerald-800' : 'text-red-800'
-                        }`}
-                      >
-                        {fmtNum(summary.dora, 2)} डोरा
-                      </div>
+                      <div className={`text-[11px] font-semibold ${isGain ? 'text-emerald-800' : 'text-red-800'}`}>{isGain ? 'बचत' : 'घटत'}</div>
+                      <div className={`text-[18px] font-extrabold leading-tight mt-0.5 ${isGain ? 'text-emerald-950' : 'text-red-950'}`}>{fmtKf(summary.bachatKf)}</div>
+                      <div className={`text-[11px] font-semibold ${isGain ? 'text-emerald-700' : 'text-red-700'}`}>किलोफेंट</div>
+                      <div className={`text-[10.5px] font-bold mt-0.5 ${isGain ? 'text-emerald-800' : 'text-red-800'}`}>{fmtNum(summary.dora, 2)} डोरा</div>
                     </div>
                   </div>
                 </div>
 
-                {/* Preview Table */}
                 <div className="border border-slate-300 rounded-xl overflow-hidden">
                   <table className="w-full text-[12.5px] border-collapse">
                     <thead>
@@ -1537,250 +1343,140 @@ export const KilofatLedgerScreen: React.FC<KilofatLedgerScreenProps> = ({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200">
-                      {hasOpening &&
-                        openingStock.map((row, idx) =>
-                          row.litre > 0 || row.fat > 0 ? (
-                            <tr key={row.id}>
-                              <td className="px-3 py-2">
-                                <div className="font-semibold text-slate-800">
-                                  {row.label || `ओपनिंग ${idx + 1}`}
-                                </div>
-                                {(row.remark || row.lr) && (
-                                  <div className="text-[10.5px] text-slate-500">
-                                    {[
-                                      row.lr ? `CLR: ${row.lr}` : '',
-                                      row.remark ?? '',
-                                    ]
-                                      .filter(Boolean)
-                                      .join(' • ')}
-                                  </div>
-                                )}
-                              </td>
-                              <td className="text-right px-2 py-2 font-semibold">
-                                {fmtNum(row.litre)}
-                              </td>
-                              <td className="text-center px-2 py-2">
-                                <span className="inline-block px-1.5 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-800 font-bold text-[11px]">
-                                  {fmtNum(row.fat, 3)}
-                                </span>
-                              </td>
-                              <td className="text-right px-3 py-2 font-bold">
-                                {fmtKf(calcKf(row.litre, row.fat))}
-                              </td>
-                            </tr>
-                          ) : null
-                        )}
-
-                      <tr className="bg-slate-50">
-                        <td className="px-3 py-2 font-semibold text-slate-900">
-                          दूध खरीदी
-                        </td>
-                        <td className="text-right px-2 py-2 font-semibold">
-                          {fmtNum(summary.purchaseLitre)}
-                        </td>
-                        <td className="text-center px-2 py-2">
-                          <span className="inline-block px-1.5 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-800 font-bold text-[11px]">
-                            {summary.purchaseLitre > 0
-                              ? fmtNum(summary.purchaseAvgFat, 3)
-                              : '—'}
-                          </span>
-                        </td>
-                        <td className="text-right px-3 py-2 font-bold text-[#0a4539]">
-                          {fmtKf(summary.purchaseKFat)}
-                        </td>
-                      </tr>
-
-                      {hasSale && (
-                        <tr>
-                          <td className="px-3 py-2 font-semibold text-slate-900">
-                            दूध बिक्री (Sale)
+                      {previewRows.map((row) => (
+                        <tr key={row.id} className={row.bg}>
+                          <td className="px-3 py-2">
+                            <div className="font-semibold text-slate-900">{row.label}</div>
+                            {row.meta && <div className="text-[10.5px] text-slate-500">{row.meta}</div>}
                           </td>
-                          <td className="text-right px-2 py-2 font-semibold">
-                            {fmtNum(summary.saleLitre)}
-                          </td>
+                          <td className="text-right px-2 py-2 font-semibold">{fmtNum(row.litre)}</td>
                           <td className="text-center px-2 py-2">
                             <span className="inline-block px-1.5 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-800 font-bold text-[11px]">
-                              {fmtNum(summary.saleAvgFat, 3)}
+                              {row.hasFat ? row.fat : '—'}
                             </span>
                           </td>
-                          <td className="text-right px-3 py-2 font-bold">
-                            {fmtKf(summary.saleKFat)}
-                          </td>
+                          <td className="text-right px-3 py-2 font-bold text-[#0a4539]">{fmtKf(row.kf)}</td>
                         </tr>
-                      )}
-
-                      {tankers.map((row, idx) =>
-                        row.litre > 0 || row.fat > 0 ? (
-                          <tr key={row.id}>
-                            <td className="px-3 py-2">
-                              <div className="font-semibold text-slate-800">
-                                {row.label || `टैंकर ${idx + 1}`}{' '}
-                                {row.date && !row.label.includes('(')
-                                  ? `(${formatShortDate(row.date)})`
-                                  : ''}
-                              </div>
-                              {(row.remark || row.lr) && (
-                                <div className="text-[10.5px] text-slate-500">
-                                  {[
-                                    row.lr ? `CLR: ${row.lr}` : '',
-                                    row.remark ?? '',
-                                  ]
-                                    .filter(Boolean)
-                                    .join(' • ')}
-                                </div>
-                              )}
-                            </td>
-                            <td className="text-right px-2 py-2 font-semibold">
-                              {fmtNum(row.litre)}
-                            </td>
-                            <td className="text-center px-2 py-2">
-                              <span className="inline-block px-1.5 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-800 font-bold text-[11px]">
-                                {fmtNum(row.fat, 3)}
-                              </span>
-                            </td>
-                            <td className="text-right px-3 py-2 font-bold">
-                              {fmtKf(calcKf(row.litre, row.fat))}
-                            </td>
-                          </tr>
-                        ) : null
-                      )}
-
-                      {closingStock.map((row, idx) =>
-                        row.litre > 0 || row.fat > 0 ? (
-                          <tr key={row.id}>
-                            <td className="px-3 py-2">
-                              <div className="font-semibold text-slate-800">
-                                {row.label || `स्टॉक ${idx + 1}`}
-                              </div>
-                              {(row.remark || row.lr) && (
-                                <div className="text-[10.5px] text-slate-500">
-                                  {[
-                                    row.lr ? `CLR: ${row.lr}` : '',
-                                    row.remark ?? '',
-                                  ]
-                                    .filter(Boolean)
-                                    .join(' • ')}
-                                </div>
-                              )}
-                            </td>
-                            <td className="text-right px-2 py-2 font-semibold">
-                              {fmtNum(row.litre)}
-                            </td>
-                            <td className="text-center px-2 py-2">
-                              <span className="inline-block px-1.5 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-800 font-bold text-[11px]">
-                                {fmtNum(row.fat, 3)}
-                              </span>
-                            </td>
-                            <td className="text-right px-3 py-2 font-bold">
-                              {fmtKf(calcKf(row.litre, row.fat))}
-                            </td>
-                          </tr>
-                        ) : null
-                      )}
-
+                      ))}
                       <tr className="bg-[#eef7f5] font-bold text-[#0a4539] border-t-2 border-emerald-300">
-                        <td className="px-3 py-2.5">
-                          {hasOpening || hasSale
-                            ? 'कुल OUT (बिक्री+टैंकर+स्टॉक)'
-                            : 'कुल (टैंकर + स्टॉक)'}
-                        </td>
-                        <td className="text-right px-2 py-2.5">
-                          {fmtNum(
-                            hasOpening || hasSale
-                              ? summary.outLitre
-                              : summary.totalOutNoSaleLitre
-                          )}
-                        </td>
+                        <td className="px-3 py-2.5">{hasOpening || hasSale ? 'कुल OUT (बिक्री+टैंकर+स्टॉक)' : 'कुल (टैंकर + स्टॉक)'}</td>
+                        <td className="text-right px-2 py-2.5">{fmtNum(hasOpening || hasSale ? summary.outLitre : summary.totalOutNoSaleLitre)}</td>
                         <td className="text-center px-2 py-2.5">
                           <span className="inline-block px-1.5 py-0.5 rounded bg-sky-100 border border-sky-300 text-sky-900 font-bold text-[11px]">
-                            {fmtNum(
-                              hasOpening || hasSale
-                                ? summary.outAvgFat
-                                : summary.totalOutNoSaleAvgFat,
-                              3
-                            )}
+                            {fmtNum(hasOpening || hasSale ? summary.outAvgFat : summary.totalOutNoSaleAvgFat, 3)}
                           </span>
                         </td>
-                        <td className="text-right px-3 py-2.5">
-                          {fmtKf(
-                            hasOpening || hasSale
-                              ? summary.outKFat
-                              : summary.totalOutNoSaleKFat
-                          )}
-                        </td>
+                        <td className="text-right px-3 py-2.5">{fmtKf(hasOpening || hasSale ? summary.outKFat : summary.totalOutNoSaleKFat)}</td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
 
-                {/* Savings / Loss Banner */}
-                <div
-                  className={`rounded-xl border-2 border-l-[6px] p-3.5 flex items-center justify-between gap-2 ${
-                    isGain
-                      ? 'bg-emerald-50 border-emerald-300 border-l-emerald-600'
-                      : 'bg-red-50 border-red-300 border-l-red-600'
-                  }`}
-                >
+                <div className={`rounded-xl border-2 border-l-[6px] p-3.5 flex items-center justify-between gap-2 ${isGain ? 'bg-emerald-50 border-emerald-300 border-l-emerald-600' : 'bg-red-50 border-red-300 border-l-red-600'}`}>
                   <div>
-                    <div
-                      className={`text-[15px] font-extrabold ${
-                        isGain ? 'text-emerald-950' : 'text-red-950'
-                      }`}
-                    >
-                      {isGain ? 'कुल बचत' : 'कुल घटत'}
-                    </div>
-                    <div
-                      className={`text-[11.5px] font-semibold ${
-                        isGain ? 'text-emerald-700' : 'text-red-700'
-                      }`}
-                    >
-                      {fmtKf(summary.outKFat)} − {fmtKf(summary.inKFat)} ={' '}
-                      {fmtKf(summary.bachatKf)} KF
-                    </div>
-                    <div
-                      className={`text-[11px] font-semibold mt-0.5 ${
-                        isGain ? 'text-emerald-800' : 'text-red-800'
-                      }`}
-                    >
-                      मात्रा फ़र्क: {summary.diffLitre > 0 ? '+' : ''}
-                      {fmtNum(summary.diffLitre)} L
-                    </div>
+                    <div className={`text-[15px] font-extrabold ${isGain ? 'text-emerald-950' : 'text-red-950'}`}>{isGain ? 'कुल बचत' : 'कुल घटत'}</div>
+                    <div className={`text-[11.5px] font-semibold ${isGain ? 'text-emerald-700' : 'text-red-700'}`}>{fmtKf(summary.outKFat)} − {fmtKf(summary.inKFat)} = {fmtKf(summary.bachatKf)} KF</div>
+                    <div className={`text-[11px] font-semibold mt-0.5 ${isGain ? 'text-emerald-800' : 'text-red-800'}`}>मात्रा फ़र्क: {summary.diffLitre > 0 ? '+' : ''}{fmtNum(summary.diffLitre)} L</div>
                   </div>
-
                   <div className="text-right">
-                    <div
-                      className={`text-[20px] font-extrabold leading-tight ${
-                        isGain ? 'text-emerald-950' : 'text-red-950'
-                      }`}
-                    >
-                      {fmtKf(summary.bachatKf)} किलोफेंट
-                    </div>
-                    <div
-                      className={`inline-block mt-1 px-3 py-0.5 rounded-full text-white text-[12px] font-bold ${
-                        isGain ? 'bg-emerald-600' : 'bg-red-600'
-                      }`}
-                    >
-                      {fmtNum(summary.dora, 2)} डोरा
-                    </div>
+                    <div className={`text-[20px] font-extrabold leading-tight ${isGain ? 'text-emerald-950' : 'text-red-950'}`}>{fmtKf(summary.bachatKf)} किलोफेंट</div>
+                    <div className={`inline-block mt-1 px-3 py-0.5 rounded-full text-white text-[12px] font-bold ${isGain ? 'bg-emerald-600' : 'bg-red-600'}`}>{fmtNum(summary.dora, 2)} डोरा</div>
                   </div>
                 </div>
 
                 <div className="text-center text-[11px] text-slate-500 border-t border-slate-200 pt-2">
-                  अवधि: {periodLabel}
-                  {note.trim() ? ` • नोट: ${note.trim()}` : ''}
+                  अवधि: {periodLabel}{note.trim() ? ` • नोट: ${note.trim()}` : ''}
                 </div>
               </div>
             </div>
           </div>
         </div>
       ) : (
-        /* HISTORY TAB */
         <div className="max-w-[1320px] mx-auto bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
           <div className="p-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-hindi font-bold text-[15.5px] text-slate-800">
-              सेव किया गया किलोफेंट लेजर (History Statement)
-            </h3>
-            <div className="text-[12px] text-slate-500">
-              कुल रिकॉर्ड: <strong>{sortedLedgers.length}</strong>
+            <h3 className="font-hindi font-bold text-[15.5px] text-slate-800">सेव किया गया किलोफेंट लेजर (History Statement)</h3>
+            <div className="text-[12px] text-slate-500">कुल रिकॉर्ड: <strong>{sortedLedgers.length}</strong></div>
+          </div>
+          {sortedLedgers.length === 0 ? (
+            <div className="p-8 text-center text-slate-500 text-[13.5px]">
+              अभी कोई किलोफेंट लेजर सेव नहीं है। "मिलान / नई एंट्री" टैब से पहला लेजर सेव करें।
             </div>
-     
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-[12.5px] border-collapse">
+                <thead>
+                  <tr className="bg-slate-100 text-slate-700 border-b border-slate-300">
+                    <th className="text-left px-3 py-2.5 font-bold">अवधि</th>
+                    <th className="text-right px-2.5 py-2.5 font-bold">खरीदी (L / KF)</th>
+                    <th className="text-right px-2.5 py-2.5 font-bold">बिक्री (L / KF)</th>
+                    <th className="text-right px-2.5 py-2.5 font-bold">टैंकर (L / KF)</th>
+                    <th className="text-right px-2.5 py-2.5 font-bold">स्टॉक (L / KF)</th>
+                    <th className="text-right px-2.5 py-2.5 font-bold">मात्रा फ़र्क</th>
+                    <th className="text-right px-2.5 py-2.5 font-bold">बचत / घटत</th>
+                    <th className="text-right px-2.5 py-2.5 font-bold">डोरा</th>
+                    <th className="no-print text-center px-3 py-2.5 font-bold">एक्शन</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {sortedLedgers.map((item) => {
+                    const s = summarizeKilofatLedger(item);
+                    const gain = s.bachatKf >= 0;
+                    return (
+                      <tr key={item.id} className="hover:bg-slate-50">
+                        <td className="px-3 py-2.5 whitespace-nowrap">
+                          <div className="font-semibold text-slate-900">
+                            {formatShortDate(item.fromDate)} {shiftLabelHi(item.fromShift)} – {formatShortDate(item.toDate)} {shiftLabelHi(item.toShift)}
+                          </div>
+                          {item.note && <div className="text-[11px] text-slate-500">{item.note}</div>}
+                        </td>
+                        <td className="text-right px-2.5 py-2.5 whitespace-nowrap">
+                          <div className="font-semibold">{fmtNum(s.purchaseLitre)}</div>
+                          <div className="text-[11px] text-slate-500">{fmtKf(s.purchaseKFat)} KF</div>
+                        </td>
+                        <td className="text-right px-2.5 py-2.5 whitespace-nowrap">
+                          <div className="font-semibold">{fmtNum(s.saleLitre)}</div>
+                          <div className="text-[11px] text-slate-500">{fmtKf(s.saleKFat)} KF</div>
+                        </td>
+                        <td className="text-right px-2.5 py-2.5 whitespace-nowrap">
+                          <div className="font-semibold">{fmtNum(s.tankers.litre)}</div>
+                          <div className="text-[11px] text-slate-500">{fmtKf(s.tankers.kFat)} KF</div>
+                        </td>
+                        <td className="text-right px-2.5 py-2.5 whitespace-nowrap">
+                          <div className="font-semibold">{fmtNum(s.closing.litre)}</div>
+                          <div className="text-[11px] text-slate-500">{fmtKf(s.closing.kFat)} KF</div>
+                        </td>
+                        <td className="text-right px-2.5 py-2.5 font-semibold whitespace-nowrap">{s.diffLitre > 0 ? '+' : ''}{fmtNum(s.diffLitre)} L</td>
+                        <td className={`text-right px-2.5 py-2.5 font-bold whitespace-nowrap ${gain ? 'text-emerald-700' : 'text-red-700'}`}>{fmtKf(s.bachatKf)} KF</td>
+                        <td className={`text-right px-2.5 py-2.5 font-bold whitespace-nowrap ${gain ? 'text-emerald-700' : 'text-red-700'}`}>{fmtNum(s.dora, 2)}</td>
+                        <td className="no-print px-3 py-2.5 whitespace-nowrap text-center">
+                          <div className="inline-flex items-center gap-1">
+                            <button type="button" onClick={() => handleEditFromHistory(item)} className="px-2 py-1 rounded bg-slate-100 border border-slate-300 text-slate-700 font-semibold text-[11px] hover:bg-slate-200 cursor-pointer">खोलें</button>
+                            <button type="button" onClick={() => downloadLedgerPng(item)} title="PNG डाउनलोड" className="p-1.5 rounded bg-sky-50 border border-sky-200 text-sky-700 hover:bg-sky-100 cursor-pointer"><Download className="w-3.5 h-3.5" /></button>
+                            <button type="button" onClick={() => void handleDeleteFromHistory(item)} title="हटाएं" className="p-1.5 rounded bg-red-50 border border-red-200 text-red-600 hover:bg-red-100 cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+                <tfoot>
+                  <tr className="bg-[#eef7f5] font-bold text-[#0a4539] border-t-2 border-emerald-300">
+                    <td className="px-3 py-2.5">कुल योग</td>
+                    <td className="text-right px-2.5 py-2.5"><div>{fmtNum(historyTotals.purchaseLitre)}</div><div className="text-[11px]">{fmtKf(historyTotals.purchaseKFat)} KF</div></td>
+                    <td className="text-right px-2.5 py-2.5"><div>{fmtNum(historyTotals.saleLitre)}</div><div className="text-[11px]">{fmtKf(historyTotals.saleKFat)} KF</div></td>
+                    <td className="text-right px-2.5 py-2.5"><div>{fmtNum(historyTotals.tankerLitre)}</div><div className="text-[11px]">{fmtKf(historyTotals.tankerKFat)} KF</div></td>
+                    <td className="text-right px-2.5 py-2.5">—</td>
+                    <td className="text-right px-2.5 py-2.5">—</td>
+                    <td className={`text-right px-2.5 py-2.5 ${historyTotals.bachatKf >= 0 ? 'text-emerald-800' : 'text-red-700'}`}>{fmtKf(historyTotals.bachatKf)} KF</td>
+                    <td className={`text-right px-2.5 py-2.5 ${historyTotals.bachatKf >= 0 ? 'text-emerald-800' : 'text-red-700'}`}>{fmtNum(historyTotals.dora, 2)}</td>
+                    <td className="no-print" />
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
