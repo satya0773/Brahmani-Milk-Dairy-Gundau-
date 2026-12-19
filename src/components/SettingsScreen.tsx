@@ -1,18 +1,24 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
+  Download,
   Eye,
   EyeOff,
   FileText,
   History,
+  KeyRound,
+  Lock,
   MessageSquare,
   RefreshCw,
   RotateCcw,
   Save,
   Search,
   Send,
+  ShieldAlert,
   Smartphone,
+  Store,
   Trash2,
+  Unlock,
   Wifi,
   XCircle,
 } from 'lucide-react';
@@ -31,6 +37,61 @@ import {
   SMS_PLACEHOLDERS,
 } from '../utils/smsGateway';
 
+const PIN_HASH_PREFIX_SHA = 'sha256:';
+const PIN_HASH_PREFIX_FNV = 'h1:';
+const PIN_SALT = 'bmd-dairy-pin-v1:';
+
+function fallbackHash(input: string): string {
+  let h1 = 0xdeadbeef ^ input.length;
+  let h2 = 0x41c6ce57 ^ input.length;
+  for (let i = 0; i < input.length; i += 1) {
+    const ch = input.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 =
+    Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^
+    Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 =
+    Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^
+    Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return `${PIN_HASH_PREFIX_FNV}${(h2 >>> 0)
+    .toString(16)
+    .padStart(8, '0')}${(h1 >>> 0).toString(16).padStart(8, '0')}`;
+}
+
+export async function hashDairyPin(pin: string): Promise<string> {
+  const salted = `${PIN_SALT}${pin.trim()}`;
+  if (typeof window !== 'undefined' && window.crypto?.subtle) {
+    const data = new TextEncoder().encode(salted);
+    const digest = await window.crypto.subtle.digest('SHA-256', data);
+    const bytes = Array.from(new Uint8Array(digest));
+    const hex = bytes.map((b) => b.toString(16).padStart(2, '0')).join('');
+    return `${PIN_HASH_PREFIX_SHA}${hex}`;
+  }
+  return fallbackHash(salted);
+}
+
+export async function verifyDairyPin(
+  pin: string,
+  storedHash: string
+): Promise<boolean> {
+  const trimmed = pin.trim();
+  if (!trimmed || !storedHash) return false;
+  const salted = `${PIN_SALT}${trimmed}`;
+  if (storedHash.startsWith(PIN_HASH_PREFIX_SHA)) {
+    if (typeof window !== 'undefined' && window.crypto?.subtle) {
+      const data = new TextEncoder().encode(salted);
+      const digest = await window.crypto.subtle.digest('SHA-256', data);
+      const bytes = Array.from(new Uint8Array(digest));
+      const hex = bytes.map((b) => b.toString(16).padStart(2, '0')).join('');
+      return `${PIN_HASH_PREFIX_SHA}${hex}` === storedHash;
+    }
+    return false;
+  }
+  return fallbackHash(salted) === storedHash;
+}
+
 interface SettingsScreenProps {
   settings: DairySettings;
   smsLogs: SmsLogRecord[];
@@ -42,9 +103,14 @@ interface SettingsScreenProps {
   onRetrySmsLog: (log: SmsLogRecord) => Promise<void>;
   onClearSmsLogs: () => void;
   onNotify: (msg: string, tone?: 'success' | 'error' | 'info') => void;
+  // Optional props for split Settings vs SMS Setting views (wired in App.tsx)
+  mode?: 'settings' | 'sms';
+  onFormatSoftware?: () => void;
+  onExportBackup?: () => void;
+  onLockNow?: () => void;
 }
 
-type SettingsTab = 'gateway' | 'templates' | 'logs';
+type SettingsTab = 'dairy' | 'security' | 'gateway' | 'templates' | 'logs';
 type TemplateKey = keyof SmsGatewayConfig['templates'];
 
 function formatLogTimestamp(iso: string): string {
@@ -68,20 +134,46 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   onRetrySmsLog,
   onClearSmsLogs,
   onNotify,
+  mode,
+  onFormatSoftware,
+  onExportBackup,
+  onLockNow,
 }) => {
-  const [activeTab, setActiveTab] = useState<SettingsTab>('gateway');
+  const defaultTab: SettingsTab = mode === 'sms' ? 'gateway' : 'dairy';
+  const [activeTab, setActiveTab] = useState<SettingsTab>(defaultTab);
+
+  // Dairy Details state
+  const [dairyDraft, setDairyDraft] = useState({
+    dairyName: settings.dairyName ?? '',
+    dairyCity: settings.dairyCity ?? '',
+    dairyAddress: settings.dairyAddress ?? '',
+    dairyMobile: settings.dairyMobile ?? '',
+  });
+  const dairyFormRef = useRef<HTMLDivElement>(null);
+
+  // App Lock & Format state
+  const isLockEnabled = Boolean(
+    settings.appLock?.enabled && settings.appLock?.pinHash
+  );
+  const [currentPin, setCurrentPin] = useState('');
+  const [newPin, setNewPin] = useState('');
+  const [confirmPin, setConfirmPin] = useState('');
+  const [showPins, setShowPins] = useState(false);
+  const [pinBusy, setPinBusy] = useState(false);
+  const [formatPin, setFormatPin] = useState('');
+  const [formatAck, setFormatAck] = useState(false);
+  const [formatBusy, setFormatBusy] = useState(false);
+
+  // SMS Gateway state
   const [smsDraft, setSmsDraft] = useState<SmsGatewayConfig>(() =>
     getEffectiveSmsGateway(settings)
   );
   const [showToken, setShowToken] = useState(false);
-
   const [testPhone, setTestPhone] = useState('');
   const [sendingTest, setSendingTest] = useState(false);
   const gatewayFormRef = useRef<HTMLDivElement>(null);
-
   const [activeTemplateKey, setActiveTemplateKey] =
     useState<TemplateKey>('purchase');
-
   const [logSearch, setLogSearch] = useState('');
   const [logStatusFilter, setLogStatusFilter] = useState<
     'All' | 'Sent' | 'Failed'
@@ -90,7 +182,26 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
   useEffect(() => {
     setSmsDraft(getEffectiveSmsGateway(settings));
+    setDairyDraft({
+      dairyName: settings.dairyName ?? '',
+      dairyCity: settings.dairyCity ?? '',
+      dairyAddress: settings.dairyAddress ?? '',
+      dairyMobile: settings.dairyMobile ?? '',
+    });
   }, [settings]);
+
+  useEffect(() => {
+    if (mode === 'sms' && (activeTab === 'dairy' || activeTab === 'security')) {
+      setActiveTab('gateway');
+    } else if (
+      mode === 'settings' &&
+      (activeTab === 'gateway' ||
+        activeTab === 'templates' ||
+        activeTab === 'logs')
+    ) {
+      setActiveTab('dairy');
+    }
+  }, [mode, activeTab]);
 
   const sortedLogs = useMemo(() => {
     const q = logSearch.trim().toLowerCase();
@@ -119,6 +230,129 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
     }
     return { total: smsLogs.length, sent, failed };
   }, [smsLogs]);
+  const handleSaveDairyDetails = () => {
+    const trimmedName = dairyDraft.dairyName.trim();
+    if (!trimmedName) {
+      onNotify('Dairy Name khali nahi ho sakta.', 'error');
+      return;
+    }
+    onUpdateSettings({
+      ...settings,
+      dairyName: trimmedName,
+      dairyCity: dairyDraft.dairyCity.trim(),
+      dairyAddress: dairyDraft.dairyAddress.trim(),
+      dairyMobile: dairyDraft.dairyMobile.trim(),
+    });
+    onNotify('Dairy Name aur details save ho gayi hain.', 'success');
+  };
+
+  const handleSaveOrChangePin = async () => {
+    if (!/^\d{4,6}$/.test(newPin.trim())) {
+      onNotify('Naya PIN 4 se 6 digits ka number hona chahiye.', 'error');
+      return;
+    }
+    if (newPin.trim() !== confirmPin.trim()) {
+      onNotify('New PIN aur Confirm PIN match nahi kar rahe.', 'error');
+      return;
+    }
+    setPinBusy(true);
+    try {
+      if (isLockEnabled && settings.appLock?.pinHash) {
+        const ok = await verifyDairyPin(currentPin, settings.appLock.pinHash);
+        if (!ok) {
+          onNotify('Purana (Current) PIN galat hai.', 'error');
+          return;
+        }
+      }
+      const pinHash = await hashDairyPin(newPin.trim());
+      onUpdateSettings({
+        ...settings,
+        appLock: {
+          enabled: true,
+          pinHash,
+          updatedAt: new Date().toISOString(),
+        },
+      });
+      setCurrentPin('');
+      setNewPin('');
+      setConfirmPin('');
+      onNotify(
+        isLockEnabled
+          ? 'App Lock PIN update ho gaya.'
+          : 'App Lock PIN enable ho gaya.',
+        'success'
+      );
+    } finally {
+      setPinBusy(false);
+    }
+  };
+
+  const handleDisablePin = async () => {
+    if (!isLockEnabled || !settings.appLock?.pinHash) return;
+    if (!currentPin.trim()) {
+      onNotify('App Lock band karne ke liye Current PIN dalein.', 'error');
+      return;
+    }
+    setPinBusy(true);
+    try {
+      const ok = await verifyDairyPin(currentPin, settings.appLock.pinHash);
+      if (!ok) {
+        onNotify('Galat PIN! App Lock band nahi kiya gaya.', 'error');
+        return;
+      }
+      onUpdateSettings({
+        ...settings,
+        appLock: {
+          enabled: false,
+          pinHash: '',
+          updatedAt: new Date().toISOString(),
+        },
+      });
+      setCurrentPin('');
+      setNewPin('');
+      setConfirmPin('');
+      setFormatPin('');
+      setFormatAck(false);
+      onNotify('App Lock PIN disable kar diya gaya.', 'info');
+    } finally {
+      setPinBusy(false);
+    }
+  };
+
+  const handleFormatSoftwareClick = async () => {
+    if (!isLockEnabled || !settings.appLock?.pinHash) {
+      onNotify('Format Software se pehle upar App Lock PIN set karein.', 'error');
+      return;
+    }
+    if (!formatAck) {
+      onNotify('Pehle confirmation checkbox par tick lagayein.', 'error');
+      return;
+    }
+    if (!formatPin.trim()) {
+      onNotify('Format karne ke liye apna App Lock PIN dalein.', 'error');
+      return;
+    }
+    setFormatBusy(true);
+    try {
+      const ok = await verifyDairyPin(formatPin, settings.appLock.pinHash);
+      if (!ok) {
+        onNotify('Galat PIN! Software format cancel kar diya gaya.', 'error');
+        return;
+      }
+      if (!onFormatSoftware) {
+        onNotify(
+          'PIN sahi hai! Format action App.tsx update hote hi chalu ho jayega.',
+          'info'
+        );
+        return;
+      }
+      onFormatSoftware();
+      setFormatPin('');
+      setFormatAck(false);
+    } finally {
+      setFormatBusy(false);
+    }
+  };
 
   const handleSaveGateway = () => {
     const nextSettings: DairySettings = {
@@ -191,8 +425,17 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
     );
   };
 
+  const showGeneralTabs = mode !== 'sms';
+  const showSmsTabs = mode !== 'settings';
+  const headerTitle =
+    mode === 'sms'
+      ? 'SMS Setting — Phone Wi-Fi SMS Gateway'
+      : mode === 'settings'
+        ? 'Settings — Dairy, App Lock & Security'
+        : 'Settings — Dairy, App Lock & SMS';
+
   const sampleVars = {
-    dairyName: settings.dairyName,
+    dairyName: dairyDraft.dairyName.trim() || settings.dairyName,
     partyName: 'Rakesh suthar',
     partyCode: '74',
     date: '12/11/2026',
@@ -211,29 +454,54 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       {/* Header */}
       <div className="bg-[#0f5c4c] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
-          <Smartphone className="w-5 h-5 text-[#86efac] shrink-0" />
-          <h2 className="font-bold text-[16px] tracking-tight whitespace-nowrap">
-            Settings — Phone Wi-Fi SMS Gateway
+          {mode === 'sms' ? (
+            <Smartphone className="w-5 h-5 text-[#86efac] shrink-0" />
+          ) : (
+            <Store className="w-5 h-5 text-[#86efac] shrink-0" />
+          )}
+          <h2 className="font-bold text-[16px] tracking-tight whitespace-nowrap truncate">
+            {headerTitle}
           </h2>
-          <span
-            className={`px-2 py-0.5 rounded-[4px] text-[11.5px] font-bold whitespace-nowrap ${
-              smsDraft.enabled
-                ? 'bg-[#10b981]/25 text-[#d1fae5] border border-[#6ee7b7]/50'
-                : 'bg-white/10 text-white/80 border border-white/20'
-            }`}
-          >
-            {smsDraft.enabled ? 'Auto SMS: ON' : 'Auto SMS: OFF'}
-          </span>
+          {showGeneralTabs && (
+            <span
+              className={`px-2 py-0.5 rounded-[4px] text-[11.5px] font-bold whitespace-nowrap ${
+                isLockEnabled
+                  ? 'bg-[#10b981]/25 text-[#d1fae5] border border-[#6ee7b7]/50'
+                  : 'bg-white/10 text-white/80 border border-white/20'
+              }`}
+            >
+              {isLockEnabled ? 'App Lock: ON' : 'App Lock: OFF'}
+            </span>
+          )}
+          {showSmsTabs && (
+            <span
+              className={`px-2 py-0.5 rounded-[4px] text-[11.5px] font-bold whitespace-nowrap ${
+                smsDraft.enabled
+                  ? 'bg-[#10b981]/25 text-[#d1fae5] border border-[#6ee7b7]/50'
+                  : 'bg-white/10 text-white/80 border border-white/20'
+              }`}
+            >
+              {smsDraft.enabled ? 'Auto SMS: ON' : 'Auto SMS: OFF'}
+            </span>
+          )}
         </div>
 
-        <button
-          type="button"
-          onClick={handleSaveGateway}
-          className="px-3.5 h-[32px] rounded-[5px] bg-[#ecfdf5] text-[#094538] border border-[#34d399] font-bold text-[13px] inline-flex items-center gap-1.5 hover:bg-white cursor-pointer whitespace-nowrap"
-        >
-          <Save className="w-4 h-4 shrink-0" />
-          <span>Save Settings</span>
-        </button>
+        {(activeTab === 'dairy' ||
+          activeTab === 'gateway' ||
+          activeTab === 'templates') && (
+          <button
+            type="button"
+            onClick={
+              activeTab === 'dairy' ? handleSaveDairyDetails : handleSaveGateway
+            }
+            className="px-3.5 h-[32px] rounded-[5px] bg-[#ecfdf5] text-[#094538] border border-[#34d399] font-bold text-[13px] inline-flex items-center gap-1.5 hover:bg-white cursor-pointer whitespace-nowrap"
+          >
+            <Save className="w-4 h-4 shrink-0" />
+            <span>
+              {activeTab === 'dairy' ? 'Save Dairy Details' : 'Save Settings'}
+            </span>
+          </button>
+        )}
       </div>
 
       {/* Body */}
@@ -241,59 +509,415 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         {/* Sub-Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
           <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setActiveTab('gateway')}
-              className={`px-3.5 h-[34px] rounded-[6px] border font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
-                activeTab === 'gateway'
-                  ? 'bg-[#0f5c4c] text-white border-[#094538]'
-                  : 'bg-white text-[#0b3d33] border-[#b4d4ca] hover:bg-[#e6f5f0]'
-              }`}
-            >
-              <Wifi className="w-4 h-4 shrink-0" />
-              <span>Phone Wi-Fi Gateway</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('templates')}
-              className={`px-3.5 h-[34px] rounded-[6px] border font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
-                activeTab === 'templates'
-                  ? 'bg-[#0f5c4c] text-white border-[#094538]'
-                  : 'bg-white text-[#0b3d33] border-[#b4d4ca] hover:bg-[#e6f5f0]'
-              }`}
-            >
-              <FileText className="w-4 h-4 shrink-0" />
-              <span>SMS Templates</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('logs')}
-              className={`px-3.5 h-[34px] rounded-[6px] border font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
-                activeTab === 'logs'
-                  ? 'bg-[#0f5c4c] text-white border-[#094538]'
-                  : 'bg-white text-[#0b3d33] border-[#b4d4ca] hover:bg-[#e6f5f0]'
-              }`}
-            >
-              <History className="w-4 h-4 shrink-0" />
-              <span>Recent SMS Log ({logStats.total})</span>
-            </button>
+            {showGeneralTabs && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('dairy')}
+                  className={`px-3.5 h-[34px] rounded-[6px] border font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
+                    activeTab === 'dairy'
+                      ? 'bg-[#0f5c4c] text-white border-[#094538]'
+                      : 'bg-white text-[#0b3d33] border-[#b4d4ca] hover:bg-[#e6f5f0]'
+                  }`}
+                >
+                  <Store className="w-4 h-4 shrink-0" />
+                  <span>Dairy Details</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('security')}
+                  className={`px-3.5 h-[34px] rounded-[6px] border font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
+                    activeTab === 'security'
+                      ? 'bg-[#0f5c4c] text-white border-[#094538]'
+                      : 'bg-white text-[#0b3d33] border-[#b4d4ca] hover:bg-[#e6f5f0]'
+                  }`}
+                >
+                  <Lock className="w-4 h-4 shrink-0" />
+                  <span>App Lock &amp; Format</span>
+                </button>
+              </>
+            )}
+
+            {showSmsTabs && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('gateway')}
+                  className={`px-3.5 h-[34px] rounded-[6px] border font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
+                    activeTab === 'gateway'
+                      ? 'bg-[#0f5c4c] text-white border-[#094538]'
+                      : 'bg-white text-[#0b3d33] border-[#b4d4ca] hover:bg-[#e6f5f0]'
+                  }`}
+                >
+                  <Wifi className="w-4 h-4 shrink-0" />
+                  <span>Phone Wi-Fi Gateway</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('templates')}
+                  className={`px-3.5 h-[34px] rounded-[6px] border font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
+                    activeTab === 'templates'
+                      ? 'bg-[#0f5c4c] text-white border-[#094538]'
+                      : 'bg-white text-[#0b3d33] border-[#b4d4ca] hover:bg-[#e6f5f0]'
+                  }`}
+                >
+                  <FileText className="w-4 h-4 shrink-0" />
+                  <span>SMS Templates</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('logs')}
+                  className={`px-3.5 h-[34px] rounded-[6px] border font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
+                    activeTab === 'logs'
+                      ? 'bg-[#0f5c4c] text-white border-[#094538]'
+                      : 'bg-white text-[#0b3d33] border-[#b4d4ca] hover:bg-[#e6f5f0]'
+                  }`}
+                >
+                  <History className="w-4 h-4 shrink-0" />
+                  <span>Recent SMS Log ({logStats.total})</span>
+                </button>
+              </>
+            )}
           </div>
 
-          <div className="text-[12px] font-medium text-slate-600 flex items-center gap-2">
-            <span className="text-[#0f5c4c] font-semibold">
-              Sent: {logStats.sent}
-            </span>
-            <span>·</span>
-            <span className="text-[#b91c1c] font-semibold">
-              Failed: {logStats.failed}
-            </span>
-          </div>
+          {showSmsTabs && (
+            <div className="text-[12px] font-medium text-slate-600 flex items-center gap-2">
+              <span className="text-[#0f5c4c] font-semibold">
+                Sent: {logStats.sent}
+              </span>
+              <span>·</span>
+              <span className="text-[#b91c1c] font-semibold">
+                Failed: {logStats.failed}
+              </span>
+            </div>
+          )}
         </div>
+        {/* ==================== TAB: DAIRY DETAILS ==================== */}
+        {activeTab === 'dairy' && (
+          <div className="flex-1 min-h-0 overflow-y-auto dairy-scroll pr-0.5 flex flex-col gap-3">
+            <section className="bg-white border border-[#b4d4ca] rounded-[7px] overflow-hidden max-w-2xl">
+              <div className="bg-[#126b58] text-white px-3.5 py-2 font-bold text-[13.5px]">
+                Dairy Name &amp; Business Details
+              </div>
+              <div
+                ref={dairyFormRef}
+                onKeyDown={(e) =>
+                  handleFormEnterNavigation(e, dairyFormRef.current)
+                }
+                className="p-4 space-y-3"
+              >
+                <div>
+                  <label className="block text-[12.5px] font-semibold text-[#0b3d33] mb-1">
+                    Dairy Name *
+                  </label>
+                  <input
+                    type="text"
+                    value={dairyDraft.dairyName}
+                    onChange={(e) =>
+                      setDairyDraft({
+                        ...dairyDraft,
+                        dairyName: e.target.value,
+                      })
+                    }
+                    placeholder="Brahmani Milk Dairy"
+                    className="erp-input w-full h-[36px] px-3 text-[14px] font-semibold"
+                  />
+                  <p className="text-[11.5px] text-slate-500 mt-1">
+                    Yeh naam top header, slips, bills aur SMS messages mein
+                    dikhega.
+                  </p>
+                </div>
 
-        {/* ==================== TAB 1: PHONE WI-FI GATEWAY SETUP ==================== */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[12.5px] font-semibold text-[#0b3d33] mb-1">
+                      City / Village
+                    </label>
+                    <input
+                      type="text"
+                      value={dairyDraft.dairyCity}
+                      onChange={(e) =>
+                        setDairyDraft({
+                          ...dairyDraft,
+                          dairyCity: e.target.value,
+                        })
+                      }
+                      placeholder="Gundau"
+                      className="erp-input w-full h-[36px] px-3 text-[13.5px]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[12.5px] font-semibold text-[#0b3d33] mb-1">
+                      Dairy Mobile Number
+                    </label>
+                    <input
+                      type="text"
+                      value={dairyDraft.dairyMobile}
+                      onChange={(e) =>
+                        setDairyDraft({
+                          ...dairyDraft,
+                          dairyMobile: e.target.value,
+                        })
+                      }
+                      placeholder="10-digit mobile number"
+                      className="erp-input w-full h-[36px] px-3 text-[13.5px] tabular-num"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[12.5px] font-semibold text-[#0b3d33] mb-1">
+                    Address
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={dairyDraft.dairyAddress}
+                    onChange={(e) =>
+                      setDairyDraft({
+                        ...dairyDraft,
+                        dairyAddress: e.target.value,
+                      })
+                    }
+                    placeholder="Dairy address (optional)"
+                    className="erp-input w-full p-2.5 text-[13.5px] resize-none"
+                  />
+                </div>
+
+                <div className="pt-1 flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleSaveDairyDetails}
+                    className="erp-btn-primary px-4 h-[36px] rounded-[6px] font-semibold text-[13.5px] inline-flex items-center gap-2 cursor-pointer"
+                  >
+                    <Save className="w-4 h-4" />
+                    <span>Save Dairy Details</span>
+                  </button>
+                  {onExportBackup && (
+                    <button
+                      type="button"
+                      onClick={onExportBackup}
+                      className="erp-btn-secondary px-4 h-[36px] rounded-[6px] font-semibold text-[13px] inline-flex items-center gap-2 cursor-pointer"
+                    >
+                      <Download className="w-4 h-4 text-[#0f5c4c]" />
+                      <span>Download JSON Backup</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </section>
+          </div>
+        )}
+
+        {/* ==================== TAB: APP LOCK & FORMAT SOFTWARE ==================== */}
+        {activeTab === 'security' && (
+          <div className="flex-1 min-h-0 overflow-y-auto dairy-scroll pr-0.5 grid grid-cols-1 lg:grid-cols-2 gap-3 content-start">
+            <section className="bg-white border border-[#b4d4ca] rounded-[7px] overflow-hidden">
+              <div className="bg-[#126b58] text-white px-3.5 py-2 font-bold text-[13.5px] flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5">
+                  <KeyRound className="w-4 h-4" />
+                  <span>App Lock PIN (4–6 Digits)</span>
+                </span>
+                <span className="text-[11.5px] font-semibold text-[#bbf7d0]">
+                  {isLockEnabled ? 'Active' : 'Not Set'}
+                </span>
+              </div>
+
+              <div className="p-4 space-y-3">
+                <p className="text-[12.5px] text-slate-600">
+                  PIN enable karne par software kholte waqt aur{' '}
+                  <strong>Format Software</strong> chalate waqt yahi PIN
+                  maanga jayega. PIN safe hash ke roop mein save hota hai.
+                </p>
+
+                {isLockEnabled && (
+                  <div>
+                    <label className="block text-[12.5px] font-semibold text-[#0b3d33] mb-1">
+                      Current PIN
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type={showPins ? 'text' : 'password'}
+                        inputMode="numeric"
+                        maxLength={6}
+                        value={currentPin}
+                        onChange={(e) =>
+                          setCurrentPin(e.target.value.replace(/\D/g, ''))
+                        }
+                        placeholder="Purana PIN dalein"
+                        className="erp-input flex-1 h-[36px] px-3 text-[14px] font-mono tracking-widest"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPins((p) => !p)}
+                        aria-label={showPins ? 'Hide PIN' : 'Show PIN'}
+                        className="erp-btn-secondary h-[36px] px-2.5 rounded-[5px] cursor-pointer"
+                      >
+                        {showPins ? (
+                          <EyeOff className="w-4 h-4 text-slate-600" />
+                        ) : (
+                          <Eye className="w-4 h-4 text-slate-600" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[12.5px] font-semibold text-[#0b3d33] mb-1">
+                      {isLockEnabled ? 'New PIN' : 'Set PIN (4–6 Digits)'}
+                    </label>
+                    <input
+                      type={showPins ? 'text' : 'password'}
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={newPin}
+                      onChange={(e) =>
+                        setNewPin(e.target.value.replace(/\D/g, ''))
+                      }
+                      placeholder="e.g. 1234"
+                      className="erp-input w-full h-[36px] px-3 text-[14px] font-mono tracking-widest"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[12.5px] font-semibold text-[#0b3d33] mb-1">
+                      Confirm PIN
+                    </label>
+                    <input
+                      type={showPins ? 'text' : 'password'}
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={confirmPin}
+                      onChange={(e) =>
+                        setConfirmPin(e.target.value.replace(/\D/g, ''))
+                      }
+                      placeholder="Dobara dalein"
+                      className="erp-input w-full h-[36px] px-3 text-[14px] font-mono tracking-widest"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    disabled={pinBusy}
+                    onClick={handleSaveOrChangePin}
+                    className="erp-btn-primary px-4 h-[36px] rounded-[6px] font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                  >
+                    <Lock className="w-4 h-4" />
+                    <span>
+                      {isLockEnabled ? 'Change PIN' : 'Enable App Lock'}
+                    </span>
+                  </button>
+
+                  {isLockEnabled && (
+                    <button
+                      type="button"
+                      disabled={pinBusy}
+                      onClick={handleDisablePin}
+                      className="erp-btn-secondary px-3.5 h-[36px] rounded-[6px] font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                    >
+                      <Unlock className="w-4 h-4 text-[#b45309]" />
+                      <span>Disable PIN</span>
+                    </button>
+                  )}
+
+                  {isLockEnabled && onLockNow && (
+                    <button
+                      type="button"
+                      onClick={onLockNow}
+                      className="erp-btn-secondary px-3.5 h-[36px] rounded-[6px] font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer ml-auto"
+                    >
+                      <Lock className="w-4 h-4 text-[#0f5c4c]" />
+                      <span>Lock Now</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </section>
+
+            <section className="bg-white border border-[#fca5a5] rounded-[7px] overflow-hidden">
+              <div className="bg-[#b91c1c] text-white px-3.5 py-2 font-bold text-[13.5px] inline-flex w-full items-center gap-1.5">
+                <ShieldAlert className="w-4 h-4" />
+                <span>Format Software (PIN Protected)</span>
+              </div>
+
+              <div className="p-4 space-y-3">
+                <div className="bg-[#fef2f2] border border-[#fecaca] rounded-[6px] p-3 text-[12.5px] text-[#991b1b] leading-snug">
+                  <strong>Savdhani:</strong> Format karne se saare Customers,
+                  Traders, Milk Purchase/Sale Entries, Payments, Advances,
+                  Kilofat/SP Ledgers aur SMS Logs hamesha ke liye clear ho
+                  jayenge. Pehle backup zaroor save kar lein.
+                </div>
+
+                {onExportBackup && (
+                  <button
+                    type="button"
+                    onClick={onExportBackup}
+                    className="erp-btn-secondary px-3.5 h-[34px] rounded-[6px] font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Download className="w-4 h-4 text-[#0f5c4c]" />
+                    <span>Pehle JSON Backup Download Karein</span>
+                  </button>
+                )}
+
+                {!isLockEnabled ? (
+                  <div className="bg-[#fffbeb] border border-[#fcd34d] rounded-[6px] px-3 py-2.5 text-[12.5px] text-[#92400e] font-medium">
+                    Format Software sirf PIN se chalega. Pehle left side se apna
+                    4–6 digit <strong>App Lock PIN</strong> set karein.
+                  </div>
+                ) : (
+                  <>
+                    <label className="flex items-start gap-2 cursor-pointer select-none text-[12.5px] text-slate-800">
+                      <input
+                        type="checkbox"
+                        checked={formatAck}
+                        onChange={(e) => setFormatAck(e.target.checked)}
+                        className="w-4 h-4 mt-0.5 accent-[#b91c1c] cursor-pointer"
+                      />
+                      <span>
+                        Maine backup rakh liya hai aur mujhe pata hai ki saara
+                        saved data delete ho jayega.
+                      </span>
+                    </label>
+
+                    <div>
+                      <label className="block text-[12.5px] font-semibold text-[#991b1b] mb-1">
+                        Confirm with App Lock PIN
+                      </label>
+                      <input
+                        type={showPins ? 'text' : 'password'}
+                        inputMode="numeric"
+                        maxLength={6}
+                        value={formatPin}
+                        onChange={(e) =>
+                          setFormatPin(e.target.value.replace(/\D/g, ''))
+                        }
+                        placeholder="App Lock PIN dalein"
+                        className="erp-input w-full h-[36px] px-3 text-[14px] font-mono tracking-widest"
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={formatBusy}
+                      onClick={handleFormatSoftwareClick}
+                      className="px-4 h-[36px] rounded-[6px] bg-[#b91c1c] hover:bg-[#991b1b] text-white font-bold text-[13px] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      <span>
+                        {formatBusy ? 'Checking PIN...' : 'Format Software'}
+                      </span>
+                    </button>
+                  </>
+                )}
+              </div>
+            </section>
+          </div>
+        )}
+        {/* ==================== TAB: PHONE WI-FI GATEWAY SETUP ==================== */}
         {activeTab === 'gateway' && (
           <div className="flex-1 min-h-0 overflow-y-auto dairy-scroll pr-0.5 flex flex-col gap-3">
-            {/* Master Enable / Disable Bar */}
             <section className="bg-white border border-[#b4d4ca] rounded-[7px] p-3.5 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <div
@@ -329,9 +953,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               </button>
             </section>
 
-            {/* 2-Column Gateway Config + Auto-Send & Test SMS */}
             <div className="grid grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-3">
-              {/* Left Card: Gateway Connection & Format */}
               <section className="bg-white border border-[#b4d4ca] rounded-[7px] overflow-hidden flex flex-col">
                 <div className="bg-[#126b58] text-white px-3.5 py-2 font-bold text-[13.5px]">
                   Local Android SMS Gateway Connection
@@ -474,7 +1096,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 </div>
               </section>
 
-              {/* Right Column: Auto-Send Triggers + Send Test SMS */}
               <div className="flex flex-col gap-3">
                 <section className="bg-white border border-[#b4d4ca] rounded-[7px] overflow-hidden">
                   <div className="bg-[#126b58] text-white px-3.5 py-2 font-bold text-[13.5px]">
@@ -532,7 +1153,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   </div>
                 </section>
 
-                {/* Test SMS Verification Card */}
                 <section className="bg-white border border-[#b4d4ca] rounded-[7px] overflow-hidden flex-1">
                   <div className="bg-[#1565c0] text-white px-3.5 py-2 font-bold text-[13.5px]">
                     Verify Phone Connection — Send Test SMS
@@ -574,11 +1194,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             </div>
           </div>
         )}
-
-        {/* ==================== TAB 2: EDITABLE SMS TEMPLATES ==================== */}
+        {/* ==================== TAB: EDITABLE SMS TEMPLATES ==================== */}
         {activeTab === 'templates' && (
           <div className="flex-1 min-h-0 flex flex-col gap-3 overflow-y-auto dairy-scroll pr-0.5">
-            {/* Clickable Placeholders Bar */}
             <section className="bg-white border border-[#b4d4ca] rounded-[7px] p-3 shrink-0">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <span className="text-[12.5px] font-bold text-[#0b3d33]">
@@ -607,22 +1225,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               </div>
             </section>
 
-            {/* 4 Editable Template Cards */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
               {(
                 [
-                  {
-                    key: 'purchase',
-                    title: 'Milk Purchase SMS Template',
-                  },
-                  {
-                    key: 'sale',
-                    title: 'Milk Sale SMS Template',
-                  },
-                  {
-                    key: 'payment',
-                    title: 'Payment Save SMS Template',
-                  },
+                  { key: 'purchase', title: 'Milk Purchase SMS Template' },
+                  { key: 'sale', title: 'Milk Sale SMS Template' },
+                  { key: 'payment', title: 'Payment Save SMS Template' },
                   {
                     key: 'bill',
                     title: 'Customer Bill / Monthly Slip SMS Template',
@@ -675,10 +1283,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           </div>
         )}
 
-        {/* ==================== TAB 3: RECENT SMS LOG ==================== */}
+        {/* ==================== TAB: RECENT SMS LOG ==================== */}
         {activeTab === 'logs' && (
           <div className="flex-1 min-h-0 flex flex-col gap-2.5 lg:overflow-hidden">
-            {/* Search & Filter Bar */}
             <div className="bg-white border border-[#c2ddd5] rounded-[7px] px-3 py-2 flex flex-wrap items-center gap-2 shrink-0">
               <div className="relative flex-1 min-w-[180px]">
                 <Search className="w-4 h-4 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -717,7 +1324,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               )}
             </div>
 
-            {/* SMS Log Table */}
             <section className="flex-1 min-h-[240px] lg:min-h-0 flex flex-col bg-white border border-[#b4d4ca] rounded-[7px] overflow-hidden">
               <div className="bg-[#126b58] px-3.5 py-2 text-white font-bold text-[13.5px] flex items-center justify-between gap-2 shrink-0">
                 <span>Recent SMS Log</span>
@@ -832,8 +1438,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                           colSpan={6}
                           className="py-10 text-center text-slate-500 text-[13.5px]"
                         >
-                          No SMS history recorded yet. Send a Test SMS or enable
-                          Auto SMS to start logging dispatches.
+                          {smsLogs.length === 0
+                            ? 'No SMS history recorded yet. Send a Test SMS or enable Auto SMS to start logging dispatches.'
+                            : 'No matching SMS logs found for your search/filter.'}
                         </td>
                       </tr>
                     )}
