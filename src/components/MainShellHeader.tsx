@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   Home,
   Database,
@@ -42,21 +42,11 @@ const NAV_ITEMS: NavItemConfig[] = [
     id: 'master',
     label: 'Master',
     icon: Database,
-    matchScreens: [
-      'customer-entry',
-      'trader-entry',
-      'rate-setup',
-      'milk-purchase',
-      'milk-sale',
-      'cash-advance',
-    ],
+    matchScreens: ['customer-entry', 'trader-entry', 'rate-setup'],
     dropdown: [
       { label: 'Customer Entry', screen: 'customer-entry' },
       { label: 'Trader Entry', screen: 'trader-entry' },
       { label: 'Rate Setup', screen: 'rate-setup' },
-      { label: 'Milk Purchase', screen: 'milk-purchase' },
-      { label: 'Milk Sale', screen: 'milk-sale' },
-      { label: 'Cash Advance', screen: 'cash-advance' },
     ],
   },
   {
@@ -156,9 +146,55 @@ export const MainShellHeader: React.FC<MainShellHeaderProps> = ({
   onExitApp,
 }) => {
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [focusedTopIdx, setFocusedTopIdx] = useState<number>(0);
+  const [focusedSubIdx, setFocusedSubIdx] = useState<number>(0);
+
   const navRef = useRef<HTMLDivElement>(null);
+  const topBtnRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const subBtnRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const isOptionOpen = activeScreen !== 'home';
+
+  const triggerExit = useCallback(() => {
+    setOpenMenuId(null);
+    if (onExitApp) onExitApp();
+    else onExit();
+  }, [onExit, onExitApp]);
+
+  const selectSubScreen = useCallback(
+    (screen: ShellScreen) => {
+      setOpenMenuId(null);
+      setFocusedSubIdx(0);
+      onNavigate(screen);
+    },
+    [onNavigate]
+  );
+
+  const activateTopItem = useCallback(
+    (index: number) => {
+      const item = NAV_ITEMS[index];
+      if (!item) return;
+      setFocusedTopIdx(index);
+
+      if (item.isExit) {
+        triggerExit();
+        return;
+      }
+      if (item.dropdown && item.dropdown.length > 0) {
+        setOpenMenuId((prev) => {
+          const next = prev === item.id ? null : item.id;
+          setFocusedSubIdx(0);
+          return next;
+        });
+        return;
+      }
+      if (item.screen) {
+        setOpenMenuId(null);
+        onNavigate(item.screen);
+      }
+    },
+    [onNavigate, triggerExit]
+  );
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -171,18 +207,139 @@ export const MainShellHeader: React.FC<MainShellHeaderProps> = ({
   }, []);
 
   useEffect(() => {
+    if (!openMenuId) {
+      subBtnRefs.current = [];
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      subBtnRefs.current[focusedSubIdx]?.focus();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [openMenuId, focusedSubIdx]);
+
+  useEffect(() => {
+    if (isOptionOpen) return;
+
     const handleKeyDown = (e: KeyboardEvent) => {
+      const activeTag = document.activeElement?.tagName.toLowerCase();
+      const isTypingField =
+        activeTag === 'input' ||
+        activeTag === 'textarea' ||
+        activeTag === 'select' ||
+        (document.activeElement as HTMLElement | null)?.isContentEditable;
+
       if (e.key === 'Escape') {
         if (openMenuId) {
+          e.preventDefault();
+          const idx = NAV_ITEMS.findIndex((n) => n.id === openMenuId);
           setOpenMenuId(null);
-        } else if (activeScreen !== 'home') {
-          onNavigate('home');
+          if (idx >= 0) {
+            setFocusedTopIdx(idx);
+            window.setTimeout(() => topBtnRefs.current[idx]?.focus(), 0);
+          }
+        }
+        return;
+      }
+
+      if (isTypingField) return;
+
+      const currentDropdownItem = openMenuId
+        ? NAV_ITEMS.find((n) => n.id === openMenuId)?.dropdown ?? []
+        : [];
+
+      if (openMenuId && currentDropdownItem.length > 0) {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          setFocusedSubIdx((prev) => (prev + 1) % currentDropdownItem.length);
+          return;
+        }
+        if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          setFocusedSubIdx(
+            (prev) => (prev - 1 + currentDropdownItem.length) % currentDropdownItem.length
+          );
+          return;
+        }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          const currentIdx = NAV_ITEMS.findIndex((n) => n.id === openMenuId);
+          const step = e.key === 'ArrowRight' ? 1 : -1;
+          const nextIdx = (currentIdx + step + NAV_ITEMS.length) % NAV_ITEMS.length;
+          const nextItem = NAV_ITEMS[nextIdx];
+          setFocusedTopIdx(nextIdx);
+          setFocusedSubIdx(0);
+          if (nextItem.dropdown && nextItem.dropdown.length > 0) {
+            setOpenMenuId(nextItem.id);
+          } else {
+            setOpenMenuId(null);
+            window.setTimeout(() => topBtnRefs.current[nextIdx]?.focus(), 0);
+          }
+          return;
+        }
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const chosen = currentDropdownItem[focusedSubIdx] ?? currentDropdownItem[0];
+          if (chosen) {
+            selectSubScreen(chosen.screen);
+          }
+          return;
+        }
+      }
+
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        const nextIdx = (focusedTopIdx + 1) % NAV_ITEMS.length;
+        setFocusedTopIdx(nextIdx);
+        setOpenMenuId(null);
+        topBtnRefs.current[nextIdx]?.focus();
+        return;
+      }
+
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const nextIdx = (focusedTopIdx - 1 + NAV_ITEMS.length) % NAV_ITEMS.length;
+        setFocusedTopIdx(nextIdx);
+        setOpenMenuId(null);
+        topBtnRefs.current[nextIdx]?.focus();
+        return;
+      }
+
+      if (e.key === 'Enter' || e.key === ' ') {
+        const insideHeader = navRef.current?.contains(document.activeElement);
+        if (insideHeader || !document.activeElement || document.activeElement === document.body) {
+          e.preventDefault();
+          activateTopItem(focusedTopIdx);
         }
       }
     };
+
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [openMenuId, activeScreen, onNavigate]);
+  }, [
+    isOptionOpen,
+    openMenuId,
+    focusedTopIdx,
+    focusedSubIdx,
+    activateTopItem,
+    selectSubScreen,
+  ]);
+
+  useEffect(() => {
+    if (!isOptionOpen) return;
+
+    const handleOptionEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        const target = e.target as HTMLElement | null;
+        const tag = target?.tagName.toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        e.preventDefault();
+        onNavigate('home');
+      }
+    };
+
+    document.addEventListener('keydown', handleOptionEscape);
+    return () => document.removeEventListener('keydown', handleOptionEscape);
+  }, [isOptionOpen, onNavigate]);
 
   const isItemActive = (item: NavItemConfig): boolean => {
     if (item.screen && activeScreen === item.screen) return true;
@@ -190,29 +347,11 @@ export const MainShellHeader: React.FC<MainShellHeaderProps> = ({
     return false;
   };
 
-  const handleTopClick = (item: NavItemConfig) => {
-    if (item.isExit) {
-      setOpenMenuId(null);
-      if (onExitApp) onExitApp();
-      else onExit();
-      return;
-    }
-    if (item.dropdown && item.dropdown.length > 0) {
-      setOpenMenuId((prev) => (prev === item.id ? null : item.id));
-      return;
-    }
-    if (item.screen) {
-      setOpenMenuId(null);
-      onNavigate(item.screen);
-    }
-  };
-
   return (
     <header
       ref={navRef}
       className="no-print relative z-40 w-full bg-white border-b-2 border-[#0b3a78] shadow-sm shrink-0"
     >
-      {/* Top Title Strip */}
       <div className="w-full px-4 py-1.5 bg-gradient-to-r from-[#0b2f63] via-[#0b3a78] to-[#1555a6] text-white flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           {isOptionOpen && (
@@ -225,7 +364,7 @@ export const MainShellHeader: React.FC<MainShellHeaderProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-white/15 hover:bg-white/25 text-white text-[13px] font-bold whitespace-nowrap cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Menu</span>
+              <span>Menu (Esc)</span>
             </button>
           )}
           <div className="font-bold text-[15px] tracking-wide truncate">
@@ -237,22 +376,28 @@ export const MainShellHeader: React.FC<MainShellHeaderProps> = ({
         </div>
       </div>
 
-      {/* Main Navigation Bar: Sirf Home par dikhega; koi option khulne par hide ho jayega */}
       {!isOptionOpen && (
         <nav
           aria-label="Main Navigation"
           className="w-full grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 divide-x divide-y lg:divide-y-0 divide-[#cbd5e1] bg-[#f8fafc]"
         >
-          {NAV_ITEMS.map((item) => {
+          {NAV_ITEMS.map((item, idx) => {
             const IconComponent = item.icon;
             const active = isItemActive(item) || openMenuId === item.id;
+            const isFocused = focusedTopIdx === idx;
 
             return (
               <div key={item.id} className="relative w-full">
                 <button
+                  ref={(el) => {
+                    topBtnRefs.current[idx] = el;
+                  }}
                   type="button"
-                  onClick={() => handleTopClick(item)}
-                  className={`group w-full h-[54px] px-2 flex items-center justify-center gap-2 text-[14px] font-bold whitespace-nowrap transition cursor-pointer select-none ${
+                  onClick={() => activateTopItem(idx)}
+                  onFocus={() => setFocusedTopIdx(idx)}
+                  className={`group w-full h-[54px] px-2 flex items-center justify-center gap-2 text-[14px] font-bold whitespace-nowrap transition cursor-pointer select-none focus:outline-none ${
+                    isFocused ? 'ring-2 ring-inset ring-[#38bdf8]' : ''
+                  } ${
                     item.isExit
                       ? 'bg-[#fef2f2] text-[#b91c1c] hover:bg-[#dc2626] hover:text-white'
                       : active
@@ -272,30 +417,35 @@ export const MainShellHeader: React.FC<MainShellHeaderProps> = ({
                   <span className="truncate">{item.label}</span>
                 </button>
 
-                {/* Classic Black Dropdown Menu */}
                 {item.dropdown && openMenuId === item.id && (
                   <div
+                    role="menu"
                     className={`absolute top-full z-50 min-w-[220px] bg-[#1c1c1c] border border-[#525252] shadow-2xl ${
                       item.id === 'more' || item.id === 'reports' ? 'right-0' : 'left-0'
                     }`}
                   >
-                    {item.dropdown.map((sub) => (
-                      <button
-                        key={`${item.id}-${sub.screen}`}
-                        type="button"
-                        onClick={() => {
-                          setOpenMenuId(null);
-                          onNavigate(sub.screen);
-                        }}
-                        className={`w-full px-4 py-2.5 text-left text-[15px] font-medium border-b border-[#3a3a3a] last:border-b-0 whitespace-nowrap transition-colors cursor-pointer ${
-                          activeScreen === sub.screen
-                            ? 'bg-[#0066cc] text-white font-semibold'
-                            : 'bg-[#1c1c1c] text-white hover:bg-[#0066cc] hover:text-white'
-                        }`}
-                      >
-                        {sub.label}
-                      </button>
-                    ))}
+                    {item.dropdown.map((sub, subIdx) => {
+                      const highlighted = focusedSubIdx === subIdx || activeScreen === sub.screen;
+                      return (
+                        <button
+                          key={`${item.id}-${sub.screen}`}
+                          ref={(el) => {
+                            subBtnRefs.current[subIdx] = el;
+                          }}
+                          type="button"
+                          role="menuitem"
+                          onMouseEnter={() => setFocusedSubIdx(subIdx)}
+                          onClick={() => selectSubScreen(sub.screen)}
+                          className={`w-full px-4 py-2.5 text-left text-[15px] font-medium border-b border-[#3a3a3a] last:border-b-0 whitespace-nowrap transition-colors cursor-pointer focus:outline-none ${
+                            highlighted
+                              ? 'bg-[#0066cc] text-white font-semibold'
+                              : 'bg-[#1c1c1c] text-white hover:bg-[#0066cc] hover:text-white'
+                          }`}
+                        >
+                          {sub.label}
+                        </button>
+                      );
+                    })}
                   </div>
                 )}
               </div>
