@@ -1740,32 +1740,29 @@ export default function App() {
               onNotify={notify}
             />
           )}
-          {REPORT_SCREENS.includes(activeScreen) && (
-            <div className="flex-1 min-h-0 flex flex-col gap-1.5 lg:overflow-hidden">
-              {activeScreen !== 'report' && (
-                <div className="no-print bg-[#e6f5f0] border border-[#9fd3c3] rounded-[6px] px-3 py-1 text-[12px] font-bold text-[#094538] shrink-0">
-                  Selected Report: {REPORT_LABELS[activeScreen] ?? 'Reports'}
-                </div>
-              )}
-              <ReportsBillingView
-                dairyName={settings.dairyName}
-                entries={entries}
-                parties={parties}
-                traders={traders}
-                cashAdvances={cashAdvances}
-                payments={payments}
-                settings={settings}
-                smsLogs={smsLogs}
-                onSavePayment={handleSavePayment}
-                onDeletePayment={handleDeletePayment}
-                onRestoreBackup={handleRestoreBackup}
-                onResetDemoData={handleResetDemoData}
-                onOpenCustomerBill={() => setActiveScreen('customer-bill')}
-                onOpenPaymentSlips={() => setActiveScreen('payment-slip')}
-                onNotify={notify}
-              />
-            </div>
+                   {REPORT_SCREENS.includes(activeScreen) && (
+            <ReportsBillingView
+              dairyName={settings.dairyName}
+              entries={entries}
+              parties={parties}
+              traders={traders}
+              cashAdvances={cashAdvances}
+              payments={payments}
+              smsLogs={smsLogs}
+              kilofatLedgers={kilofatLedgers}
+              settings={settings}
+              activeReportScreen={activeScreen}
+              onSavePayment={handleSavePayment}
+              onDeletePayment={handleDeletePayment}
+              onRestoreBackup={handleRestoreBackup}
+              onResetDemoData={handleResetDemoData}
+              onOpenCustomerBill={() => setActiveScreen('customer-bill')}
+              onOpenPaymentSlips={() => setActiveScreen('payment-slip')}
+              onOpenKilofatLedger={() => setActiveScreen('kilofat-ledger')}
+              onNotify={notify}
+            />
           )}
+ 
           {activeScreen === 'kilofat-ledger' && (
             <KilofatLedgerScreen
               dairyName={settings.dairyName}
