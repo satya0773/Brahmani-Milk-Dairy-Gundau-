@@ -13,6 +13,7 @@ import {
   clearSmsLogsFromDb,
   deleteCashAdvanceFromDb,
   deleteEntryFromDb,
+  deleteKilofatLedgerFromDb,
   deletePartyFromDb,
   deletePaymentFromDb,
   deleteTraderFromDb,
@@ -24,6 +25,7 @@ import {
   saveCashAdvanceToDb,
   saveEntryToDb,
   saveFullSnapshotToDb,
+  saveKilofatLedgerToDb,
   savePartyToDb,
   savePaymentToDb,
   saveSettingsToDb,
@@ -49,6 +51,7 @@ import type {
   CommonRateConfig,
   DairyBackupPayload,
   DairySettings,
+  KilofatLedgerPeriod,
   MilkEntry,
   Party,
   PaymentRecord,
@@ -67,6 +70,7 @@ import {
 import { CustomerEntryView } from './components/CustomerEntryView';
 import { FooterBar } from './components/FooterBar';
 import { HomeDashboardView } from './components/HomeDashboardView';
+import { KilofatLedgerScreen } from './components/KilofatLedgerScreen';
 import { MainShellHeader } from './components/MainShellHeader';
 import { MainSidebar } from './components/MainSidebar';
 import { PaymentEntryView } from './components/PaymentEntryView';
@@ -164,6 +168,9 @@ export default function App() {
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
   const [settings, setSettings] = useState<DairySettings>(DEFAULT_SETTINGS);
   const [smsLogs, setSmsLogs] = useState<SmsLogRecord[]>([]);
+  const [kilofatLedgers, setKilofatLedgers] = useState<KilofatLedgerPeriod[]>(
+    []
+  );
 
   const [printSlipEntry, setPrintSlipEntry] = useState<MilkEntry | null>(null);
   const [isCompact, setIsCompact] = useState(false);
@@ -202,6 +209,7 @@ export default function App() {
     payments,
     settings,
     smsLogs,
+    kilofatLedgers,
   });
 
   useEffect(() => {
@@ -213,8 +221,18 @@ export default function App() {
       payments,
       settings,
       smsLogs,
+      kilofatLedgers,
     };
-  }, [parties, traders, entries, cashAdvances, payments, settings, smsLogs]);
+  }, [
+    parties,
+    traders,
+    entries,
+    cashAdvances,
+    payments,
+    settings,
+    smsLogs,
+    kilofatLedgers,
+  ]);
 
   const notify = useCallback(
     (message: string, tone: 'success' | 'error' | 'info' = 'info') => {
@@ -234,6 +252,7 @@ export default function App() {
     let active = true;
     initializeAndLoadAll().then((snapshot) => {
       if (!active) return;
+      const nextLedgers = snapshot.kilofatLedgers ?? [];
       latestSnapshotRef.current = {
         parties: snapshot.parties,
         traders: snapshot.traders,
@@ -242,6 +261,7 @@ export default function App() {
         payments: snapshot.payments,
         settings: snapshot.settings,
         smsLogs: snapshot.smsLogs ?? [],
+        kilofatLedgers: nextLedgers,
       };
       setParties(snapshot.parties);
       setTraders(snapshot.traders);
@@ -250,13 +270,13 @@ export default function App() {
       setPayments(snapshot.payments);
       setSettings(snapshot.settings);
       setSmsLogs(snapshot.smsLogs ?? []);
+      setKilofatLedgers(nextLedgers);
       setLoaded(true);
     });
     return () => {
       active = false;
     };
   }, []);
-
   // Apply real-time Firestore updates into React state & local IndexedDB (no re-upload loop)
   const handleRemoteStoreUpdate = useCallback(
     (store: SyncStoreName, items: unknown[]) => {
@@ -324,6 +344,17 @@ export default function App() {
         };
         setPayments(next);
         void applyRemoteStoreToDb('payments', next);
+        return;
+      }
+
+      if (store === 'kilofatLedgers') {
+        const next = items as KilofatLedgerPeriod[];
+        latestSnapshotRef.current = {
+          ...latestSnapshotRef.current,
+          kilofatLedgers: next,
+        };
+        setKilofatLedgers(next);
+        void applyRemoteStoreToDb('kilofatLedgers', next);
         return;
       }
 
@@ -510,16 +541,28 @@ export default function App() {
         smsLogs: [...data.smsLogs].sort((a, b) =>
           (b.timestamp || '').localeCompare(a.timestamp || '')
         ),
+        kilofatLedgers: data.kilofatLedgers ?? [],
         settings: data.settings ?? latestSnapshotRef.current.settings,
       });
-      latestSnapshotRef.current = next;
-      setParties(next.parties);
-      setTraders(next.traders);
-      setEntries(next.entries);
-      setCashAdvances(next.cashAdvances);
-      setPayments(next.payments);
-      setSmsLogs(next.smsLogs);
-      setSettings(next.settings);
+      const normalizedNext = {
+        parties: next.parties,
+        traders: next.traders,
+        entries: next.entries,
+        cashAdvances: next.cashAdvances,
+        payments: next.payments,
+        settings: next.settings,
+        smsLogs: next.smsLogs ?? [],
+        kilofatLedgers: next.kilofatLedgers ?? [],
+      };
+      latestSnapshotRef.current = normalizedNext;
+      setParties(normalizedNext.parties);
+      setTraders(normalizedNext.traders);
+      setEntries(normalizedNext.entries);
+      setCashAdvances(normalizedNext.cashAdvances);
+      setPayments(normalizedNext.payments);
+      setSmsLogs(normalizedNext.smsLogs);
+      setKilofatLedgers(normalizedNext.kilofatLedgers);
+      setSettings(normalizedNext.settings);
       notify('Cloud se poora data PC par aa gaya!', 'success');
     } catch (err) {
       notify(
@@ -530,6 +573,7 @@ export default function App() {
       setCloudBusy(false);
     }
   };
+
   const currentSnapshot = (overrides?: {
     parties?: Party[];
     traders?: Trader[];
@@ -538,6 +582,7 @@ export default function App() {
     payments?: PaymentRecord[];
     settings?: DairySettings;
     smsLogs?: SmsLogRecord[];
+    kilofatLedgers?: KilofatLedgerPeriod[];
   }) => ({
     parties: overrides?.parties ?? latestSnapshotRef.current.parties,
     traders: overrides?.traders ?? latestSnapshotRef.current.traders,
@@ -547,6 +592,8 @@ export default function App() {
     payments: overrides?.payments ?? latestSnapshotRef.current.payments,
     settings: overrides?.settings ?? latestSnapshotRef.current.settings,
     smsLogs: overrides?.smsLogs ?? latestSnapshotRef.current.smsLogs,
+    kilofatLedgers:
+      overrides?.kilofatLedgers ?? latestSnapshotRef.current.kilofatLedgers,
   });
 
   const recordSmsLog = useCallback((log: SmsLogRecord, replaceId?: string) => {
@@ -640,7 +687,6 @@ export default function App() {
     },
     [notify, recordSmsLog]
   );
-
   const handleSaveEntry = (entry: MilkEntry, isUpdate: boolean) => {
     const nextEntries = isUpdate
       ? entries.map((item) => (item.id === entry.id ? entry : item))
@@ -908,6 +954,44 @@ export default function App() {
     );
   };
 
+  const handleSaveKilofatLedger = (ledger: KilofatLedgerPeriod) => {
+    const prevLedgers = latestSnapshotRef.current.kilofatLedgers;
+    const exists = prevLedgers.some((item) => item.id === ledger.id);
+    const nextLedgers = exists
+      ? prevLedgers.map((item) => (item.id === ledger.id ? ledger : item))
+      : [...prevLedgers, ledger];
+
+    latestSnapshotRef.current = {
+      ...latestSnapshotRef.current,
+      kilofatLedgers: nextLedgers,
+    };
+    setKilofatLedgers(nextLedgers);
+    void saveKilofatLedgerToDb(
+      ledger,
+      currentSnapshot({ kilofatLedgers: nextLedgers })
+    );
+    notify(
+      exists ? 'Kilofat ledger updated.' : 'Kilofat ledger saved.',
+      'success'
+    );
+  };
+
+  const handleDeleteKilofatLedger = (ledgerId: string) => {
+    const nextLedgers = latestSnapshotRef.current.kilofatLedgers.filter(
+      (item) => item.id !== ledgerId
+    );
+    latestSnapshotRef.current = {
+      ...latestSnapshotRef.current,
+      kilofatLedgers: nextLedgers,
+    };
+    setKilofatLedgers(nextLedgers);
+    void deleteKilofatLedgerFromDb(
+      ledgerId,
+      currentSnapshot({ kilofatLedgers: nextLedgers })
+    );
+    notify('Kilofat ledger deleted.', 'info');
+  };
+
   const handleUpdateSettings = (nextSettings: DairySettings) => {
     latestSnapshotRef.current = {
       ...latestSnapshotRef.current,
@@ -916,7 +1000,6 @@ export default function App() {
     setSettings(nextSettings);
     saveSettingsToDb(nextSettings, currentSnapshot({ settings: nextSettings }));
   };
-
   const handleSendBillSms = useCallback(
     async (payload: BillSmsPayload) => {
       const smsConfig = getEffectiveSmsGateway(
@@ -1057,7 +1140,7 @@ export default function App() {
       traders: nextTraders,
     });
     latestSnapshotRef.current = nextSnapshot;
-    setSettings(nextSettings); 
+    setSettings(nextSettings);
     setParties(nextParties);
     setTraders(nextTraders);
     saveFullSnapshotToDb(nextSnapshot);
@@ -1083,26 +1166,48 @@ export default function App() {
 
   const handleRestoreBackup = async (payload: DairyBackupPayload) => {
     const snapshot = await restoreFullBackupToDb(payload);
-    latestSnapshotRef.current = snapshot;
-    setParties(snapshot.parties);
-    setTraders(snapshot.traders);
-    setEntries(snapshot.entries);
-    setCashAdvances(snapshot.cashAdvances);
-    setPayments(snapshot.payments);
-    setSettings(snapshot.settings);
-    setSmsLogs(snapshot.smsLogs ?? []);
+    const normalizedSnapshot = {
+      parties: snapshot.parties,
+      traders: snapshot.traders,
+      entries: snapshot.entries,
+      cashAdvances: snapshot.cashAdvances,
+      payments: snapshot.payments,
+      settings: snapshot.settings,
+      smsLogs: snapshot.smsLogs ?? [],
+      kilofatLedgers: snapshot.kilofatLedgers ?? [],
+    };
+    latestSnapshotRef.current = normalizedSnapshot;
+    setParties(normalizedSnapshot.parties);
+    setTraders(normalizedSnapshot.traders);
+    setEntries(normalizedSnapshot.entries);
+    setCashAdvances(normalizedSnapshot.cashAdvances);
+    setPayments(normalizedSnapshot.payments);
+    setSettings(normalizedSnapshot.settings);
+    setSmsLogs(normalizedSnapshot.smsLogs);
+    setKilofatLedgers(normalizedSnapshot.kilofatLedgers);
   };
 
   const handleResetDemoData = async () => {
     const snapshot = await resetToDemoData();
-    latestSnapshotRef.current = snapshot;
-    setParties(snapshot.parties);
-    setTraders(snapshot.traders);
-    setEntries(snapshot.entries);
-    setCashAdvances(snapshot.cashAdvances);
-    setPayments(snapshot.payments);
-    setSettings(snapshot.settings);
-    setSmsLogs(snapshot.smsLogs ?? []);
+    const normalizedSnapshot = {
+      parties: snapshot.parties,
+      traders: snapshot.traders,
+      entries: snapshot.entries,
+      cashAdvances: snapshot.cashAdvances,
+      payments: snapshot.payments,
+      settings: snapshot.settings,
+      smsLogs: snapshot.smsLogs ?? [],
+      kilofatLedgers: snapshot.kilofatLedgers ?? [],
+    };
+    latestSnapshotRef.current = normalizedSnapshot;
+    setParties(normalizedSnapshot.parties);
+    setTraders(normalizedSnapshot.traders);
+    setEntries(normalizedSnapshot.entries);
+    setCashAdvances(normalizedSnapshot.cashAdvances);
+    setPayments(normalizedSnapshot.payments);
+    setSettings(normalizedSnapshot.settings);
+    setSmsLogs(normalizedSnapshot.smsLogs);
+    setKilofatLedgers(normalizedSnapshot.kilofatLedgers);
     setActiveDate(DEFAULT_DATE);
     setActiveShift('Morning');
     notify('Sample Nov/Dec 2026 dairy dataset restored.', 'success');
@@ -1187,7 +1292,6 @@ export default function App() {
       />
     );
   }
-  
 
   // ==================== SCREEN MODE A: MILK PURCHASE / MILK SALE WORKSPACE ====================
   if (activeScreen === 'milk-sale' || activeScreen === 'milk-purchase') {
@@ -1423,6 +1527,17 @@ export default function App() {
             />
           )}
 
+          {activeScreen === 'kilofat-ledger' && (
+            <KilofatLedgerScreen
+              dairyName={settings.dairyName}
+              entries={entries}
+              ledgers={kilofatLedgers}
+              onSaveLedger={handleSaveKilofatLedger}
+              onDeleteLedger={handleDeleteKilofatLedger}
+              onBack={() => setActiveScreen('report')}
+            />
+          )}
+
           {activeScreen === 'settings' && (
             <SettingsScreen
               settings={settings}
@@ -1436,7 +1551,6 @@ export default function App() {
           )}
         </main>
       </div>
-
       {/* Sleek Emerald-to-Teal ERP Footer Bar with Cloud Sync Button */}
       <footer className="no-print h-[34px] bg-gradient-to-r from-[#0b4f41] via-[#0f5c4c] to-[#157560] border-t border-[#08382e] px-3 sm:px-4 flex items-center justify-between gap-3 shrink-0 select-none">
         <span className="font-tagline text-white font-semibold text-[15px] sm:text-[16px] tracking-wide truncate">
@@ -1661,6 +1775,7 @@ export default function App() {
           </div>
         </div>
       )}
+
       {/* Toast Notification */}
       {toast && (
         <div
@@ -1680,5 +1795,3 @@ export default function App() {
     </div>
   );
 }
-
-      
