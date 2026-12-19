@@ -14,37 +14,61 @@ export interface HeaderMenuGroup {
 }
 
 export const HEADER_MENU_GROUPS: HeaderMenuGroup[] = [
-  { id: 'master', label: 'Master', items: [
-    { screen: 'customer-entry', label: 'Customer Entry' },
-    { screen: 'trader-entry', label: 'Trader Entry' },
-    { screen: 'rate-setup', label: 'Milk Rate Master' },
-  ] },
-  { id: 'purchase', label: 'Purchase', items: [
-    { screen: 'milk-purchase', label: 'Milk Purchase Entry' },
-    { screen: 'customer-bill', label: 'Purchase Bill' },
-    { screen: 'purchase-summary', label: 'Purchase Summary' },
-  ] },
-  { id: 'sell', label: 'Sell', items: [
-    { screen: 'milk-sale', label: 'Milk Sell Entry' },
-    { screen: 'milk-sale-bill', label: 'Sell Bill' },
-    { screen: 'sale-summary', label: 'Sell Summary' },
-  ] },
-  { id: 'payment', label: 'Payment', items: [
-    { screen: 'payment-entry', label: 'Payment Entry' },
-    { screen: 'cash-advance', label: 'Cash Advance' },
-    { screen: 'payment-slip', label: 'Customer Payment Slip' },
-    { screen: 'customer-payment-summary', label: 'Payment Summary' },
-  ] },
-  { id: 'report', label: 'Reports', items: [
-    { screen: 'customer-list', label: 'Customer List' },
-    { screen: 'tunk-report', label: 'Tunk Report' },
-    { screen: 'sale-report', label: 'Milk Sale Report' },
-  ] },
-  { id: 'calculation', label: 'More', items: [
-    { screen: 'kilofat-ledger', label: 'Kilofat Ledger' },
-    { screen: 'sp-ledger', label: 'SP Ledger' },
-    { screen: 'sms-setting', label: 'SMS Setting' },
-  ] },
+  {
+    id: 'master',
+    label: 'Master',
+    items: [
+      { screen: 'customer-entry', label: 'Customer Entry' },
+      { screen: 'trader-entry', label: 'Trader Entry' },
+      { screen: 'rate-setup', label: 'Milk Rate Master' },
+    ],
+  },
+  {
+    id: 'purchase',
+    label: 'Purchase',
+    items: [
+      { screen: 'milk-purchase', label: 'Milk Purchase Entry' },
+      { screen: 'customer-bill', label: 'Purchase Bill' },
+      { screen: 'purchase-summary', label: 'Purchase Summary' },
+    ],
+  },
+  {
+    id: 'sell',
+    label: 'Sell',
+    items: [
+      { screen: 'milk-sale', label: 'Milk Sell Entry' },
+      { screen: 'milk-sale-bill', label: 'Sell Bill' },
+      { screen: 'sale-summary', label: 'Sell Summary' },
+    ],
+  },
+  {
+    id: 'payment',
+    label: 'Payment',
+    items: [
+      { screen: 'payment-entry', label: 'Payment Entry' },
+      { screen: 'cash-advance', label: 'Cash Advance' },
+      { screen: 'payment-slip', label: 'Customer Payment Slip' },
+      { screen: 'customer-payment-summary', label: 'Payment Summary' },
+    ],
+  },
+  {
+    id: 'report',
+    label: 'Reports',
+    items: [
+      { screen: 'customer-list', label: 'Customer List' },
+      { screen: 'tunk-report', label: 'Tunk Report' },
+      { screen: 'sale-report', label: 'Milk Sale Report' },
+    ],
+  },
+  {
+    id: 'calculation',
+    label: 'More',
+    items: [
+      { screen: 'kilofat-ledger', label: 'Kilofat Ledger' },
+      { screen: 'sp-ledger', label: 'SP Ledger' },
+      { screen: 'sms-setting', label: 'SMS Setting' },
+    ],
+  },
 ];
 
 interface TopHeaderProps {
@@ -54,7 +78,6 @@ interface TopHeaderProps {
   onNavigate: (screen: ShellScreen) => void;
   onExitToMain: () => void;
   onExitApp?: () => void;
-  // Kept optional so existing App.tsx calls do not break before Step 2 finishes
   onMinimize?: () => void;
   onToggleFullscreen?: () => void;
   isCompact?: boolean;
@@ -108,7 +131,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   };
 
   return (
-    <header className="dairy-header-bar relative z-30 shrink-0 border-b border-[#082650] no-print">
+    <header className="dairy-header-bar relative z-50 shrink-0 border-b border-[#082650] no-print">
       <div className="erp-header-sheen pointer-events-none absolute inset-0" />
 
       <div className="relative z-10 px-3 sm:px-4 py-1.5 flex items-center justify-between gap-2 min-h-[50px] flex-wrap lg:flex-nowrap">
@@ -116,7 +139,10 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         <div className="flex items-center gap-2 min-w-0 shrink-0">
           <button
             type="button"
-            onClick={onExitToMain}
+            onClick={() => {
+              setOpenMenuId(null);
+              onExitToMain();
+            }}
             title="Home Dashboard"
             className="flex items-center gap-2 min-w-0 cursor-pointer text-left"
           >
@@ -133,11 +159,11 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           </span>
         </div>
 
-        {/* Center: Green Top Menu Bar Dropdowns */}
+        {/* Center: Top Menu Bar Dropdowns */}
         <nav
           ref={navRef}
           aria-label="Main Dairy Menu"
-          className="flex items-center gap-1 sm:gap-1.5 flex-nowrap overflow-x-auto whitespace-nowrap dairy-scroll min-w-0"
+          className="flex items-center gap-1 sm:gap-1.5 flex-wrap overflow-visible whitespace-nowrap min-w-0"
         >
           {HEADER_MENU_GROUPS.map((group) => {
             const isOpen = openMenuId === group.id;
