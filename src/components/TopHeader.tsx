@@ -1,135 +1,244 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Droplets, Milk } from 'lucide-react';
+import { ChevronDown, Droplets, LogOut, Settings } from 'lucide-react';
 import type { ShellScreen, TransactionKind } from '../types/dairy';
+
+export interface HeaderMenuItem {
+  screen: ShellScreen;
+  label: string;
+}
+
+export interface HeaderMenuGroup {
+  id: 'master' | 'report' | 'payment' | 'calculation';
+  label: string;
+  items: HeaderMenuItem[];
+}
+
+export const HEADER_MENU_GROUPS: HeaderMenuGroup[] = [
+  {
+    id: 'master',
+    label: 'Master',
+    items: [
+      { screen: 'customer-entry', label: 'Customer Entry' },
+      { screen: 'trader-entry', label: 'Trader Entry' },
+      { screen: 'rate-setup', label: 'Rate Set-up' },
+      { screen: 'milk-purchase', label: 'Milk Purchase' },
+      { screen: 'milk-sale', label: 'Milk Sale' },
+    ],
+  },
+  {
+    id: 'report',
+    label: 'Report',
+    items: [
+      { screen: 'customer-list', label: 'Customer List' },
+      { screen: 'tunk-report', label: 'Tunk Report' },
+      { screen: 'customer-bill', label: 'Milk Purchase Bill' },
+      { screen: 'payment-slip', label: 'Payment Slip' },
+      { screen: 'purchase-summary', label: 'Purchase Summary' },
+      { screen: 'sale-report', label: 'Milk Sale' },
+      { screen: 'milk-sale-bill', label: 'Milk Sale Bill' },
+      { screen: 'sale-summary', label: 'Sale Summary' },
+      { screen: 'customer-payment-summary', label: 'Customer Payment Summary' },
+    ],
+  },
+  {
+    id: 'payment',
+    label: 'Payment Entry',
+    items: [
+      { screen: 'payment-entry', label: 'Payment Entry' },
+      { screen: 'cash-advance', label: 'Cash Advance' },
+    ],
+  },
+  {
+    id: 'calculation',
+    label: 'Milk Calculation',
+    items: [
+      { screen: 'kilofat-ledger', label: 'Kilofat Ledger' },
+      { screen: 'sp-ledger', label: 'SP Ledger' },
+      { screen: 'sms-setting', label: 'SMS Setting' },
+    ],
+  },
+];
 
 interface TopHeaderProps {
   dairyName: string;
   kind: TransactionKind;
+  activeScreen?: ShellScreen;
   onNavigate: (screen: ShellScreen) => void;
-  onMinimize: () => void;
-  onToggleFullscreen: () => void;
   onExitToMain: () => void;
-  isCompact: boolean;
+  onExitApp?: () => void;
+  // Kept optional so existing App.tsx calls do not break before Step 2 finishes
+  onMinimize?: () => void;
+  onToggleFullscreen?: () => void;
+  isCompact?: boolean;
 }
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
   dairyName,
   kind,
+  activeScreen,
   onNavigate,
-  onMinimize,
-  onToggleFullscreen,
   onExitToMain,
-  isCompact,
+  onExitApp,
 }) => {
-  const [badgeMenuOpen, setBadgeMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const [openMenuId, setOpenMenuId] = useState<HeaderMenuGroup['id'] | null>(
+    null
+  );
+  const navRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setBadgeMenuOpen(false);
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenMenuId(null);
       }
     };
-    if (badgeMenuOpen) {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpenMenuId(null);
+      }
+    };
+    if (openMenuId) {
       document.addEventListener('mousedown', handleOutside);
+      document.addEventListener('keydown', handleKeyDown);
     }
-    return () => document.removeEventListener('mousedown', handleOutside);
-  }, [badgeMenuOpen]);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [openMenuId]);
 
-  const badgeTitle = kind === 'sale' ? 'Milk Sale' : 'Milk Purchase';
+  const currentScreen: ShellScreen =
+    activeScreen ?? (kind === 'sale' ? 'milk-sale' : 'milk-purchase');
+  const currentBadge = kind === 'sale' ? 'Milk Sale' : 'Milk Purchase';
 
-  const quickLinks: { screen: ShellScreen; label: string }[] = [
-    { screen: 'milk-sale', label: 'Milk Sale' },
-    { screen: 'milk-purchase', label: 'Milk Purchase' },
-    { screen: 'payment-entry', label: 'Payment Entry' },
-    { screen: 'customer-bill', label: 'Customer Bill (Codewise)' },
-    { screen: 'payment-slip', label: 'Monthly Bulk Payment Slips' },
-    { screen: 'kilofat-ledger', label: 'Kilofat Ledger' },
-    { screen: 'customer-entry', label: 'Customer Entry' },
-    { screen: 'trader-entry', label: 'Trader Entry (Main Shell)' },
-    { screen: 'home', label: 'Home Dashboard' },
-  ];
+  const handleExitClick = () => {
+    setOpenMenuId(null);
+    if (onExitApp) {
+      onExitApp();
+    } else {
+      onExitToMain();
+    }
+  };
 
   return (
     <header className="dairy-header-bar relative z-30 shrink-0 border-b border-[#0a4d2c] no-print">
       <div className="erp-header-sheen pointer-events-none absolute inset-0" />
 
-      <div className="relative z-10 px-3 sm:px-4 py-2 flex items-center justify-between gap-2 min-h-[54px]">
-        {/* Left: Brand */}
-        <button
-          type="button"
-          onClick={onExitToMain}
-          title="Return to Main Dairy Menu"
-          className="flex items-center gap-2 min-w-0 cursor-pointer text-left"
-        >
-          <div className="w-7 h-7 rounded-md bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
-            <Droplets className="w-4 h-4 text-[#d1fae5]" />
-          </div>
-          <span className="text-white font-bold text-[15px] sm:text-[17px] tracking-tight whitespace-nowrap truncate">
-            {dairyName}
-          </span>
-        </button>
-
-        {/* Center: Clean Dark-Green Module Badge */}
-        <div ref={menuRef} className="relative flex items-center justify-center shrink-0">
-          <button
-            type="button"
-            onClick={() => setBadgeMenuOpen((prev) => !prev)}
-            title="Switch Module"
-            className="dairy-badge-title flex items-center gap-2 px-4 py-1.5 rounded-[7px] text-white font-bold text-[16px] sm:text-[19px] leading-none whitespace-nowrap cursor-pointer hover:brightness-110 transition-all"
-          >
-            <Milk className="w-4 h-4 text-[#86efac] shrink-0" />
-            <span>{badgeTitle}</span>
-            <ChevronDown className="w-4 h-4 opacity-80 shrink-0" />
-          </button>
-
-          {badgeMenuOpen && (
-            <div className="absolute top-[42px] left-1/2 -translate-x-1/2 w-60 bg-white border border-[#198754] rounded-md shadow-xl py-1 z-50">
-              {quickLinks.map((item) => (
-                <button
-                  key={item.screen}
-                  type="button"
-                  onClick={() => {
-                    onNavigate(item.screen);
-                    setBadgeMenuOpen(false);
-                  }}
-                  className="w-full px-3.5 py-2 text-left text-[13px] font-semibold text-[#0b3d1e] hover:bg-[#0d6b38] hover:text-white transition-colors cursor-pointer"
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Right: Clean Desktop Window Controls */}
-        <div className="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={onMinimize}
-            title={isCompact ? 'Restore view' : 'Compact view'}
-            aria-label="Minimize"
-            className="win-btn-min w-[30px] h-[22px] rounded-[4px] flex items-center justify-center text-white cursor-pointer hover:brightness-110"
-          >
-            <span className="block w-3 h-[2px] bg-white rounded-full" />
-          </button>
-          <button
-            type="button"
-            onClick={onToggleFullscreen}
-            title="Toggle Fullscreen"
-            aria-label="Maximize"
-            className="win-btn-max w-[30px] h-[22px] rounded-[4px] flex items-center justify-center text-white cursor-pointer hover:brightness-110"
-          >
-            <span className="block w-2.5 h-2.5 border-[1.75px] border-white rounded-[1px]" />
-          </button>
+      <div className="relative z-10 px-3 sm:px-4 py-1.5 flex items-center justify-between gap-2 min-h-[50px] flex-wrap lg:flex-nowrap">
+        {/* Left: Brand + Active Module Badge */}
+        <div className="flex items-center gap-2 min-w-0 shrink-0">
           <button
             type="button"
             onClick={onExitToMain}
-            title="Return to Main Sidebar"
-            aria-label="Close"
-            className="win-btn-close w-[30px] h-[22px] rounded-[4px] flex items-center justify-center text-white font-bold text-[12px] leading-none cursor-pointer hover:brightness-110"
+            title="Home Dashboard"
+            className="flex items-center gap-2 min-w-0 cursor-pointer text-left"
           >
-            ✕
+            <div className="w-7 h-7 rounded-md bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+              <Droplets className="w-4 h-4 text-[#d1fae5]" />
+            </div>
+            <span className="text-white font-bold text-[14.5px] sm:text-[16px] tracking-tight whitespace-nowrap truncate max-w-[180px] sm:max-w-[230px]">
+              {dairyName}
+            </span>
+          </button>
+
+          <span className="hidden xl:inline-flex items-center px-2 py-0.5 rounded-[5px] bg-[#063b21]/80 border border-white/20 text-[#bbf7d0] text-[11.5px] font-bold whitespace-nowrap">
+            {currentBadge}
+          </span>
+        </div>
+
+        {/* Center: Green Top Menu Bar Dropdowns */}
+        <nav
+          ref={navRef}
+          aria-label="Main Dairy Menu"
+          className="flex items-center gap-1 sm:gap-1.5 flex-wrap"
+        >
+          {HEADER_MENU_GROUPS.map((group) => {
+            const isOpen = openMenuId === group.id;
+            const hasActiveItem = group.items.some(
+              (item) => item.screen === currentScreen
+            );
+
+            return (
+              <div key={group.id} className="relative">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenMenuId((prev) =>
+                      prev === group.id ? null : group.id
+                    )
+                  }
+                  aria-expanded={isOpen}
+                  className={`px-2.5 sm:px-3 h-[32px] rounded-[5px] text-[12.5px] sm:text-[13px] font-bold inline-flex items-center gap-1 whitespace-nowrap cursor-pointer transition-colors ${
+                    isOpen || hasActiveItem
+                      ? 'bg-white text-[#0b4d26] shadow-xs'
+                      : 'text-white hover:bg-white/15'
+                  }`}
+                >
+                  <span>{group.label}</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 shrink-0 transition-transform ${
+                      isOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {isOpen && (
+                  <div className="absolute left-0 top-[36px] min-w-[215px] bg-white border border-[#198754] rounded-[6px] shadow-xl py-1 z-50">
+                    {group.items.map((item) => {
+                      const isItemActive = item.screen === currentScreen;
+                      return (
+                        <button
+                          key={item.screen}
+                          type="button"
+                          onClick={() => {
+                            setOpenMenuId(null);
+                            onNavigate(item.screen);
+                          }}
+                          className={`w-full px-3.5 py-2 text-left text-[13px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                            isItemActive
+                              ? 'bg-[#dcfce7] text-[#064e3b] font-bold'
+                              : 'text-[#0b3d1e] hover:bg-[#0d6b38] hover:text-white'
+                          }`}
+                        >
+                          {item.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
+
+        {/* Right: Settings Icon + Safe Exit */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              setOpenMenuId(null);
+              onNavigate('settings');
+            }}
+            title="Settings (App Lock, Dairy Details, Format Software)"
+            aria-label="Settings"
+            className={`h-[32px] px-2.5 rounded-[5px] border inline-flex items-center gap-1.5 text-[12.5px] font-bold cursor-pointer transition-colors whitespace-nowrap ${
+              currentScreen === 'settings'
+                ? 'bg-white text-[#0b4d26] border-white'
+                : 'bg-white/15 hover:bg-white/25 text-white border-white/25'
+            }`}
+          >
+            <Settings className="w-4 h-4 shrink-0" />
+            <span className="hidden sm:inline">Settings</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleExitClick}
+            title="Exit Software"
+            aria-label="Exit"
+            className="h-[32px] px-2.5 sm:px-3 rounded-[5px] bg-[#b91c1c] hover:bg-[#991b1b] text-white border border-[#fca5a5]/40 inline-flex items-center gap-1.5 text-[12.5px] font-bold cursor-pointer transition-colors whitespace-nowrap"
+          >
+            <LogOut className="w-3.5 h-3.5 shrink-0" />
+            <span>Exit</span>
           </button>
         </div>
       </div>
