@@ -12,6 +12,7 @@ import type {
   MilkEntry,
   MilkType,
   Party,
+  RateCalculationType,
   Shift,
   Trader,
   TransactionKind,
@@ -26,7 +27,13 @@ import {
   formatTunkValue,
   parseDisplayDate,
 } from '../utils/dairyMath';
-import { resolvePartyMilkRate } from '../utils/rateResolver';
+import {
+  calculateRatePerLitreFromUnitRate,
+  formatFatRateUnit,
+  getCustomRateForMilkType,
+  getEditableCustomRates,
+  resolvePartyMilkRate,
+} from '../utils/rateResolver';
 import { CalendarInputIcon } from './DairyGraphics';
 
 interface TransactionWorkspaceProps {
@@ -74,6 +81,8 @@ interface FormState {
   rate: string;
 }
 
+type ActiveUnitBasis = RateCalculationType | 'chart';
+
 const EMPTY_FORM: FormState = {
   code: '',
   partyName: '',
@@ -87,6 +96,41 @@ const EMPTY_FORM: FormState = {
   snf: '',
   rate: '',
 };
+
+function buildPartyOption(p: Party): PartyLookupOption {
+  return {
+    id: `party-${p.id}`,
+    code: p.code,
+    name: p.name,
+    city: p.city,
+    commission: p.commission,
+    fixedRate: p.fixedRate,
+    defaultMilkType: p.defaultMilkType,
+    isTrader: false,
+    hasCustomRate:
+      p.rateMode === 'custom' &&
+      Object.keys(getEditableCustomRates(p)).length > 0,
+    party: p,
+  };
+}
+
+function buildTraderOption(t: Trader): PartyLookupOption {
+  const customB = getCustomRateForMilkType(t, 'B');
+  return {
+    id: `trader-${t.id}`,
+    code: t.code,
+    name: t.name,
+    city: t.area || 'Gundau',
+    commission: 0,
+    fixedRate: customB?.rateType === 'fixed' ? customB.value : 0,
+    defaultMilkType: 'B',
+    isTrader: true,
+    hasCustomRate:
+      t.rateMode === 'custom' &&
+      Object.keys(getEditableCustomRates(t)).length > 0,
+    trader: t,
+  };
+}
 
 export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
   kind,
@@ -111,7 +155,8 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [snfManuallyEdited, setSnfManuallyEdited] = useState(false);
   const [rateManuallyEdited, setRateManuallyEdited] = useState(false);
-  const [manualClrMode, setManualClrMode] = useState(false);
+  const [manualUnitRateMode, setManualUnitRateMode] =
+    useState<ActiveUnitBasis | null>(null);
   const [nameDropdownOpen, setNameDropdownOpen] = useState(false);
   const [highlightedPartyIdx, setHighlightedPartyIdx] = useState(0);
 
@@ -132,10 +177,14 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
 
   useEffect(() => {
     setSelectedId(null);
-    setForm(EMPTY_FORM);
+    setForm((prev) => ({
+      ...EMPTY_FORM,
+      milkType: prev.milkType,
+    }));
     setSnfManuallyEdited(false);
     setRateManuallyEdited(false);
-    setManualClrMode(false);
+    setManualUnitRateMode(null);
+    setNameDropdownOpen(false);
   }, [kind, activeDate, activeShift]);
 
   useEffect(() => {
@@ -175,42 +224,10 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
       return p.role === 'Farmer' || p.role === 'Both';
     });
     const partySource = roleFiltered.length > 0 ? roleFiltered : parties;
-    const mappedParties: PartyLookupOption[] = partySource.map((p) => ({
-      id: `party-${p.id}`,
-      code: p.code,
-      name: p.name,
-      city: p.city,
-      commission: p.commission,
-      fixedRate: p.fixedRate,
-      defaultMilkType: p.defaultMilkType,
-      isTrader: false,
-      hasCustomRate:
-        p.rateMode === 'custom' &&
-        typeof p.customRateValue === 'number' &&
-        p.customRateValue > 0,
-      party: p,
-    }));
-    const mappedTraders: PartyLookupOption[] = traders.map((t) => ({
-      id: `trader-${t.id}`,
-      code: t.code,
-      name: t.name,
-      city: t.area || 'Gundau',
-      commission: 0,
-      fixedRate:
-        t.rateMode === 'custom' &&
-        t.customRateType === 'fixed' &&
-        t.customRateValue
-          ? t.customRateValue
-          : 0,
-      defaultMilkType: 'B',
-      isTrader: true,
-      hasCustomRate:
-        t.rateMode === 'custom' &&
-        typeof t.customRateValue === 'number' &&
-        t.customRateValue > 0,
-      trader: t,
-    }));
-    return [...mappedParties, ...mappedTraders];
+    return [
+      ...partySource.map(buildPartyOption),
+      ...traders.map(buildTraderOption),
+    ];
   }, [parties, traders, kind]);
 
   const filteredParties = useMemo(() => {
@@ -259,7 +276,6 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
     form.snf,
     settings,
   ]);
-
   const hasRateContext = Boolean(
     matchedParty ||
       matchedTrader ||
@@ -270,49 +286,105 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
       parseFloat(form.rate) > 0
   );
 
-  // SP CLR calculation mode for Milk Purchase (manual override uses raw CLR rate in form.rate)
-  const isPurchaseSp = kind === 'purchase' && form.milkType === 'SP';
-  const isManualSpClrActive =
-    isPurchaseSp && rateManuallyEdited && manualClrMode;
+  const isPurchase = kind === 'purchase';
+  const isPurchaseSp = isPurchase && form.milkType === 'SP';
 
-  const parsedManualRateInput = parseFloat(form.rate);
-  const safeManualRateInput =
-    Number.isFinite(parsedManualRateInput) && parsedManualRateInput > 0
-      ? parsedManualRateInput
+  const activeUnitBasis: ActiveUnitBasis = useMemo(() => {
+    if (!isPurchase) return 'fixed';
+    if (rateManuallyEdited && manualUnitRateMode) {
+      return manualUnitRateMode;
+    }
+    if (form.milkType === 'SP') {
+      return resolvedRate.rateType === 'fixed' ? 'fixed' : 'clr';
+    }
+    return resolvedRate.rateType;
+  }, [
+    isPurchase,
+    rateManuallyEdited,
+    manualUnitRateMode,
+    form.milkType,
+    resolvedRate.rateType,
+  ]);
+
+  const isUnitRateBoxMode =
+    isPurchase && (activeUnitBasis === 'fat' || activeUnitBasis === 'clr');
+
+  const isManualSpClrActive =
+    isPurchaseSp && rateManuallyEdited && activeUnitBasis === 'clr';
+
+  const isManualFatRateActive =
+    isPurchase &&
+    !isPurchaseSp &&
+    rateManuallyEdited &&
+    activeUnitBasis === 'fat';
+
+  const parsedRateInput = parseFloat(form.rate);
+  const safeRateInput =
+    Number.isFinite(parsedRateInput) && parsedRateInput > 0
+      ? parsedRateInput
       : 0;
+  const parsedFatInput = parseFloat(form.fat);
+  const safeFatInput =
+    Number.isFinite(parsedFatInput) && parsedFatInput > 0 ? parsedFatInput : 0;
   const parsedLrInput = parseFloat(form.lr);
   const safeLrInput =
     Number.isFinite(parsedLrInput) && parsedLrInput > 0 ? parsedLrInput : 0;
 
   const effectivePerLitreRate = useMemo(() => {
-    if (isManualSpClrActive) {
-      if (safeLrInput <= 0 || safeManualRateInput <= 0) return 0;
-      return Number((safeLrInput * safeManualRateInput).toFixed(2));
+    if (isUnitRateBoxMode) {
+      return calculateRatePerLitreFromUnitRate({
+        milkType: form.milkType,
+        rateType: activeUnitBasis,
+        unitRate: safeRateInput,
+        fat: safeFatInput,
+        lr: safeLrInput,
+      });
     }
-    return safeManualRateInput;
-  }, [isManualSpClrActive, safeLrInput, safeManualRateInput]);
+    return safeRateInput;
+  }, [
+    isUnitRateBoxMode,
+    form.milkType,
+    activeUnitBasis,
+    safeRateInput,
+    safeFatInput,
+    safeLrInput,
+  ]);
 
   const computedAmount = useMemo(() => {
     const l = parseFloat(form.litre);
     const lrFallback =
-      form.milkType === 'SP' ? 0 : parseFloat(form.litreRate);
+      isUnitRateBoxMode || form.milkType === 'SP'
+        ? 0
+        : parseFloat(form.litreRate);
     return calculateAmount(
       Number.isFinite(l) ? l : 0,
       effectivePerLitreRate,
       Number.isFinite(lrFallback) ? lrFallback : 0
     );
-  }, [form.litre, form.litreRate, form.milkType, effectivePerLitreRate]);
+  }, [
+    form.litre,
+    form.litreRate,
+    form.milkType,
+    isUnitRateBoxMode,
+    effectivePerLitreRate,
+  ]);
 
-  // Automatic Rate Priority Engine (Priority 1: Custom Rate -> Priority 2: Common Rate)
+  // Automatic Rate Engine: Milk Purchase shows ₹/Fat or ₹/CLR in Rate box
   useEffect(() => {
     if (rateManuallyEdited) return;
     if (!hasRateContext) return;
 
-    if (resolvedRate.ratePerLitre > 0) {
-      const nextRateStr = resolvedRate.ratePerLitre.toFixed(2);
+    const targetBoxValue = isUnitRateBoxMode
+      ? resolvedRate.configuredRate
+      : resolvedRate.ratePerLitre;
+
+    if (targetBoxValue > 0) {
+      const nextRateStr = targetBoxValue.toFixed(2);
       setForm((prev) => {
         const nextLitreRate =
-          resolvedRate.rateType === 'fixed' ? nextRateStr : prev.litreRate;
+          resolvedRate.rateType === 'fixed' && resolvedRate.ratePerLitre > 0
+            ? resolvedRate.ratePerLitre.toFixed(2)
+            : prev.litreRate;
         if (prev.rate === nextRateStr && prev.litreRate === nextLitreRate) {
           return prev;
         }
@@ -325,7 +397,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
     } else {
       setForm((prev) => (prev.rate === '' ? prev : { ...prev, rate: '' }));
     }
-  }, [resolvedRate, rateManuallyEdited, hasRateContext]);
+  }, [resolvedRate, rateManuallyEdited, hasRateContext, isUnitRateBoxMode]);
 
   const applyOptionToForm = (opt: PartyLookupOption) => {
     const nextMilkType = opt.defaultMilkType;
@@ -341,6 +413,16 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
       snf: Number.isFinite(snfNum) ? snfNum : 0,
       settings,
     });
+    const useUnitDisplay =
+      isPurchase &&
+      (preview.rateType === 'fat' || preview.rateType === 'clr');
+    const initialRate = useUnitDisplay
+      ? preview.configuredRate > 0
+        ? preview.configuredRate.toFixed(2)
+        : ''
+      : preview.ratePerLitre > 0
+        ? preview.ratePerLitre.toFixed(2)
+        : '';
 
     setForm((prev) => ({
       ...prev,
@@ -355,10 +437,10 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
             ? opt.fixedRate.toFixed(2)
             : '',
       milkType: nextMilkType,
-      rate: preview.ratePerLitre > 0 ? preview.ratePerLitre.toFixed(2) : '',
+      rate: initialRate,
     }));
     setRateManuallyEdited(false);
-    setManualClrMode(false);
+    setManualUnitRateMode(null);
     setNameDropdownOpen(false);
   };
 
@@ -369,46 +451,13 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
         (p) => p.code.trim().toLowerCase() === trimmed
       );
       if (partyMatch) {
-        applyOptionToForm({
-          id: `party-${partyMatch.id}`,
-          code: partyMatch.code,
-          name: partyMatch.name,
-          city: partyMatch.city,
-          commission: partyMatch.commission,
-          fixedRate: partyMatch.fixedRate,
-          defaultMilkType: partyMatch.defaultMilkType,
-          isTrader: false,
-          hasCustomRate:
-            partyMatch.rateMode === 'custom' &&
-            typeof partyMatch.customRateValue === 'number' &&
-            partyMatch.customRateValue > 0,
-          party: partyMatch,
-        });
+        applyOptionToForm(buildPartyOption(partyMatch));
       } else {
         const traderMatch = traders.find(
           (t) => t.code.trim().toLowerCase() === trimmed
         );
         if (traderMatch) {
-          applyOptionToForm({
-            id: `trader-${traderMatch.id}`,
-            code: traderMatch.code,
-            name: traderMatch.name,
-            city: traderMatch.area || 'Gundau',
-            commission: 0,
-            fixedRate:
-              traderMatch.rateMode === 'custom' &&
-              traderMatch.customRateType === 'fixed' &&
-              traderMatch.customRateValue
-                ? traderMatch.customRateValue
-                : 0,
-            defaultMilkType: 'B',
-            isTrader: true,
-            hasCustomRate:
-              traderMatch.rateMode === 'custom' &&
-              typeof traderMatch.customRateValue === 'number' &&
-              traderMatch.customRateValue > 0,
-            trader: traderMatch,
-          });
+          applyOptionToForm(buildTraderOption(traderMatch));
         }
       }
     }
@@ -434,18 +483,23 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
     });
   };
 
-  const clearEntryForm = (focusCode = true) => {
+  const clearEntryForm = (focusCode = true, keepMilkType = true) => {
     setSelectedId(null);
-    setForm(EMPTY_FORM);
+    setForm((prev) => ({
+      ...EMPTY_FORM,
+      milkType: keepMilkType ? prev.milkType : 'B',
+    }));
     setSnfManuallyEdited(false);
     setRateManuallyEdited(false);
-    setManualClrMode(false);
+    setManualUnitRateMode(null);
+    setNameDropdownOpen(false);
     if (focusCode) {
       requestAnimationFrame(() => {
         codeRef.current?.focus();
       });
     }
   };
+
   const handleSave = () => {
     const trimmedName = form.partyName.trim();
     const litreNum = parseFloat(form.litre);
@@ -454,12 +508,11 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
     const snfNum =
       parseFloat(form.snf) || (lrNum > 0 ? calculateSNF(lrNum, fatNum) : 0);
     const litreRateNum = parseFloat(form.litreRate) || 0;
-    const rowRateNum = parseFloat(form.rate) || 0;
     const effectiveRate =
-      form.milkType === 'SP'
+      isUnitRateBoxMode || form.milkType === 'SP'
         ? effectivePerLitreRate
-        : rowRateNum > 0
-          ? rowRateNum
+        : safeRateInput > 0
+          ? safeRateInput
           : litreRateNum;
 
     if (!trimmedName) {
@@ -474,40 +527,46 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
       return;
     }
 
-    if (isManualSpClrActive && lrNum <= 0) {
-      onNotify(
-        'SP Milk ke liye L.R. (CLR) 0 se adhik darj karein.',
-        'error'
-      );
+    if (isUnitRateBoxMode && activeUnitBasis === 'clr' && lrNum <= 0) {
+      onNotify('SP Milk ke liye L.R. (CLR) 0 se adhik darj karein.', 'error');
       lrRef.current?.focus();
       return;
     }
 
+    if (isUnitRateBoxMode && activeUnitBasis === 'fat' && fatNum <= 0) {
+      onNotify('Fat Rate mode ke liye Fat % 0 se adhik darj karein.', 'error');
+      fatRef.current?.focus();
+      return;
+    }
+
     if (effectiveRate <= 0) {
-      if (form.milkType === 'SP' && lrNum <= 0) {
-        onNotify(
-          'SP Milk ke liye L.R. (CLR) 0 se adhik darj karein.',
-          'error'
-        );
-        lrRef.current?.focus();
-      } else {
-        onNotify(
-          isManualSpClrActive
-            ? 'Please enter a valid SP CLR Rate greater than 0.'
+      onNotify(
+        isManualSpClrActive
+          ? 'Please enter a valid SP CLR Rate greater than 0.'
+          : isManualFatRateActive
+            ? 'Please enter a valid Fat Rate (₹/Fat) greater than 0.'
             : 'Please enter a Rate (or Litre Rate) greater than 0.',
-          'error'
-        );
-        rateRef.current?.focus();
-      }
+        'error'
+      );
+      rateRef.current?.focus();
       return;
     }
 
     const kFatNum = calculateKFat(litreNum, fatNum);
     const amountNum = calculateAmount(litreNum, effectiveRate);
-
     const existing = selectedId
       ? entries.find((e) => e.id === selectedId)
       : undefined;
+
+    const savedRateBasis: RateCalculationType = isPurchase
+      ? activeUnitBasis === 'chart'
+        ? 'fixed'
+        : activeUnitBasis
+      : 'fixed';
+
+    const savedUnitRate = Number(
+      (isUnitRateBoxMode ? safeRateInput : effectiveRate).toFixed(2)
+    );
 
     const entry: MilkEntry = {
       id: existing ? existing.id : `${kind}-${Date.now()}`,
@@ -518,10 +577,9 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
       partyName: trimmedName,
       city: form.city.trim(),
       commission: parseFloat(form.commission) || 0,
-      litreRate:
-        form.milkType === 'SP'
-          ? Number(effectiveRate.toFixed(2))
-          : litreRateNum || effectiveRate,
+      litreRate: isUnitRateBoxMode || form.milkType === 'SP'
+        ? Number(effectiveRate.toFixed(2))
+        : litreRateNum || Number(effectiveRate.toFixed(2)),
       milkType: form.milkType,
       litre: Number(litreNum.toFixed(1)),
       fat: Number(fatNum.toFixed(2)),
@@ -530,11 +588,13 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
       snf: Number(snfNum.toFixed(1)),
       rate: Number(effectiveRate.toFixed(2)),
       amount: amountNum,
+      rateBasis: savedRateBasis,
+      unitRate: savedUnitRate,
       createdAt: existing ? existing.createdAt : new Date().toISOString(),
     };
 
     onSaveEntry(entry, Boolean(existing));
-    clearEntryForm(true);
+    clearEntryForm(true, true);
   };
 
   const handleDelete = () => {
@@ -543,14 +603,13 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
       return;
     }
     onDeleteEntry(selectedId);
-    clearEntryForm(true);
+    clearEntryForm(true, true);
   };
 
   const handleDuplicateSlip = () => {
     const target = selectedId
       ? entries.find((e) => e.id === selectedId)
       : shiftEntries[shiftEntries.length - 1] ?? recentSlips[0];
-
     if (!target) {
       onNotify('No saved slip available to print yet.', 'info');
       return;
@@ -560,13 +619,20 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
 
   const handleSelectRow = (entry: MilkEntry) => {
     if (selectedId === entry.id) {
-      clearEntryForm(false);
+      clearEntryForm(true, true);
       return;
     }
     setSelectedId(entry.id);
     setSnfManuallyEdited(true);
     setRateManuallyEdited(true);
-    setManualClrMode(false);
+
+    const hasSavedUnit =
+      isPurchase &&
+      entry.rateBasis &&
+      typeof entry.unitRate === 'number' &&
+      entry.unitRate > 0;
+
+    setManualUnitRateMode(hasSavedUnit ? entry.rateBasis! : 'fixed');
     setForm({
       code: entry.code === '-' ? '' : entry.code,
       partyName: entry.partyName,
@@ -578,7 +644,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
       fat: String(entry.fat),
       lr: entry.lr ? String(entry.lr) : '',
       snf: entry.snf ? String(entry.snf) : '',
-      rate: entry.rate.toFixed(2),
+      rate: hasSavedUnit ? entry.unitRate!.toFixed(2) : entry.rate.toFixed(2),
     });
   };
 
@@ -591,18 +657,48 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
     }
   };
 
+  const hasUnsavedInput = Boolean(
+    form.code.trim() ||
+      form.partyName.trim() ||
+      form.city.trim() ||
+      form.commission.trim() ||
+      form.litreRate.trim() ||
+      form.litre.trim() ||
+      form.fat.trim() ||
+      form.lr.trim() ||
+      form.snf.trim() ||
+      form.rate.trim()
+  );
+
+  const handleDeleteRef = useRef<() => void>(() => {});
+  handleDeleteRef.current = handleDelete;
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && selectedId) {
-        clearEntryForm(false);
+      if (e.key === 'Escape') {
+        if (nameDropdownOpen) {
+          setNameDropdownOpen(false);
+          return;
+        }
+        if (selectedId || hasUnsavedInput) {
+          e.preventDefault();
+          clearEntryForm(true, true);
+        }
+        return;
+      }
+      if (e.key === 'Delete' && selectedId) {
+        const target = e.target as HTMLElement | null;
+        const tag = target?.tagName?.toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        e.preventDefault();
+        handleDeleteRef.current();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedId]);
+  }, [selectedId, nameDropdownOpen, hasUnsavedInput]);
 
   const fillerRowCount = Math.max(0, 6 - shiftEntries.length);
-
   return (
     <div className="relative z-10 flex-1 min-h-0 flex flex-col gap-2.5 p-2.5 sm:p-3 overflow-y-auto lg:overflow-hidden">
       {/* UPPER SECTION: 2-Column Grid on Desktop, Stacked on Mobile */}
@@ -707,7 +803,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
               onChange={(e) => {
                 setForm((prev) => ({ ...prev, code: e.target.value }));
                 setRateManuallyEdited(false);
-                setManualClrMode(false);
+                setManualUnitRateMode(null);
               }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
@@ -721,38 +817,35 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
             {selectedId ? (
               <div className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#92400e] bg-[#fef3c7] px-2 py-0.5 rounded-[4px] border border-[#f59e0b] whitespace-nowrap">
                 <span>Editing Row — Save or Esc</span>
-                {isPurchaseSp && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRateManuallyEdited(false);
-                      setManualClrMode(false);
-                    }}
-                    title="Recalculate SP rate using Auto CLR"
-                    className="inline-flex items-center gap-0.5 px-1.5 py-0.2 bg-white hover:bg-[#fffbeb] text-[#92400e] border border-[#d97706] rounded-[3px] text-[11px] font-bold cursor-pointer"
-                  >
-                    <RotateCcw className="w-2.5 h-2.5" />
-                    <span>Auto</span>
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRateManuallyEdited(false);
+                    setManualUnitRateMode(null);
+                  }}
+                  title="Restore automatic Custom/Common rate"
+                  className="inline-flex items-center gap-0.5 px-1.5 py-0.2 bg-white hover:bg-[#fffbeb] text-[#92400e] border border-[#d97706] rounded-[3px] text-[11px] font-bold cursor-pointer"
+                >
+                  <RotateCcw className="w-2.5 h-2.5" />
+                  <span>Auto</span>
+                </button>
               </div>
             ) : hasRateContext ? (
               rateManuallyEdited ? (
                 <div className="inline-flex items-center gap-1.5 bg-[#fef3c7] text-[#92400e] border border-[#f59e0b] px-2 py-0.5 rounded-[4px] text-[11.5px] font-semibold whitespace-nowrap max-w-full">
                   <span>Manual Override</span>
-                  {isManualSpClrActive &&
-                    safeLrInput > 0 &&
-                    safeManualRateInput > 0 && (
+                  {isUnitRateBoxMode &&
+                    safeRateInput > 0 &&
+                    effectivePerLitreRate > 0 && (
                       <span className="font-bold tabular-num truncate">
-                        · {safeLrInput} × {safeManualRateInput} = ₹
-                        {effectivePerLitreRate.toFixed(2)}/L
+                        · ₹{effectivePerLitreRate.toFixed(2)}/L
                       </span>
                     )}
                   <button
                     type="button"
                     onClick={() => {
                       setRateManuallyEdited(false);
-                      setManualClrMode(false);
+                      setManualUnitRateMode(null);
                     }}
                     title="Restore automatic Custom/Common rate"
                     className="inline-flex items-center gap-0.5 px-1.5 py-0.2 bg-white hover:bg-[#fffbeb] text-[#92400e] border border-[#d97706] rounded-[3px] text-[11px] font-bold cursor-pointer"
@@ -831,7 +924,13 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
                       }
                       typeRef.current?.focus();
                     } else if (e.key === 'Escape') {
-                      setNameDropdownOpen(false);
+                      e.preventDefault();
+                      e.stopPropagation();
+                      if (nameDropdownOpen) {
+                        setNameDropdownOpen(false);
+                      } else {
+                        clearEntryForm(true, true);
+                      }
                     }
                   }}
                   autoComplete="off"
@@ -903,8 +1002,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
               )}
             </div>
           </div>
-
-          {/* Row 4: City + Commission + Litre Rate */}
+          {/* Row 4: City + Commission */}
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
             <label
               htmlFor="dairy-city-input"
@@ -916,7 +1014,9 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
               id="dairy-city-input"
               type="text"
               value={form.city}
-              onChange={(e) => setForm((prev) => ({ ...prev, city: e.target.value }))}
+              onChange={(e) =>
+                setForm((prev) => ({ ...prev, city: e.target.value }))
+              }
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault();
@@ -942,7 +1042,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
                   setForm((prev) => ({ ...prev, commission: e.target.value }))
                 }
                 onKeyDown={(e) => {
-                                   if (e.key === 'Enter') {
+                  if (e.key === 'Enter') {
                     e.preventDefault();
                     typeRef.current?.focus();
                   }
@@ -951,8 +1051,8 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
               />
             </div>
           </div>
-  
-                              {/* Row 5: Pink-Header 7-Column Horizontal Input Strip (1px crisp borders) */}
+
+          {/* Row 5: Pink-Header 7-Column Horizontal Input Strip */}
           <div className="overflow-x-auto dairy-scroll">
             <div className="min-w-[440px] border border-[#b49cb2] bg-white rounded-[4px] overflow-hidden">
               <div className="grid grid-cols-[1.05fr_1fr_0.9fr_0.9fr_0.95fr_1fr_1.2fr] bg-[#f4c6de] border-b border-[#c5a9c1] text-center text-[13px] font-bold text-slate-900">
@@ -962,7 +1062,11 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
                 <div className="py-1.5 border-r border-[#d1b6cd]">L.R.</div>
                 <div className="py-1.5 border-r border-[#d1b6cd]">S.N.F.</div>
                 <div className="py-1.5 border-r border-[#d1b6cd] whitespace-nowrap px-0.5">
-                  {isManualSpClrActive ? 'CLR Rate' : 'Rate'}
+                  {activeUnitBasis === 'clr'
+                    ? 'CLR Rate'
+                    : activeUnitBasis === 'fat'
+                      ? 'Fat Rate'
+                      : 'Rate'}
                 </div>
                 <div className="py-1.5">Amount</div>
               </div>
@@ -980,7 +1084,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
                           milkType: e.target.value as MilkType,
                         }));
                         setRateManuallyEdited(false);
-                        setManualClrMode(false);
+                        setManualUnitRateMode(null);
                       }}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') {
@@ -1074,7 +1178,10 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
                     onChange={(e) => {
                       setSnfManuallyEdited(true);
                       setForm((prev) => ({ ...prev, snf: e.target.value }));
-                      if (!settings.manualRate) setRateManuallyEdited(false);
+                      if (!settings.manualRate) {
+                        setRateManuallyEdited(false);
+                        setManualUnitRateMode(null);
+                      }
                     }}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
@@ -1090,18 +1197,30 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
                 <div className="border-r border-[#d4d4d8]">
                   <input
                     ref={rateRef}
-                    aria-label={isManualSpClrActive ? 'SP CLR Rate' : 'Rate'}
+                    aria-label={
+                      activeUnitBasis === 'clr'
+                        ? 'CLR Rate'
+                        : activeUnitBasis === 'fat'
+                          ? 'Fat Rate'
+                          : 'Rate'
+                    }
                     type="number"
                     step="0.01"
                     min="0"
-                    placeholder={isPurchaseSp ? '0.66' : undefined}
+                    placeholder={
+                      activeUnitBasis === 'clr'
+                        ? '0.66'
+                        : activeUnitBasis === 'fat'
+                          ? '9.30'
+                          : undefined
+                    }
                     value={form.rate}
                     onChange={(e) => {
                       const nextVal = e.target.value;
-                      setRateManuallyEdited(true);
-                      if (isPurchaseSp) {
-                        setManualClrMode(true);
+                      if (!rateManuallyEdited) {
+                        setManualUnitRateMode(activeUnitBasis);
                       }
+                      setRateManuallyEdited(true);
                       setForm((prev) => ({ ...prev, rate: nextVal }));
                     }}
                     onKeyDown={(e) => {
@@ -1120,63 +1239,100 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
               </div>
             </div>
 
-            {isPurchaseSp && (
-              <div
-                className={`mt-1.5 px-2.5 py-1 rounded-[4px] border text-[11.5px] font-semibold flex flex-wrap items-center justify-between gap-1 ${
-                  isManualSpClrActive
-                    ? safeManualRateInput > 5
+            {isPurchase &&
+              hasRateContext &&
+              (isUnitRateBoxMode || rateManuallyEdited) && (
+                <div
+                  className={`mt-1.5 px-2.5 py-1 rounded-[4px] border text-[11.5px] font-semibold flex flex-wrap items-center justify-between gap-1 ${
+                    (isManualSpClrActive && safeRateInput > 5) ||
+                    (isManualFatRateActive &&
+                      safeRateInput > 20 &&
+                      safeRateInput < 100)
                       ? 'bg-[#fef2f2] border-[#fca5a5] text-[#991b1b]'
-                      : 'bg-[#fef3c7] border-[#f59e0b] text-[#92400e]'
-                    : 'bg-[#ecfdf5] border-[#6ee7b7] text-[#065f46]'
-                }`}
-              >
-                {isManualSpClrActive ? (
-                  safeLrInput > 0 && safeManualRateInput > 0 ? (
-                    <>
+                      : rateManuallyEdited
+                        ? 'bg-[#fef3c7] border-[#f59e0b] text-[#92400e]'
+                        : 'bg-[#ecfdf5] border-[#6ee7b7] text-[#065f46]'
+                  }`}
+                >
+                  {isManualSpClrActive ? (
+                    safeLrInput > 0 && safeRateInput > 0 ? (
+                      <>
+                        <span className="tabular-num">
+                          SP Manual CLR: L.R. {safeLrInput} × ₹
+                          {safeRateInput.toFixed(2)}/CLR = ₹
+                          {effectivePerLitreRate.toFixed(2)}/L → Amount: ₹
+                          {computedAmount.toFixed(2)}
+                        </span>
+                        {safeRateInput > 5 && (
+                          <span className="text-[#b91c1c] font-bold">
+                            ₹/CLR dalein, direct ₹/L nahi
+                          </span>
+                        )}
+                      </>
+                    ) : safeLrInput <= 0 ? (
+                      <span>SP Manual CLR: Pehle L.R. (CLR) dalein</span>
+                    ) : (
+                      <span>
+                        SP Manual CLR: Rate box me ₹/CLR dalein (jaise 0.66)
+                      </span>
+                    )
+                  ) : isManualFatRateActive ? (
+                    safeFatInput > 0 && safeRateInput > 0 ? (
+                      <>
+                        <span className="tabular-num">
+                          Manual Fat Rate: Fat {safeFatInput} ×{' '}
+                          {formatFatRateUnit(safeRateInput)} = ₹
+                          {effectivePerLitreRate.toFixed(2)}/L → Amount: ₹
+                          {computedAmount.toFixed(2)}
+                        </span>
+                        {safeRateInput > 20 && safeRateInput < 100 && (
+                          <span className="text-[#b91c1c] font-bold">
+                            ₹/Fat dalein (e.g. 9.30), direct ₹/L nahi
+                          </span>
+                        )}
+                      </>
+                    ) : safeFatInput <= 0 ? (
+                      <span>Manual Fat Rate: Pehle Fat % dalein</span>
+                    ) : (
+                      <span>
+                        Manual Fat Rate: Rate box me ₹/Fat dalein (jaise 9.30)
+                      </span>
+                    )
+                  ) : rateManuallyEdited ? (
+                    <span className="tabular-num">
+                      Saved / Manual Rate: ₹{effectivePerLitreRate.toFixed(2)}/L
+                      (Auto calculation ke liye Auto button dabayein)
+                    </span>
+                  ) : activeUnitBasis === 'clr' ? (
+                    safeLrInput > 0 && resolvedRate.ratePerLitre > 0 ? (
                       <span className="tabular-num">
-                        SP Manual CLR: L.R. {safeLrInput} × ₹
-                        {safeManualRateInput.toFixed(2)} = ₹
-                        {effectivePerLitreRate.toFixed(2)}/L → Amount: ₹
+                        SP Auto CLR: L.R. {safeLrInput} × ₹
+                        {resolvedRate.configuredRate.toFixed(2)}/CLR = ₹
+                        {resolvedRate.ratePerLitre.toFixed(2)}/L → Amount: ₹
                         {computedAmount.toFixed(2)}
                       </span>
-                      {safeManualRateInput > 5 && (
-                        <span className="text-[#b91c1c] font-bold">
-                          ₹/CLR dalein, direct ₹/L nahi
-                        </span>
-                      )}
-                    </>
-                  ) : safeLrInput <= 0 ? (
-                    <span>SP Manual CLR: Pehle L.R. (CLR) dalein</span>
+                    ) : (
+                      <span>
+                        SP Auto CLR: ₹{resolvedRate.configuredRate.toFixed(2)}
+                        /CLR — kripya L.R. (CLR) dalein
+                      </span>
+                    )
+                  ) : safeFatInput > 0 && resolvedRate.ratePerLitre > 0 ? (
+                    <span className="tabular-num">
+                      Auto Fat Rate: Fat {safeFatInput} ×{' '}
+                      {formatFatRateUnit(resolvedRate.configuredRate)} = ₹
+                      {resolvedRate.ratePerLitre.toFixed(2)}/L → Amount: ₹
+                      {computedAmount.toFixed(2)}
+                    </span>
                   ) : (
                     <span>
-                      SP Manual CLR: Rate box me ₹/CLR dalein (jaise 0.70)
+                      Auto Fat Rate:{' '}
+                      {formatFatRateUnit(resolvedRate.configuredRate)} — kripya
+                      Fat % dalein
                     </span>
-                  )
-                ) : rateManuallyEdited ? (
-                  <span>
-                    Saved SP Rate: ₹{effectivePerLitreRate.toFixed(2)}/L
-                    (badalne ke liye naya CLR Rate type karein ya Auto dabayein)
-                  </span>
-                ) : resolvedRate.rateType === 'fixed' ? (
-                  <span className="tabular-num">
-                    SP Fixed Rate: ₹{resolvedRate.ratePerLitre.toFixed(2)}/L →
-                    Amount: ₹{computedAmount.toFixed(2)}
-                  </span>
-                ) : safeLrInput > 0 && resolvedRate.ratePerLitre > 0 ? (
-                  <span className="tabular-num">
-                    SP Auto CLR: L.R. {safeLrInput} × ₹
-                    {resolvedRate.configuredRate.toFixed(2)} = ₹
-                    {resolvedRate.ratePerLitre.toFixed(2)}/L → Amount: ₹
-                    {computedAmount.toFixed(2)}
-                  </span>
-                ) : (
-                  <span>
-                    SP Auto CLR: ₹{resolvedRate.configuredRate.toFixed(2)}/CLR —
-                    kripya L.R. (CLR) dalein
-                  </span>
-                )}
-              </div>
-            )}
+                  )}
+                </div>
+              )}
           </div>
 
           {/* Row 6: Crisp Action Buttons */}
@@ -1208,7 +1364,7 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
             <button
               type="button"
               onClick={onOpenExitMenu}
-              className="dairy-btn-glossy flex-1 min-w-[78px] h-[34px] px-3 rounded-[5px] text-[13.5px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="dairy-btn-glossy flex-1 min-w-[84px] h-[34px] px-3 rounded-[5px] text-[13.5px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               <LogOut className="w-3.5 h-3.5 shrink-0" />
               <span>Exit</span>
@@ -1216,285 +1372,208 @@ export const TransactionWorkspace: React.FC<TransactionWorkspaceProps> = ({
           </div>
         </section>
 
-        {/* RIGHT STACK: 2 Summary Cards */}
-        <div className="flex flex-col justify-between gap-2.5">
-          {/* Top Card: Recent Slip Preview */}
+        {/* RIGHT COLUMN: Tunk Summary + Recent Slips */}
+        <div className="flex flex-col gap-2.5 min-w-0">
+          {/* Tunk Detail Summary Card */}
           <section
-            aria-label="Recent Slip Preview"
-            className="bg-white border border-[#198754] rounded-[5px] overflow-hidden shadow-xs"
+            aria-label="Shift Tunk Summary"
+            className="bg-white border border-[#a8cfc4] rounded-[7px] overflow-hidden shadow-xs"
           >
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-[12.5px] min-w-[420px]">
-                <thead>
-                  <tr className="bg-[#d1e7dd] text-slate-900 font-bold border-b border-[#a3cfbb]">
-                    <th className="py-1.5 px-2 text-center border-r border-[#b6dbc9] w-[12%]">
-                      Date
-                    </th>
-                    <th className="py-1.5 px-2 text-left border-r border-[#b6dbc9] w-[28%]">
-                      Party
-                    </th>
-                    <th className="py-1.5 px-2 text-right border-r border-[#b6dbc9] w-[12%]">
-                      Litre
-                    </th>
-                    <th className="py-1.5 px-2 text-right border-r border-[#b6dbc9] w-[10%]">
-                      Fat
-                    </th>
-                    <th className="py-1.5 px-2 text-right border-r border-[#b6dbc9] w-[13%]">
-                      Rate
-                    </th>
-                    <th className="py-1.5 px-2 text-right border-r border-[#b6dbc9] w-[16%]">
-                      Amount
-                    </th>
-                    <th className="py-1.5 px-1.5 text-center w-[9%]">B/C</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[0, 1, 2, 3].map((rowIdx) => {
-                    const slip = recentSlips[rowIdx];
-                    return (
-                      <tr
-                        key={slip ? slip.id : `empty-slip-${rowIdx}`}
-                        onClick={() => slip && onPrintSlip(slip)}
-                        title={slip ? 'Click to print receipt slip' : undefined}
-                        className={`h-[26px] border-b last:border-b-0 border-[#e5efe9] ${
-                          slip ? 'hover:bg-[#ecfdf5] cursor-pointer' : 'bg-white'
-                        }`}
-                      >
-                        <td className="px-2 text-center border-r border-[#eaf2ed] tabular-num text-slate-700">
-                          {slip ? formatShortDate(slip.date) : ''}
+            <div className="bg-[#0f5c4c] text-white px-3 py-1.5 flex items-center justify-between gap-2">
+              <h3 className="text-[13px] font-bold tracking-tight whitespace-nowrap">
+                {kind === 'sale' ? 'Sale' : 'Purchase'} Tunk Summary
+              </h3>
+              <span className="text-[11.5px] text-[#bbf7d0] font-semibold whitespace-nowrap tabular-num">
+                {formatDisplayDate(activeDate)} · {activeShift}
+              </span>
+            </div>
+
+            {(() => {
+              void tunk;
+              void formatTunkValue;
+              const rows = (
+                [
+                  { type: 'B' as MilkType, label: 'Buffalo (B)' },
+                  { type: 'C' as MilkType, label: 'Cow (C)' },
+                  { type: 'SP' as MilkType, label: 'Special (SP)' },
+                ] as const
+              ).map(({ type, label }) => {
+                const items = shiftEntries.filter((e) => e.milkType === type);
+                const cust = new Set(
+                  items.map((e) =>
+                    e.code && e.code !== '-' ? e.code : e.partyName
+                  )
+                ).size;
+                const litre = items.reduce((s, e) => s + (e.litre || 0), 0);
+                const kFat = items.reduce((s, e) => s + (e.kFat || 0), 0);
+                const amount = items.reduce((s, e) => s + (e.amount || 0), 0);
+                return { type, label, cust, litre, kFat, amount };
+              });
+
+              const totalCust = new Set(
+                shiftEntries.map((e) =>
+                  e.code && e.code !== '-' ? e.code : e.partyName
+                )
+              ).size;
+              const totalLitre = rows.reduce((s, r) => s + r.litre, 0);
+              const totalKFat = rows.reduce((s, r) => s + r.kFat, 0);
+              const totalAmount = rows.reduce((s, r) => s + r.amount, 0);
+
+              return (
+                <div className="overflow-x-auto dairy-scroll">
+                  <table className="w-full border-collapse text-[12.5px]">
+                    <thead className="bg-[#e2f3ee] text-[#093d32] border-b border-[#b4d4ca]">
+                      <tr>
+                        <th className="py-1 px-2 text-left font-bold border-r border-[#c8e0d8]">
+                          Type
+                        </th>
+                        <th className="py-1 px-2 text-center font-bold border-r border-[#c8e0d8]">
+                          Cust
+                        </th>
+                        <th className="py-1 px-2 text-right font-bold border-r border-[#c8e0d8]">
+                          Litre
+                        </th>
+                        <th className="py-1 px-2 text-right font-bold border-r border-[#c8e0d8]">
+                          K.Fat
+                        </th>
+                        <th className="py-1 px-2 text-right font-bold">
+                          Amount (₹)
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map((r) => (
+                        <tr
+                          key={r.type}
+                          className="border-b border-[#e4f0ec] h-[27px]"
+                        >
+                          <td className="px-2 font-semibold text-[#0b3d33] border-r border-[#ebf4f1] whitespace-nowrap">
+                            {r.label}
+                          </td>
+                          <td className="px-2 text-center tabular-num text-slate-700 border-r border-[#ebf4f1]">
+                            {r.cust || '-'}
+                          </td>
+                          <td className="px-2 text-right tabular-num font-medium text-slate-900 border-r border-[#ebf4f1]">
+                            {r.litre > 0 ? r.litre.toFixed(1) : '-'}
+                          </td>
+                          <td className="px-2 text-right tabular-num text-slate-700 border-r border-[#ebf4f1]">
+                            {r.kFat > 0 ? r.kFat.toFixed(2) : '-'}
+                          </td>
+                          <td className="px-2 text-right tabular-num font-semibold text-[#0b4d26]">
+                            {r.amount > 0 ? r.amount.toFixed(2) : '-'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                    <tfoot>
+                      <tr className="bg-[#dcfce7] text-[#064e3b] font-bold h-[29px] border-t border-[#86efac]">
+                        <td className="px-2 border-r border-[#bbf7d0]">Total</td>
+                        <td className="px-2 text-center tabular-num border-r border-[#bbf7d0]">
+                          {totalCust}
                         </td>
-                        <td className="px-2 text-left border-r border-[#eaf2ed] truncate font-medium text-slate-900 max-w-[140px]">
-                          {slip ? slip.partyName : ''}
+                        <td className="px-2 text-right tabular-num border-r border-[#bbf7d0]">
+                          {totalLitre.toFixed(1)}
                         </td>
-                        <td className="px-2 text-right border-r border-[#eaf2ed] tabular-num">
-                          {slip ? slip.litre.toFixed(1) : ''}
+                        <td className="px-2 text-right tabular-num border-r border-[#bbf7d0]">
+                          {totalKFat.toFixed(2)}
                         </td>
-                        <td className="px-2 text-right border-r border-[#eaf2ed] tabular-num">
-                          {slip ? slip.fat.toFixed(1) : ''}
-                        </td>
-                        <td className="px-2 text-right border-r border-[#eaf2ed] tabular-num">
-                          {slip ? slip.rate.toFixed(2) : ''}
-                        </td>
-                        <td className="px-2 text-right border-r border-[#eaf2ed] tabular-num font-semibold">
-                          {slip ? slip.amount.toFixed(2) : ''}
-                        </td>
-                        <td className="px-1.5 text-center font-bold text-slate-800">
-                          {slip ? slip.milkType : ''}
+                        <td className="px-2 text-right tabular-num">
+                          ₹{totalAmount.toFixed(2)}
                         </td>
                       </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                    </tfoot>
+                  </table>
+                </div>
+              );
+            })()}
           </section>
 
-          {/* Bottom Card: Tunk Detail */}
+          {/* Recent Slips Card */}
           <section
-            aria-label="Tunk Detail Summary"
-            className="border border-[#1565c0] rounded-[5px] overflow-hidden shadow-xs"
+            aria-label="Recent Slips"
+            className="bg-white border border-[#a8cfc4] rounded-[7px] overflow-hidden shadow-xs flex-1 flex flex-col"
           >
-            <div className="tunk-header-bar h-[32px] px-3 flex items-center justify-between text-white font-bold">
-              <span className="text-[14.5px] tracking-tight whitespace-nowrap">
-                Tunk Detail
-              </span>
-              <span className="text-[14.5px] tabular-num whitespace-nowrap">
-                Total Fat : {tunk.totals.avgFat.toFixed(1)}
+            <div className="bg-[#126b58] text-white px-3 py-1.5 flex items-center justify-between gap-2">
+              <h3 className="text-[13px] font-bold tracking-tight whitespace-nowrap">
+                Recent {kind === 'sale' ? 'Sale' : 'Purchase'} Slips
+              </h3>
+              <span className="text-[11px] text-[#bbf7d0] whitespace-nowrap">
+                Last {recentSlips.length}
               </span>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse bg-[#fcfdc4] text-[13.5px] min-w-[360px]">
-                <thead>
-                  <tr className="bg-[#f3f69c] border-b border-[#b0bf8f] text-slate-900 font-bold">
-                    <th className="py-1 px-2.5 text-left border-r border-[#bcc99d] w-[22%]" />
-                    <th className="py-1 px-2.5 text-right border-r border-[#bcc99d] w-[20%]">
-                      Litre
-                    </th>
-                    <th className="py-1 px-2.5 text-right border-r border-[#bcc99d] w-[17%]">
-                      K.Fat
-                    </th>
-                    <th className="py-1 px-2.5 text-right border-r border-[#bcc99d] w-[27%]">
-                      Amount
-                    </th>
-                    <th className="py-1 px-2.5 text-right w-[14%]">Cust</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {tunk.rows.map((row) => (
-                    <tr
-                      key={row.type}
-                      className="border-b border-[#ccd6ae] h-[26px]"
-                    >
-                      <td className="px-2.5 text-left font-bold text-slate-900 bg-[#f6f9aa] border-r border-[#bcc99d]">
-                        {row.label}
-                      </td>
-                      <td className="px-2.5 text-right tabular-num text-slate-900 border-r border-[#d4ddb9]">
-                        {formatTunkValue(row.litre, 1)}
-                      </td>
-                      <td className="px-2.5 text-right tabular-num text-slate-900 border-r border-[#d4ddb9]">
-                        {formatTunkValue(row.kFat, 2)}
-                      </td>
-                      <td className="px-2.5 text-right tabular-num text-slate-900 border-r border-[#d4ddb9]">
-                        {formatTunkValue(row.amount, 2)}
-                      </td>
-                      <td className="px-2.5 text-right tabular-num text-slate-900">
-                        {row.cust}
-                      </td>
-                    </tr>
-                  ))}
-
-                  <tr className="h-[28px] bg-[#fdfec9] font-bold text-[#c91414]">
-                    <td className="px-2.5 text-left bg-[#f6f9aa] border-r border-[#bcc99d]">
-                      Total :
-                    </td>
-                    <td className="px-2.5 text-right tabular-num border-r border-[#d4ddb9]">
-                      {tunk.totals.litre.toFixed(1)}
-                    </td>
-                    <td className="px-2.5 text-right tabular-num border-r border-[#d4ddb9]">
-                      {tunk.totals.kFat.toFixed(2)}
-                    </td>
-                    <td className="px-2.5 text-right tabular-num border-r border-[#d4ddb9]">
-                      {tunk.totals.amount.toFixed(2)}
-                    </td>
-                    <td className="px-2.5 text-right tabular-num">
-                      {tunk.totals.cust}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            {recentSlips.length === 0 ? (
+              <div className="flex-1 flex items-center justify-center px-3 py-4 text-[12px] text-slate-500">
+                Abhi koi saved slip nahi hai.
+              </div>
+            ) : (
+              <div className="divide-y divide-[#e4f0ec]">
+                {recentSlips.map((slip) => (
+                  <div
+                    key={slip.id}
+                    className="px-2.5 py-1.5 flex items-center justify-between gap-2 hover:bg-[#f0fdf4] text-[12px]"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-semibold text-slate-900 truncate">
+                        <span className="font-mono font-bold text-[#0f5c4c] mr-1.5">
+                          {slip.code}
+                        </span>
+                        {slip.partyName}
+                      </div>
+                      <div className="text-[11px] text-slate-500 tabular-num">
+                        {formatShortDate(slip.date)} · {slip.shift} ·{' '}
+                        {slip.milkType} · {slip.litre.toFixed(1)} L
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="font-bold text-[#0b4d26] tabular-num">
+                        ₹{slip.amount.toFixed(2)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onPrintSlip(slip)}
+                        title="Print Slip"
+                        aria-label={`Print slip for ${slip.partyName}`}
+                        className="h-[24px] w-[24px] rounded-[4px] border border-[#b4d4ca] bg-white hover:bg-[#dcfce7] text-[#0f5c4c] inline-flex items-center justify-center cursor-pointer"
+                      >
+                        <Printer className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
         </div>
       </div>
 
-      {/* LOWER FULL-WIDTH CUSTOMER ENTRIES TABLE */}
+      {/* LOWER SECTION: Daily Entries Table */}
       <section
         aria-label="Daily Entries Table"
-        
-        className="flex-1 min-h-[210px] lg:min-h-[150px] flex flex-col border border-[#0d6b38] rounded-[5px] bg-white overflow-hidden shadow-xs"
+        className="flex-1 min-h-[220px] flex flex-col bg-white border border-[#a8cfc4] rounded-[7px] overflow-hidden shadow-xs"
       >
-        <div className="dairy-scroll flex-1 overflow-auto">
-          <table className="w-full border-collapse text-[13.5px] min-w-[860px]">
-            <thead className="sticky top-0 z-10 bg-[#0d6b38] text-white">
-              <tr>
-                <th className="py-1.5 px-2 text-center font-bold border-r border-[#2b8252] w-[6%]">
-                  Sr.No.
-                </th>
-                <th className="py-1.5 px-2 text-center font-bold border-r border-[#2b8252] w-[7%]">
-                  Code
-                </th>
-                <th className="py-1.5 px-3 text-left font-bold border-r border-[#2b8252] w-[24%]">
-                  {kind === 'sale' ? 'Customer Name' : 'Farmer Name'}
-                </th>
-                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[8%]">
-                  Litre
-                </th>
-                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[6.5%]">
-                  Fat
-                </th>
-                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[7.5%]">
-                  K.Fat
-                </th>
-                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[6.5%]">
-                  L.R.
-                </th>
-                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[7.5%]">
-                  S.N.F.
-                </th>
-                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[8.5%]">
-                  Rate
-                </th>
-                <th className="py-1.5 px-2.5 text-right font-bold border-r border-[#2b8252] w-[12.5%]">
-                  Amount
-                </th>
-                <th className="py-1.5 px-2 text-center font-bold w-[6%]">
-                  B/C
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {shiftEntries.map((entry, idx) => {
-                const isSelected = entry.id === selectedId;
-                const rowBg = isSelected
-                  ? 'bg-[#fef3c7]'
-                  : idx % 2 === 0
-                    ? 'bg-white hover:bg-[#ecfdf5]'
-                    : 'bg-[#f1faf5] hover:bg-[#dcfce7]';
-
-                return (
-                  <tr
-                    key={entry.id}
-                    onClick={() => handleSelectRow(entry)}
-                    className={`${rowBg} h-[29px] border-b border-[#d4e7dc] cursor-pointer transition-colors text-slate-900`}
-                  >
-                    <td className="px-2 text-center tabular-num border-r border-[#deede4] text-slate-600">
-                      {idx + 1}
-                    </td>
-                    <td className="px-2 text-center tabular-num font-semibold text-[#0033aa] border-r border-[#deede4]">
-                      {entry.code}
-                    </td>
-                    <td className="px-3 text-left font-medium border-r border-[#deede4] truncate">
-                      {entry.partyName}
-                    </td>
-                    <td className="px-2.5 text-right tabular-num border-r border-[#deede4]">
-                      {entry.litre.toFixed(1)}
-                    </td>
-                    <td className="px-2.5 text-right tabular-num border-r border-[#deede4]">
-                      {entry.fat.toFixed(1)}
-                    </td>
-                    <td className="px-2.5 text-right tabular-num border-r border-[#deede4]">
-                      {entry.kFat.toFixed(2)}
-                    </td>
-                    <td className="px-2.5 text-right tabular-num border-r border-[#deede4]">
-                      {entry.lr.toFixed(1)}
-                    </td>
-                    <td className="px-2.5 text-right tabular-num border-r border-[#deede4]">
-                      {entry.snf.toFixed(1)}
-                    </td>
-                    <td className="px-2.5 text-right tabular-num border-r border-[#deede4]">
-                      {entry.rate.toFixed(2)}
-                    </td>
-                    <td className="px-2.5 text-right tabular-num font-semibold border-r border-[#deede4]">
-                      {entry.amount.toFixed(2)}
-                    </td>
-                    <td className="px-2 text-center font-bold">
-                      {entry.milkType}
-                    </td>
-                  </tr>
-                );
-              })}
-
-              {Array.from({ length: fillerRowCount }).map((_, idx) => (
-                <tr
-                  key={`filler-${idx}`}
-                  className={`h-[29px] border-b border-[#e5f1ea] ${
-                    (shiftEntries.length + idx) % 2 === 0
-                      ? 'bg-white'
-                      : 'bg-[#f6fbf8]'
-                  }`}
-                >
-                  <td className="border-r border-[#eaf3ee]" />
-                  <td className="border-r border-[#eaf3ee]" />
-                  <td className="border-r border-[#eaf3ee] px-3 text-left text-[12.5px] text-slate-400">
-                    {shiftEntries.length === 0 && idx === 1
-                      ? `No ${kind === 'sale' ? 'Milk Sale' : 'Milk Purchase'} entries for ${formatDisplayDate(activeDate)} (${activeShift}).`
-                      : ''}
-                  </td>
-                  <td className="border-r border-[#eaf3ee]" />
-                  <td className="border-r border-[#eaf3ee]" />
-                  <td className="border-r border-[#eaf3ee]" />
-                  <td className="border-r border-[#eaf3ee]" />
-                  <td className="border-r border-[#eaf3ee]" />
-                  <td className="border-r border-[#eaf3ee]" />
-                  <td className="border-r border-[#eaf3ee]" />
-                  <td />
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="bg-[#0f5c4c] text-white px-3.5 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <h3 className="text-[13.5px] font-bold tracking-tight whitespace-nowrap">
+              Daily Entries — {kind === 'sale' ? 'Milk Sale' : 'Milk Purchase'}
+            </h3>
+            <span className="text-[11.5px] text-[#bbf7d0] tabular-num whitespace-nowrap">
+              ({shiftEntries.length} rows)
+            </span>
+          </div>
+          <span className="text-[11px] text-[#d1fae5] whitespace-nowrap">
+            Click row to Edit · Delete to Remove · Esc to Clear
+          </span>
         </div>
-      </section>
-    </div>
-  );
-};
+
+        {(() => {
+          const tLitre = shiftEntries.reduce((s, e) => s + (e.litre || 0), 0);
+          const tKFat = shiftEntries.reduce((s, e) => s + (e.kFat || 0), 0);
+          const tAmount = shiftEntries.reduce((s, e) => s + (e.amount || 0), 0);
+          const avgFat = tLitre > 0 ? (tKFat * 100) / tLitre : 0;
+          const avgRate = tLitre > 0 ? tAmount / tLitre : 0;
+
+          return (
+            <div className="dairy-scroll flex-1 overflow-auto">
+              <table className="w-full border-collapse text-[13px] min-w-[780px]">
+                <thead className="sticky top-0 z-10 bg-[#e2f3ee] text-[#093d32] border-b border-[#b4
