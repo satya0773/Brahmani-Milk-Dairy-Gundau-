@@ -18,6 +18,7 @@ import { auth, db } from '../firebase';
 import type {
   CashAdvance,
   DairySettings,
+  KilofatLedgerPeriod,
   MilkEntry,
   Party,
   PaymentRecord,
@@ -37,6 +38,7 @@ export type SyncStoreName =
   | 'cashAdvances'
   | 'payments'
   | 'smsLogs'
+  | 'kilofatLedgers'
   | 'settings';
 
 export const ALL_SYNC_STORES: SyncStoreName[] = [
@@ -46,6 +48,7 @@ export const ALL_SYNC_STORES: SyncStoreName[] = [
   'cashAdvances',
   'payments',
   'smsLogs',
+  'kilofatLedgers',
   'settings',
 ];
 
@@ -72,6 +75,7 @@ export interface CloudSnapshotData {
   cashAdvances: CashAdvance[];
   payments: PaymentRecord[];
   smsLogs: SmsLogRecord[];
+  kilofatLedgers: KilofatLedgerPeriod[];
   settings: DairySettings | null;
 }
 
@@ -404,6 +408,7 @@ export async function fetchCloudSnapshot(): Promise<{
     advSnap,
     paySnap,
     smsSnap,
+    kilofatSnap,
     settingsSnap,
   ] = await Promise.all([
     getDocs(storeCollectionRef('parties')),
@@ -412,6 +417,7 @@ export async function fetchCloudSnapshot(): Promise<{
     getDocs(storeCollectionRef('cashAdvances')),
     getDocs(storeCollectionRef('payments')),
     getDocs(storeCollectionRef('smsLogs')),
+    getDocs(storeCollectionRef('kilofatLedgers')),
     getDocs(storeCollectionRef('settings')),
   ]);
 
@@ -439,6 +445,10 @@ export async function fetchCloudSnapshot(): Promise<{
     ...d.data(),
     id: d.id,
   })) as SmsLogRecord[];
+  const kilofatLedgers = kilofatSnap.docs.map((d) => ({
+    ...d.data(),
+    id: d.id,
+  })) as KilofatLedgerPeriod[];
   const settings =
     settingsSnap.docs.length > 0
       ? ({
@@ -453,6 +463,7 @@ export async function fetchCloudSnapshot(): Promise<{
     entries.length > 0 ||
     cashAdvances.length > 0 ||
     payments.length > 0 ||
+    kilofatLedgers.length > 0 ||
     settings !== null;
 
   emitStatus({
@@ -471,6 +482,7 @@ export async function fetchCloudSnapshot(): Promise<{
       cashAdvances,
       payments,
       smsLogs,
+      kilofatLedgers,
       settings,
     },
   };
@@ -484,6 +496,7 @@ export async function pushFullSnapshotToCloud(
     cashAdvances: CashAdvance[];
     payments: PaymentRecord[];
     smsLogs: SmsLogRecord[];
+    kilofatLedgers?: KilofatLedgerPeriod[];
     settings: DairySettings;
   },
   options?: { replaceMissing?: boolean }
@@ -507,6 +520,7 @@ export async function pushFullSnapshotToCloud(
     cashAdvances: snapshot.cashAdvances,
     payments: snapshot.payments,
     smsLogs: snapshot.smsLogs ?? [],
+    kilofatLedgers: snapshot.kilofatLedgers ?? [],
     settings: [snapshot.settings],
   };
 
