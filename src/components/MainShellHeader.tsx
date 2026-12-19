@@ -170,6 +170,20 @@ export const MainShellHeader: React.FC<MainShellHeaderProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (openMenuId) {
+          setOpenMenuId(null);
+        } else if (activeScreen !== 'home') {
+          onNavigate('home');
+        }
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [openMenuId, activeScreen, onNavigate]);
+
   const isItemActive = (item: NavItemConfig): boolean => {
     if (item.screen && activeScreen === item.screen) return true;
     if (item.matchScreens && item.matchScreens.includes(activeScreen)) return true;
@@ -198,6 +212,7 @@ export const MainShellHeader: React.FC<MainShellHeaderProps> = ({
       ref={navRef}
       className="no-print relative z-40 w-full bg-white border-b-2 border-[#0b3a78] shadow-sm shrink-0"
     >
+      {/* Top Title Strip */}
       <div className="w-full px-4 py-1.5 bg-gradient-to-r from-[#0b2f63] via-[#0b3a78] to-[#1555a6] text-white flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           {isOptionOpen && (
@@ -222,6 +237,7 @@ export const MainShellHeader: React.FC<MainShellHeaderProps> = ({
         </div>
       </div>
 
+      {/* Main Navigation Bar: Sirf Home par dikhega; koi option khulne par hide ho jayega */}
       {!isOptionOpen && (
         <nav
           aria-label="Main Navigation"
@@ -236,7 +252,7 @@ export const MainShellHeader: React.FC<MainShellHeaderProps> = ({
                 <button
                   type="button"
                   onClick={() => handleTopClick(item)}
-                  className={`group w-full h-[52px] px-2 flex items-center justify-center gap-2 text-[14px] font-bold whitespace-nowrap transition cursor-pointer select-none ${
+                  className={`group w-full h-[54px] px-2 flex items-center justify-center gap-2 text-[14px] font-bold whitespace-nowrap transition cursor-pointer select-none ${
                     item.isExit
                       ? 'bg-[#fef2f2] text-[#b91c1c] hover:bg-[#dc2626] hover:text-white'
                       : active
@@ -256,9 +272,10 @@ export const MainShellHeader: React.FC<MainShellHeaderProps> = ({
                   <span className="truncate">{item.label}</span>
                 </button>
 
+                {/* Classic Black Dropdown Menu */}
                 {item.dropdown && openMenuId === item.id && (
                   <div
-                    className={`absolute top-full z-50 min-w-[215px] bg-[#1c1c1c] border border-[#525252] shadow-2xl ${
+                    className={`absolute top-full z-50 min-w-[220px] bg-[#1c1c1c] border border-[#525252] shadow-2xl ${
                       item.id === 'more' || item.id === 'reports' ? 'right-0' : 'left-0'
                     }`}
                   >
